@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تحديد المتطلبات وتسعير نظام المستشفى | HIS Pricing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --teal:#0d9488; --teal-d:#0f766e; --teal-dd:#115e59; --teal-l:#f0fdfa; --teal-b:#99f6e4;
+    --bg:#f1f5f9; --card:#ffffff; --text:#0f172a; --muted:#64748b; --soft:#94a3b8;
+    --border:#e2e8f0; --amber:#d97706; --amber-l:#fffbeb; --emerald:#059669; --emerald-l:#ecfdf5;
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Cairo',Tahoma,'Segoe UI',system-ui,sans-serif;
+    background:
+      radial-gradient(1100px 450px at 100% -10%, #ccfbf1 0%, transparent 60%),
+      radial-gradient(800px 380px at -10% 0%, #e0f2fe 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;
+  }
+  button,input,select{font-family:inherit}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .shell{max-width:1040px;margin:0 auto;padding:20px 16px 128px}
+
+  /* Topbar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--teal),#059669);display:grid;place-items:center;color:#fff;box-shadow:0 8px 20px -8px rgba(13,148,136,.6)}
+  .brand h1{font-size:17px;margin:0;font-weight:900}
+  .brand p{font-size:12px;margin:2px 0 0;color:var(--muted);font-weight:600}
+  .icon-btn{border:1px solid var(--border);background:#fff;border-radius:12px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;color:var(--muted);transition:.15s}
+  .icon-btn:hover{color:var(--teal);border-color:var(--teal-b)}
+
+  /* Stepper (4 clean steps) */
+  .stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#fff;border:1px solid var(--border);border-radius:18px;padding:8px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .step{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;border-radius:12px;cursor:pointer;border:none;background:transparent;color:var(--muted);font-weight:800;font-size:13px;transition:.15s}
+  .step .n{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:#f1f5f9;font-size:12px;font-weight:900;flex-shrink:0}
+  .step.done{color:var(--teal-d)} .step.done .n{background:var(--teal-l);color:var(--teal-d)}
+  .step.active{background:var(--teal);color:#fff;box-shadow:0 6px 16px -8px rgba(13,148,136,.7)}
+  .step.active .n{background:rgba(255,255,255,.22);color:#fff}
+
+  /* Card */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+  .sec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .sec-head h2{margin:0;font-size:20px;font-weight:900}
+  .sec-head p{margin:4px 0 0;color:var(--muted);font-size:13px;font-weight:600}
+  .q-title{font-size:14.5px;font-weight:800;margin:20px 0 10px;color:#1e293b}
+
+  /* Included Core Banner */
+  .core-box{background:linear-gradient(135deg,#0f766e,#0d9488 55%,#059669);color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:18px}
+  .core-box h3{margin:0;font-size:15.5px;font-weight:900}
+  .core-box p{margin:4px 0 12px;font-size:12.5px;color:#ccfbf1;font-weight:600}
+  .core-pills{display:flex;flex-wrap:wrap;gap:7px}
+  .core-pills span{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700}
+
+  /* Form */
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  label.f{display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:5px}
+  .inp{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:10px 13px;font-size:14px;background:#fff;color:var(--text);outline:none;transition:.15s}
+  .inp:focus{border-color:var(--teal);box-shadow:0 0 0 4px rgba(13,148,136,.12)}
+
+  /* Radio Option Cards */
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}
+  .opt{text-align:right;border:2px solid var(--border);background:#fff;border-radius:16px;padding:13px 15px;cursor:pointer;transition:.15s;display:flex;gap:10px;align-items:flex-start;color:var(--text)}
+  .opt:hover{border-color:var(--teal-b)}
+  .opt.on{border-color:var(--teal);background:var(--teal-l);box-shadow:0 0 0 3px rgba(13,148,136,.10)}
+  .radio{width:18px;height:18px;border-radius:50%;border:2px solid #cbd5e1;flex-shrink:0;margin-top:3px;display:grid;place-items:center}
+  .opt.on .radio{border-color:var(--teal)} .opt.on .radio::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--teal)}
+  .opt .ot{font-weight:800;font-size:13.5px}
+  .opt .os{font-size:11.8px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.6}
+  .opt .op{font-size:11.5px;color:var(--teal-d);font-weight:800;margin-top:5px}
+
+  /* 1-Click Toggle Grid (super fast & clean!) */
+  .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:10px}
+  .tcard{position:relative;text-align:right;border:2px solid var(--border);background:#fff;border-radius:16px;padding:14px;cursor:pointer;transition:.15s;display:flex;gap:12px;align-items:flex-start;color:var(--text)}
+  .tcard:hover{border-color:var(--teal-b);transform:translateY(-1px)}
+  .tcard.on{border-color:var(--teal);background:var(--teal-l);box-shadow:0 6px 16px -12px rgba(13,148,136,.5)}
+  .tcard .ic{width:40px;height:40px;border-radius:12px;background:#f1f5f9;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+  .tcard.on .ic{background:#ccfbf1}
+  .tcard .chk{position:absolute;top:12px;left:12px;width:22px;height:22px;border-radius:7px;border:2px solid #cbd5e1;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;background:#fff}
+  .tcard.on .chk{background:var(--teal);border-color:var(--teal)}
+  .tcard .tt{font-weight:800;font-size:13.8px;padding-left:26px}
+  .tcard .td{font-size:11.8px;color:var(--muted);font-weight:600;margin-top:3px;line-height:1.6}
+  .tcard .tp{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;color:var(--emerald);background:var(--emerald-l);border-radius:7px;padding:1px 7px}
+  .tag{font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px;margin-right:4px}
+  .tag.new{background:var(--amber-l);color:var(--amber);border:1px solid #fde68a}
+
+  /* Quick Presets */
+  .quickbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .qbtn{border:1.5px solid var(--border);background:#fff;border-radius:12px;padding:7px 13px;font-size:12.5px;font-weight:800;color:#334155;cursor:pointer;transition:.15s}
+  .qbtn:hover{border-color:var(--teal);color:var(--teal-d);background:var(--teal-l)}
+
+  /* Counter Row */
+  .crow{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1.5px solid var(--border);border-radius:16px;padding:12px 16px;background:#fff;margin-top:10px}
+  .crow.on{border-color:var(--teal-b);background:var(--teal-l)}
+  .qty{display:flex;align-items:center;gap:6px;background:#f1f5f9;border-radius:11px;padding:4px}
+  .qty button{width:32px;height:32px;border:none;border-radius:8px;background:#fff;font-size:17px;font-weight:800;cursor:pointer;color:var(--teal-d);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+  .qty span{min-width:30px;text-align:center;font-weight:900;font-size:15px}
+
+  /* Bottom Nav */
+  .navbar{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--border)}
+  .progress{height:4px;background:#e2e8f0}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#10b981);transition:width .25s}
+  .navin{max-width:1040px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .btn{border:none;border-radius:13px;padding:11px 20px;font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:.15s}
+  .btn.primary{background:var(--teal);color:#fff;box-shadow:0 8px 18px -10px rgba(13,148,136,.8)}
+  .btn.primary:hover{background:var(--teal-d)}
+  .btn.ghost{background:#fff;border:1.5px solid var(--border);color:#334155}
+  .btn.ghost:hover{border-color:var(--teal-b);color:var(--teal-d)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .live{font-size:12px;color:var(--muted);font-weight:700;text-align:center}
+  .live b{display:block;font-size:17px;color:var(--teal-d);font-weight:900}
+
+  /* Quote */
+  .quote{background:#fff;border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+  .q-head{padding:24px 26px;background:linear-gradient(135deg,#0f766e,#0d9488 55%,#059669);color:#fff;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .q-head h2{margin:0;font-size:21px;font-weight:900}
+  .q-head p{margin:4px 0 0;color:#ccfbf1;font-size:13px;font-weight:600}
+  .q-meta{font-size:12.5px;line-height:1.95;font-weight:700;text-align:left}
+  .q-meta span{color:#ccfbf1;font-weight:600}
+  .q-body{padding:22px 26px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px;margin-bottom:20px}
+  .kpi{border:1.5px solid var(--border);border-radius:16px;padding:14px 16px}
+  .kpi .l{font-size:12px;color:var(--muted);font-weight:800}
+  .kpi .v{font-size:21px;font-weight:900;margin-top:4px}
+  .kpi .s{font-size:11.5px;color:var(--soft);font-weight:700;margin-top:2px}
+  .kpi.main{background:linear-gradient(135deg,var(--teal-l),#ecfeff);border-color:var(--teal-b)}
+  .kpi.main .v{font-size:28px;color:var(--teal-dd)}
+  table.bd{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.bd th{background:#f8fafc;color:var(--muted);font-size:12px;font-weight:800;text-align:right;padding:10px 12px;border-bottom:1px solid var(--border)}
+  table.bd td{padding:9px 12px;border-bottom:1px solid #f1f5f9;font-weight:600}
+  table.bd tr.gh td{background:var(--teal-l);color:var(--teal-dd);font-weight:900;font-size:12.8px}
+  table.bd td.n{text-align:left;white-space:nowrap}
+  table.bd tr.tot td{font-weight:900;font-size:14px;border-top:2px solid var(--border)}
+  table.bd tr.grand td{background:#0f172a;color:#fff;font-size:15.5px;font-weight:900}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:20px}
+  .box{border:1.5px solid var(--border);border-radius:16px;padding:15px 17px}
+  .box h4{margin:0 0 9px;font-size:14px;font-weight:900}
+  .box ul{margin:0;padding:0 18px 0 0;font-size:12.5px;line-height:2;color:#334155;font-weight:600}
+  .pay{display:flex;flex-direction:column;gap:7px}
+  .pay div{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border-radius:11px;padding:8px 12px;font-size:12.8px;font-weight:700}
+  .pay b{color:var(--teal-dd)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+  /* Settings Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal{background:#fff;border-radius:22px;width:100%;max-width:860px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 60px -20px rgba(15,23,42,.5)}
+  .modal-h{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .modal-h h3{margin:0;font-size:15.5px;font-weight:900}
+  .modal-b{padding:18px 20px;overflow-y:auto}
+  .modal-f{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:10px}
+  .set-sec{margin-bottom:16px}
+  .set-sec h4{margin:0 0 8px;font-size:13px;font-weight:900;color:var(--teal-dd)}
+  .set-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:9px}
+  .set-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;border:1px solid var(--border);border-radius:11px;padding:7px 10px}
+  .set-item span{font-size:12px;font-weight:700;color:#334155}
+  .set-item input[type=number],.set-item input[type=text]{width:115px;border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:13px;font-weight:700;text-align:left}
+  .set-item input[type=text]{width:155px;text-align:right}
+
+  .toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:13px;font-size:13px;font-weight:700;z-index:60;box-shadow:0 12px 30px -10px rgba(15,23,42,.6);max-width:92vw;text-align:center}
+
+  @media (max-width:640px){
+    .step .t{display:none}
+    .crow{flex-wrap:wrap}
+  }
+  @media print{
+    @page{size:A4;margin:10mm}
+    body{background:#fff !important}
+    .no-print,.navbar,.stepper,.topbar,.toast{display:none !important}
+    .shell{padding:0;max-width:100%}
+    .quote{border:none;box-shadow:none;border-radius:0}
+    .q-head,table.bd tr.gh td,table.bd tr.grand td,.kpi.main{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .box,.kpi{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const LS_ANS = "his_simple_answers_v2";
+const LS_SET = "his_simple_settings_v2";
+
+const DEFAULT_SETTINGS = {
+  providerName: "فريق تطوير الأنظمة الطبية",
+  providerPhone: "",
+  validityDays: 30,
+  discount: 0,
+  vat: false,
+  vatRate: 14,
+  showLive: false,
+  supportAnnualPct: 15,
+  saasFactor: 4.5,
+  saasMinMonths: 24,
+  prices: {}
+};
+
+// Core System — ALWAYS included automatically (no redundant questions!)
+const CORE_BUNDLE = {
+  id: "core",
+  price: 95000,
+  w: 6,
+  title: "النظام الأساسي الشامل للمستشفى والعيادات (مشمول تلقائياً)",
+  items: [
+    "الاستقبال والحجز والطابور وشاشة النداء TV",
+    "التمريض والفرز والعلامات الحيوية",
+    "العيادات والملف الطبي EMR والروشتة الإلكترونية",
+    "سجل المرضى الموحد MPI",
+    "الخزنة والفواتير والتحصيل",
+    "لوحة الإدارة والتقارير والطباعة",
+    "الصلاحيات (RBAC) وسجل التدقيق"
+  ]
+};
+
+// Optional Departments (1-click cards — calibrated to ~320k EGP full hospital, ~180k medical center)
+const DEPTS = [
+  { id:"dental", icon:"🦷", price:10000, w:1, title:"عيادة الأسنان ومخطط الأسنان", desc:"مخطط 32 سن تفاعلي (FDI) لتسجيل الحالات وخطة العلاج." },
+  { id:"er", icon:"🚑", price:20000, w:1.5, title:"قسم الطوارئ (ER)", desc:"فرز الحالات الخطرة ESI، أسرّة الملاحظة، والتدخلات الفورية." },
+  { id:"ipd", icon:"🛏️", price:30000, w:2.5, title:"الأقسام الداخلية والأسرّة (IPD)", desc:"خريطة الأسرّة، الدخول والخروج، خطة أدوية التمريض MAR." },
+  { id:"icu", icon:"❤️‍🩹", price:18000, w:1.5, deps:["ipd"], title:"العناية المركزة والحضّانات (ICU)", desc:"لوحة مراقبة لكل سرير، التنفس الصناعي، وميزان السوائل." },
+  { id:"or", icon:"✂️", price:20000, w:1.5, title:"غرف العمليات (OR)", desc:"جدولة العمليات، قائمة الأمان الجراحي WHO، وتقرير العملية." },
+  { id:"lab", icon:"🧪", price:25000, w:2, title:"المعمل المركزي (LIS)", desc:"طلبات التحاليل بالباركود، إدخال واعتماد وطباعة النتائج." },
+  { id:"rad", icon:"🩻", price:18000, w:1.5, title:"الأشعة التشخيصية (RIS)", desc:"فحوصات X-Ray/CT/MRI/US، عارض الصور، وتقارير الاستشاري." },
+  { id:"blood", icon:"🩸", price:12000, w:1, title:"بنك الدم المركزي", desc:"مخزون الفصائل، المتبرعين، وفحوصات التوافق Cross-Match." },
+  { id:"pharmacy", icon:"💊", price:25000, w:2, title:"الصيدلية والمخازن الطبية", desc:"صرف الروشتات، جرد الأدوية والمستلزمات، تنبيهات النواقص والصلاحية." },
+  { id:"insurance", icon:"🛡️", price:20000, w:1.5, title:"التأمين الطبي ونسب الأطباء", desc:"شركات التأمين ونسب التحمل والمطالبات + حساب مستحقات الأطباء تلقائياً." },
+  { id:"physio", icon:"🏋️", price:10000, w:1, title:"العلاج الطبيعي والتأهيل", desc:"خطط الجلسات، متابعة تحسن الألم، والفوترة الآلية." },
+  { id:"hr", icon:"👥", price:17000, w:1.5, title:"الموارد البشرية والأجهزة الطبية", desc:"جداول الأطباء والورديات والحضور + صيانة الأجهزة والتعقيم CSSD." }
+];
+
+// Optional Extra Integrations (outside standard core)
+const EXTRAS = [
+  { id:"pacs", icon:"🖥️", price:55000, w:2, deps:["rad"], isNew:true, title:"ربط أجهزة الأشعة (DICOM / PACS)", desc:"استقبال الصور مباشرة من أجهزة الأشعة وعرض شرائح CT/MRI." },
+  { id:"sms", icon:"💬", price:15000, w:1, isNew:true, title:"رسائل SMS / واتساب للمرضى", desc:"تذكير المواعيد وإشعار جاهزية النتائج تلقائياً." },
+  { id:"eta", icon:"🏛️", price:35000, w:1.5, isNew:true, title:"الفاتورة / الإيصال الإلكتروني (الضرائب)", desc:"ربط مباشر مع منظومة مصلحة الضرائب ETA." },
+  { id:"app", icon:"📱", price:95000, w:4, isNew:true, title:"بوابة حجز أونلاين / تطبيق للمرضى", desc:"حجز المواعيد واستعراض النتائج والروشتات من الموبايل." }
+];
+const LAB_DEV_PRICE = 15000;
+
+const ALL_MAP = {};
+[...DEPTS, ...EXTRAS].forEach(x => ALL_MAP[x.id] = x);
+
+const SIZES = {
+  center: { label:"مركز طبي / عيادات", sub:"بدون تنويم داخلي أو أسرّة يوم واحد", icon:"🏥", mult:0.75, hosting:2500 },
+  small:  { label:"مستشفى صغير", sub:"حتى 30 سرير", icon:"🏨", mult:1.0, hosting:3500 },
+  medium: { label:"مستشفى متوسط", sub:"من 30 إلى 100 سرير", icon:"🏢", mult:1.3, hosting:5500 },
+  large:  { label:"مستشفى كبير", sub:"أكثر من 100 سرير", icon:"🏙️", mult:1.65, hosting:9000 }
+};
+
+const DEPLOY = {
+  onprem: { label:"سيرفر داخلي بالمستشفى", sub:"يعمل حتى بدون إنترنت (السيرفر على العميل)", setup:15000 },
+  cloud:  { label:"سحابي (Cloud)", sub:"نحن نتولى الاستضافة والنسخ الاحتياطي", setup:10000 },
+  hybrid: { label:"هجين (داخلي + نسخ سحابي)", sub:"سيرفر داخلي + نسخ احتياطي سحابي يومي", setup:22000 }
+};
+
+const SUPPORT = {
+  warranty: { label:"ضمان 3 شهور مجاني فقط", sub:"إصلاح الأعطال لمدة 3 شهور بعد التشغيل", annual:false },
+  annual:   { label:"عقد دعم وتحديثات سنوي", sub:"دعم فني مستمر + تحديثات + مساعدة للفريق", annual:true }
+};
+
+const PAYMENT = {
+  onetime: { label:"شراء نهائي (دفعة على مراحل)", sub:"40% تعاقد • 30% تسليم • 30% تشغيل" },
+  saas:    { label:"اشتراك شهري (SaaS)", sub:"قسط شهري شامل الاستضافة والدعم" }
+};
+
+const STEPS = [
+  { id:"facility", t:"1. المنشأة" },
+  { id:"depts",    t:"2. الأقسام المطلوبة" },
+  { id:"setup",    t:"3. التشغيل والإضافات" },
+  { id:"result",   t:"4. عرض السعر" }
+];
+
+function freshAnswers(){
+  return {
+    client: { hospital:"", contact:"", phone:"" },
+    size: "small",
+    branches: 1,
+    sel: { lab:true, pharmacy:true, insurance:true },
+    labDevices: 0,
+    deploy: "onprem",
+    support: "annual",
+    payment: "onetime"
+  };
+}
+
+function loadJson(k, fb){ try{ const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; }catch(e){ return fb; } }
+let settings = Object.assign({}, DEFAULT_SETTINGS, loadJson(LS_SET, {}));
+settings.prices = settings.prices || {};
+let answers = Object.assign(freshAnswers(), loadJson(LS_ANS, {}));
+answers.client = Object.assign(freshAnswers().client, answers.client || {});
+answers.sel = answers.sel || {};
+
+let step = 0;
+let settingsOpen = false;
+const today = new Date();
+const pad = n => String(n).padStart(2,"0");
+const quoteNo = "Q-" + today.getFullYear() + pad(today.getMonth()+1) + pad(today.getDate()) + "-" + Math.floor(100 + Math.random()*900);
+
+function persist(){
+  try{
+    localStorage.setItem(LS_ANS, JSON.stringify(answers));
+    localStorage.setItem(LS_SET, JSON.stringify(settings));
+  }catch(e){}
+}
+
+const fmt = n => Math.round(n).toLocaleString("en-US") + " ج.م";
+const round500 = n => Math.round(n / 500) * 500;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+function P(k, def){ const v = settings.prices[k]; return (v === undefined || v === "" || isNaN(+v)) ? def : +v; }
+const mult = () => P("mult." + answers.size, SIZES[answers.size].mult);
+const deptPrice = it => round500(P("d." + it.id, it.price) * mult());
+const extraPrice = it => P("d." + it.id, it.price);
+
+let toastT = null;
+function toast(msg){
+  let el = document.getElementById("toast");
+  if(!el){ el = document.createElement("div"); el.id = "toast"; el.className = "toast"; document.body.appendChild(el); }
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { el.style.display = "none"; }, 2800);
+}
+
+function toggleItem(id){
+  const on = !answers.sel[id];
+  const added = [], removed = [];
+  if(on){
+    const addRec = x => {
+      if(!answers.sel[x]){ answers.sel[x] = true; if(x !== id) added.push(ALL_MAP[x].title); }
+      (ALL_MAP[x]?.deps || []).forEach(addRec);
+    };
+    addRec(id);
+  }else{
+    const remRec = x => {
+      if(answers.sel[x]){ delete answers.sel[x]; if(x !== id) removed.push(ALL_MAP[x].title); }
+      Object.values(ALL_MAP).forEach(it => { if((it.deps || []).includes(x)) remRec(it.id); });
+    };
+    remRec(id);
+    if(!answers.sel.lab && answers.labDevices > 0){ answers.labDevices = 0; }
+  }
+  if(added.length) toast("تمت إضافة القسم المرتبط تلقائياً: " + added.join("، "));
+  if(removed.length) toast("تم إلغاء المرتبط به: " + removed.join("، "));
+}
+
+function compute(){
+  const a = answers, m = mult();
+  let weeks = CORE_BUNDLE.w;
+
+  const gCore = { title:"النظام الأساسي والأقسام المختارة", lines:[] };
+  gCore.lines.push({ label:CORE_BUNDLE.title, qty:1, total:round500(P("d.core", CORE_BUNDLE.price) * m) });
+  DEPTS.forEach(it => {
+    if(a.sel[it.id]){ gCore.lines.push({ label:it.title, qty:1, total:deptPrice(it) }); weeks += it.w; }
+  });
+
+  const gExtra = { title:"التكاملات والإضافات الاختيارية", lines:[] };
+  if(a.labDevices > 0){
+    const u = P("d.labDev", LAB_DEV_PRICE);
+    gExtra.lines.push({ label:"ربط أجهزة المعمل تلقائياً (ASTM / HL7)", qty:a.labDevices, unit:u, total:u * a.labDevices });
+    weeks += 0.5 * a.labDevices;
+  }
+  EXTRAS.forEach(it => {
+    if(a.sel[it.id]){ gExtra.lines.push({ label:it.title, qty:1, total:extraPrice(it), isNew:true }); weeks += it.w; }
+  });
+
+  const gOps = { title:"التجهيز والتنصيب والتدريب", lines:[] };
+  gOps.lines.push({ label:"تنصيب وتدريب وتشغيل (" + DEPLOY[a.deploy].label + ")", qty:1, total:P("dep." + a.deploy, DEPLOY[a.deploy].setup) });
+  if(a.branches > 1){
+    const bp = P("branch", 35000);
+    gOps.lines.push({ label:"فروع إضافية مرتبطة مركزياً", qty:a.branches - 1, unit:bp, total:bp * (a.branches - 1) });
+    weeks += 1;
+  }
+
+  const groups = [gCore, gExtra, gOps].filter(g => g.lines.length).map(g => ({ ...g, sum:g.lines.reduce((s,l) => s + l.total, 0) }));
+  const subtotal = groups.reduce((s,g) => s + g.sum, 0);
+  const disc = Math.min(100, Math.max(0, +settings.discount || 0));
+  const discountAmt = Math.round(subtotal * disc / 100);
+  const net = subtotal - discountAmt;
+  const vatAmt = settings.vat ? Math.round(net * (+settings.vatRate || 0) / 100) : 0;
+  const total = net + vatAmt;
+
+  const swBase = (gCore.sum + gExtra.sum) * (1 - disc / 100);
+  const supportAnnual = SUPPORT[a.support].annual ? round500(swBase * (+settings.supportAnnualPct || 0) / 100) : 0;
+  const hostingMonthly = a.deploy === "cloud" ? P("host." + a.size, SIZES[a.size].hosting)
+                       : a.deploy === "hybrid" ? P("host.hybrid", 1500) : 0;
+  const saasMonthly = round500(net * (+settings.saasFactor || 0) / 100) + hostingMonthly;
+  const wk = Math.max(5, Math.ceil(weeks * 0.55));
+  const chosenDeptsCount = DEPTS.filter(d => a.sel[d.id]).length;
+
+  return { groups, subtotal, disc, discountAmt, net, vatAmt, total, supportAnnual, hostingMonthly, saasMonthly, weeks:wk, chosenDeptsCount };
+}
+
+const ICON_GEAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICON_LOGO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg>';
+
+function optCard(group, key, o, priceText){
+  const on = answers[group] === key;
+  return `<button class="opt ${on ? "on" : ""}" data-act="pick" data-g="${group}" data-v="${key}">
+    <span class="radio"></span>
+    <span><div class="ot">${o.icon ? o.icon + " " : ""}${o.label}</div>${o.sub ? `<div class="os">${o.sub}</div>` : ""}${priceText ? `<div class="op">${priceText}</div>` : ""}</span>
+  </button>`;
+}
+
+function toggleCard(it, priceFn){
+  const on = !!answers.sel[it.id];
+  return `<button class="tcard ${on ? "on" : ""}" data-act="toggle" data-id="${it.id}">
+    <span class="chk">${on ? "✓" : ""}</span>
+    <span class="ic">${it.icon}</span>
+    <span>
+      <div class="tt">${it.title}${it.isNew ? '<span class="tag new">إضافي</span>' : ""}</div>
+      <div class="td">${it.desc}</div>
+      ${settings.showLive ? `<span class="tp">${fmt(priceFn(it))}</span>` : ""}
+    </span>
+  </button>`;
+}
+
+const VIEWS = {
+  facility(){
+    const c = answers.client;
+    return `
+    <div class="core-box">
+      <h3>✅ النظام الأساسي مشمول تلقائياً بدون أسئلة مكررة</h3>
+      <p>أي باقة تشمل بشكل أساسي كل ما تحتاجه المنشأة للتشغيل اليومي فوراً:</p>
+      <div class="core-pills">${CORE_BUNDLE.items.map(x => `<span>✓ ${x}</span>`).join("")}</div>
+    </div>
+    <div class="card">
+      <div class="sec-head"><div><h2>بيانات وحجم المنشأة</h2><p>فقط 3 بيانات سريعة لتحديد السعر المناسب بدقة.</p></div></div>
+      <div class="grid2">
+        <div><label class="f">اسم المستشفى / المركز</label><input class="inp" data-f="hospital" value="${esc(c.hospital)}" placeholder="مثال: مستشفى أمان الحياة" /></div>
+        <div><label class="f">اسم المسؤول</label><input class="inp" data-f="contact" value="${esc(c.contact)}" placeholder="مثال: د. طارق المنصوري" /></div>
+        <div><label class="f">رقم الهاتف</label><input class="inp" data-f="phone" value="${esc(c.phone)}" placeholder="01xxxxxxxxx" dir="ltr" /></div>
+      </div>
+
+      <div class="q-title">نوع وحجم المنشأة</div>
+      <div class="opts">${Object.entries(SIZES).map(([k,o]) => optCard("size", k, o)).join("")}</div>
+
+      <div class="crow ${answers.branches > 1 ? "on" : ""}" style="margin-top:16px">
+        <div><div style="font-weight:800;font-size:14px">🏬 عدد الفروع</div><div style="font-size:12px;color:var(--muted);font-weight:600">تعمل على قاعدة بيانات مركزية واحدة</div></div>
+        <div class="qty"><button data-act="qty" data-k="branches" data-d="-1">−</button><span class="mono">${answers.branches}</span><button data-act="qty" data-k="branches" data-d="1">+</button></div>
+      </div>
+    </div>`;
+  },
+
+  depts(){
+    return `<div class="card">
+      <div class="sec-head">
+        <div>
+          <h2>ما هي الأقسام الإضافية الموجودة لديكم؟</h2>
+          <p>اضغط على كل قسم موجود فعلياً في المستشفى (الأساسيات: الاستقبال، العيادات، التمريض، الخزنة، والتقارير مشمولة بالفعل).</p>
+        </div>
+      </div>
+      <div class="quickbar">
+        <button class="qbtn" data-act="preset" data-k="center">🏥 مركز طبي قياسي</button>
+        <button class="qbtn" data-act="preset" data-k="hospital">🏨 مستشفى متكامل</button>
+        <button class="qbtn" data-act="preset" data-k="all">✨ كل الأقسام (مثل الديمو)</button>
+        <button class="qbtn" data-act="preset" data-k="clear">مسح الاختيارات</button>
+      </div>
+      <div class="tgrid">${DEPTS.map(it => toggleCard(it, deptPrice)).join("")}</div>
+    </div>`;
+  },
+
+  setup(){
+    return `<div class="card">
+      <div class="sec-head"><div><h2>طريقة التشغيل والتكاملات الاختيارية</h2><p>آخر خطوة قبل عرض السعر النهائي.</p></div></div>
+
+      <div class="q-title" style="margin-top:0">أين سيعمل النظام؟</div>
+      <div class="opts">${Object.entries(DEPLOY).map(([k,o]) => optCard("deploy", k, o, k==="cloud" ? "استضافة: "+fmt(P("host."+answers.size,SIZES[answers.size].hosting))+"/شهر" : k==="hybrid" ? "نسخ سحابي: "+fmt(P("host.hybrid",1500))+"/شهر" : "")).join("")}</div>
+
+      <div class="q-title">طريقة التعاقد والدعم الفني</div>
+      <div class="opts">
+        ${Object.entries(PAYMENT).map(([k,o]) => optCard("payment", k, o)).join("")}
+      </div>
+      <div class="opts" style="margin-top:10px">
+        ${Object.entries(SUPPORT).map(([k,o]) => optCard("support", k, o, o.annual ? settings.supportAnnualPct + "% سنوياً بعد الضمان" : "مجاناً")).join("")}
+      </div>
+
+      <div class="q-title">إضافات وربط اختياري (اضغط فقط على المطلوب)</div>
+      <div class="crow ${answers.labDevices > 0 ? "on" : ""}" style="margin-bottom:10px">
+        <div>
+          <div style="font-weight:800;font-size:13.8px">🔬 ربط أجهزة التحاليل بالمعمل تلقائياً <span class="tag new">إضافي</span></div>
+          <div style="font-size:12px;color:var(--muted);font-weight:600">حدد عدد الأجهزة المراد ربطها (يشترط دعم الجهاز لمخرج Interface)</div>
+        </div>
+        <div class="qty"><button data-act="qty" data-k="labDevices" data-d="-1">−</button><span class="mono">${answers.labDevices}</span><button data-act="qty" data-k="labDevices" data-d="1">+</button></div>
+      </div>
+      <div class="tgrid">${EXTRAS.map(it => toggleCard(it, extraPrice)).join("")}</div>
+    </div>`;
+  },
+
+  result(){
+    const r = compute(), a = answers, c = a.client;
+    const issue = today.toLocaleDateString("ar-EG", { year:"numeric", month:"long", day:"numeric" });
+    const validTo = new Date(today.getTime() + (+settings.validityDays || 30) * 86400000).toLocaleDateString("ar-EG", { year:"numeric", month:"long", day:"numeric" });
+    const isSaas = a.payment === "saas";
+    const minM = +settings.saasMinMonths || 24;
+
+    const rows = r.groups.map(g => `
+      <tr class="gh"><td colspan="2">${g.title}</td><td class="n mono">${fmt(g.sum)}</td></tr>
+      ${g.lines.map(l => `<tr><td>${l.label}${l.qty > 1 ? ` <span class="mono" style="color:var(--teal-d)">(×${l.qty})</span>` : ""}${l.isNew ? ' <span class="tag new">إضافي</span>' : ""}</td><td class="mono">${l.unit ? fmt(l.unit) : "—"}</td><td class="n mono">${fmt(l.total)}</td></tr>`).join("")}
+    `).join("");
+
+    return `<div class="quote">
+      <div class="q-head">
+        <div>
+          <h2>عرض سعر نظام إدارة المستشفى (HIS)</h2>
+          <p>مقدم إلى: <b style="color:#fff">${esc(c.hospital) || "المنشأة الطبية"}</b>${c.contact ? " — " + esc(c.contact) : ""}</p>
+          <p>مقدم من: ${esc(settings.providerName)}${settings.providerPhone ? " • " + esc(settings.providerPhone) : ""}</p>
+        </div>
+        <div class="q-meta">
+          <div><span>رقم العرض:</span> <span class="mono" style="color:#fff">${quoteNo}</span></div>
+          <div><span>التاريخ:</span> ${issue}</div>
+          <div><span>صالح حتى:</span> ${validTo}</div>
+          <div><span>الحجم:</span> ${SIZES[a.size].label} • ${a.branches} فرع</div>
+        </div>
+      </div>
+
+      <div class="q-body">
+        <div class="kpis">
+          <div class="kpi main">
+            <div class="l">${isSaas ? "الاشتراك الشهري (SaaS)" : "إجمالي النظام (شراء نهائي)"}</div>
+            <div class="v mono">${isSaas ? fmt(r.saasMonthly) : fmt(r.total)}</div>
+            <div class="s">${isSaas ? `حد أدنى ${minM} شهر — شامل الاستضافة والدعم` : (settings.vat ? `شامل الضريبة ${settings.vatRate}%` : "غير شامل الضريبة")}</div>
+          </div>
+          <div class="kpi">
+            <div class="l">${isSaas ? "بديل الشراء النهائي" : "بديل الاشتراك الشهري"}</div>
+            <div class="v mono">${isSaas ? fmt(r.total) : fmt(r.saasMonthly) + "/شهر"}</div>
+            <div class="s">${isSaas ? "دفعات على مراحل" : `حد أدنى ${minM} شهر`}</div>
+          </div>
+          <div class="kpi">
+            <div class="l">الدعم الفني السنوي</div>
+            <div class="v mono">${isSaas ? "مشمول" : (r.supportAnnual ? fmt(r.supportAnnual) : "ضمان 3 شهور")}</div>
+            <div class="s">${isSaas ? "ضمن الاشتراك الشهري" : (r.supportAnnual ? `بعد انتهاء الضمان المجاني (${settings.supportAnnualPct}%)` : "مجاني بعد التشغيل")}</div>
+          </div>
+          <div class="kpi">
+            <div class="l">مدة التنفيذ المتوقعة</div>
+            <div class="v">${r.weeks} – ${r.weeks + 3} أسبوع</div>
+            <div class="s">النظام الأساسي + ${r.chosenDeptsCount} قسم إضافي</div>
+          </div>
+        </div>
+
+        <table class="bd">
+          <thead><tr><th>البند</th><th style="width:120px">سعر الوحدة</th><th style="width:145px;text-align:left">الإجمالي</th></tr></thead>
+          <tbody>
+            ${rows}
+            <tr class="tot"><td colspan="2">الإجمالي قبل الخصم</td><td class="n mono">${fmt(r.subtotal)}</td></tr>
+            ${r.discountAmt ? `<tr><td colspan="2" style="color:var(--emerald);font-weight:800">خصم خاص (${r.disc}%)</td><td class="n mono" style="color:var(--emerald);font-weight:800">- ${fmt(r.discountAmt)}</td></tr>` : ""}
+            ${r.vatAmt ? `<tr><td colspan="2">ضريبة القيمة المضافة (${settings.vatRate}%)</td><td class="n mono">${fmt(r.vatAmt)}</td></tr>` : ""}
+            <tr class="grand"><td colspan="2">الإجمالي النهائي</td><td class="n mono">${fmt(r.total)}</td></tr>
+          </tbody>
+        </table>
+
+        <div class="two">
+          <div class="box">
+            <h4>💰 ${isSaas ? "تفاصيل الاشتراك الشهري" : "جدول الدفعات المقترح"}</h4>
+            ${isSaas ? `<div class="pay">
+              <div><span>رسوم التنصيب والتدريب (مرة واحدة)</span><b class="mono">${fmt(r.groups[r.groups.length-1].sum)}</b></div>
+              <div><span>القسط الشهري الشامل</span><b class="mono">${fmt(r.saasMonthly)}</b></div>
+              <div><span>أقل مدة تعاقد</span><b>${minM} شهر</b></div>
+            </div>` : `<div class="pay">
+              <div><span>40% عند توقيع العقد</span><b class="mono">${fmt(r.total * 0.4)}</b></div>
+              <div><span>30% عند التسليم والاختبار</span><b class="mono">${fmt(r.total * 0.3)}</b></div>
+              <div><span>30% عند التشغيل والتدريب</span><b class="mono">${fmt(r.total * 0.3)}</b></div>
+            </div>`}
+          </div>
+          <div class="box">
+            <h4>✅ يشمل العرض</h4>
+            <ul>
+              <li>النظام الأساسي كامل (الاستقبال، العيادات، التمريض، الخزنة، التقارير)</li>
+              <li>تخصيص اسم وشعار المستشفى على كل الروشتات والفواتير</li>
+              <li>التنصيب وتدريب الفريق + ضمان 3 شهور بعد التشغيل</li>
+              <li>لا يشمل: السيرفرات، الطابعات، أو تفعيل Interface من مورد الأجهزة</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="actions no-print">
+          <button class="btn primary" data-act="print">🖨️ طباعة / حفظ PDF</button>
+          <button class="btn ghost" data-act="copy">📋 نسخ ملخص للواتساب</button>
+          <button class="btn ghost" data-act="goto" data-i="1">✏️ تعديل الأقسام</button>
+          <button class="btn ghost" data-act="restart">🔄 بدء من جديد</button>
+        </div>
+      </div>
+    </div>`;
+  }
+};
+
+function settingsModal(){
+  const num = (k, lbl, val) => `<label class="set-item"><span>${lbl}</span><input type="number" data-s="${k}" value="${val}" /></label>`;
+  const pr = (k, lbl, def) => `<label class="set-item"><span>${lbl}</span><input type="number" data-p="${k}" value="${P(k, def)}" /></label>`;
+  return `<div class="modal-bg no-print" data-act="closeBg">
+    <div class="modal">
+      <div class="modal-h"><h3>⚙️ إعدادات الأسعار والخصم (للفريق فقط)</h3><button class="icon-btn" data-act="closeSet">✕</button></div>
+      <div class="modal-b">
+        <div class="set-sec"><h4>إعدادات عامة</h4><div class="set-grid">
+          <label class="set-item"><span>اسم مقدم العرض</span><input type="text" data-s="providerName" value="${esc(settings.providerName)}" /></label>
+          <label class="set-item"><span>الهاتف</span><input type="text" data-s="providerPhone" value="${esc(settings.providerPhone)}" dir="ltr" /></label>
+          ${num("discount","نسبة الخصم %",settings.discount)}
+          <label class="set-item"><span>إضافة ضريبة القيمة المضافة</span><input type="checkbox" data-s="vat" ${settings.vat ? "checked" : ""} /></label>
+          <label class="set-item"><span>إظهار الأسعار أثناء الاختيار</span><input type="checkbox" data-s="showLive" ${settings.showLive ? "checked" : ""} /></label>
+          ${num("supportAnnualPct","الدعم السنوي %",settings.supportAnnualPct)}
+          ${num("saasFactor","القسط الشهري SaaS %",settings.saasFactor)}
+        </div></div>
+        <div class="set-sec"><h4>سعر النظام الأساسي والأقسام (قبل معامل الحجم)</h4><div class="set-grid">
+          ${pr("d.core","النظام الأساسي الشامل",CORE_BUNDLE.price)}
+          ${DEPTS.map(it => pr("d." + it.id, it.title, it.price)).join("")}
+        </div></div>
+        <div class="set-sec"><h4>التكاملات ومعامل الحجم</h4><div class="set-grid">
+          ${pr("d.labDev","ربط جهاز معمل (للجهاز)",LAB_DEV_PRICE)}
+          ${EXTRAS.map(it => pr("d." + it.id, it.title, it.price)).join("")}
+          ${Object.entries(SIZES).map(([k,o]) => pr("mult." + k, "معامل: " + o.label, o.mult)).join("")}
+          ${pr("branch","سعر الفرع الإضافي",35000)}
+        </div></div>
+      </div>
+      <div class="modal-f">
+        <button class="btn ghost" data-act="resetSet">استعادة الافتراضي</button>
+        <button class="btn primary" data-act="closeSet">حفظ وإغلاق</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+const app = document.getElementById("app");
+function render(scrollTop){
+  const st = STEPS[step];
+  const r = compute();
+  const top = `<div class="topbar no-print">
+    <div class="brand"><div class="logo">${ICON_LOGO}</div><div><h1>تحديد المتطلبات وتسعير النظام</h1><p>${esc(settings.providerName)} • 4 خطوات سريعة</p></div></div>
+    <button class="icon-btn" data-act="openSet" title="إعدادات الأسعار (للفريق فقط)">${ICON_GEAR}</button>
+  </div>`;
+  const stp = `<div class="stepper no-print">${STEPS.map((s,i) => `
+    <button class="step ${i===step?"active":i<step?"done":""}" data-act="goto" data-i="${i}">
+      <span class="n">${i<step?"✓":i+1}</span><span class="t">${s.t.slice(3)}</span>
+    </button>`).join("")}</div>`;
+  const nav = st.id === "result" ? "" : `<div class="navbar no-print">
+    <div class="progress"><i style="width:${Math.round(step / (STEPS.length - 1) * 100)}%"></i></div>
+    <div class="navin">
+      <button class="btn ghost" data-act="prev" ${step===0?"disabled":""}>→ السابق</button>
+      <div class="live">${settings.showLive ? `التقدير الحالي<b class="mono" id="liveTotal">${fmt(r.total)}</b>` : `الخطوة ${step+1} من ${STEPS.length}`}</div>
+      <button class="btn primary" data-act="next">${step === STEPS.length - 2 ? "احسب السعر ✨" : "التالي ←"}</button>
+    </div>
+  </div>`;
+  app.innerHTML = `<div class="shell">${top}${stp}${VIEWS[st.id]()}</div>${nav}${settingsOpen ? settingsModal() : ""}`;
+  if(scrollTop) window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if(!el) return;
+  const act = el.dataset.act;
+  if(act === "closeBg" && e.target !== el) return;
+
+  if(act === "next" && step < STEPS.length - 1){ step++; render(true); }
+  else if(act === "prev" && step > 0){ step--; render(true); }
+  else if(act === "goto"){ step = +el.dataset.i; render(true); }
+  else if(act === "pick"){ answers[el.dataset.g] = el.dataset.v; persist(); render(); }
+  else if(act === "toggle"){ toggleItem(el.dataset.id); persist(); render(); }
+  else if(act === "qty"){
+    const k = el.dataset.k, d = +el.dataset.d;
+    if(k === "branches") answers.branches = Math.min(20, Math.max(1, answers.branches + d));
+    if(k === "labDevices"){
+      answers.labDevices = Math.min(20, Math.max(0, answers.labDevices + d));
+      if(answers.labDevices > 0 && !answers.sel.lab) answers.sel.lab = true;
+    }
+    persist(); render();
+  }
+  else if(act === "preset"){
+    const k = el.dataset.k;
+    DEPTS.forEach(d => delete answers.sel[d.id]);
+    if(k === "center") ["dental","lab","pharmacy","insurance"].forEach(id => answers.sel[id] = true);
+    if(k === "hospital") ["dental","er","ipd","lab","rad","pharmacy","insurance","hr"].forEach(id => answers.sel[id] = true);
+    if(k === "all") DEPTS.forEach(d => answers.sel[d.id] = true);
+    persist(); render();
+  }
+  else if(act === "openSet"){ settingsOpen = true; render(); }
+  else if(act === "closeSet" || act === "closeBg"){ settingsOpen = false; persist(); render(); }
+  else if(act === "resetSet"){
+    if(confirm("استعادة الأسعار الافتراضية؟")){ settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); persist(); render(); }
+  }
+  else if(act === "print"){ window.print(); }
+  else if(act === "copy"){ copySummary(); }
+  else if(act === "restart"){
+    if(confirm("بدء استبيان جديد؟")){ answers = freshAnswers(); persist(); step = 0; render(true); }
+  }
+});
+
+document.addEventListener("input", e => {
+  const t = e.target;
+  if(t.dataset.f){ answers.client[t.dataset.f] = t.value; persist(); }
+  else if(t.dataset.s && t.type !== "checkbox"){ settings[t.dataset.s] = t.type === "number" ? (+t.value || 0) : t.value; persist(); }
+  else if(t.dataset.p){ if(t.value === "") delete settings.prices[t.dataset.p]; else settings.prices[t.dataset.p] = +t.value; persist(); }
+  const live = document.getElementById("liveTotal");
+  if(live) live.textContent = fmt(compute().total);
+});
+
+document.addEventListener("change", e => {
+  const t = e.target;
+  if(t.dataset.s && t.type === "checkbox"){ settings[t.dataset.s] = t.checked; persist(); }
+});
+
+function copySummary(){
+  const r = compute(), a = answers, c = a.client;
+  const mods = DEPTS.filter(d => a.sel[d.id]).map(d => "• " + d.title).join("\n");
+  const ex = [...(a.labDevices ? [`• ربط ${a.labDevices} جهاز معمل`] : []), ...EXTRAS.filter(x => a.sel[x.id]).map(x => "• " + x.title)].join("\n");
+  const text =
+`🏥 عرض سعر نظام إدارة المستشفى (HIS)
+رقم العرض: ${quoteNo}
+المنشأة: ${c.hospital || "—"} (${SIZES[a.size].label})
+
+✅ مشمول تلقائياً:
+• الاستقبال والنداء TV + التمريض + العيادات والروشتة + الخزنة + التقارير
+
+📦 الأقسام الإضافية المختارة:
+${mods || "• النظام الأساسي فقط"}
+${ex ? "\n🔗 التكاملات الإضافية:\n" + ex + "\n" : ""}
+💰 الإجمالي (شراء نهائي): ${fmt(r.total)}
+📅 أو اشتراك شهري: ${fmt(r.saasMonthly)} / شهر
+⏱️ مدة التنفيذ: ${r.weeks} – ${r.weeks + 3} أسبوع
+
+${settings.providerName}${settings.providerPhone ? " — " + settings.providerPhone : ""}`;
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(() => toast("تم نسخ الملخص للواتساب"));
+  }else{
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("تم نسخ الملخص للواتساب"); }catch(e){ alert(text); }
+    document.body.removeChild(ta);
+  }
+}
+
+render();
+</script>
+</body>
+</html>

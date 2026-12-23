@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>العرض الفني والمالي — منظومة إدارة المستشفيات المتكاملة (HIS)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --teal:#0d9488; --teal-d:#0f766e; --teal-dd:#115e59; --teal-l:#f0fdfa; --teal-b:#99f6e4;
+    --slate:#0f172a; --muted:#64748b; --border:#e2e8f0; --bg:#f1f5f9;
+    --emerald:#059669; --emerald-l:#ecfdf5; --amber:#d97706; --amber-l:#fffbeb;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Cairo',Tahoma,'Segoe UI',system-ui,sans-serif;
+    background:var(--bg);color:var(--slate);line-height:1.8;-webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+  /* Floating Action Bar (hidden on print) */
+  .toolbar{
+    position:sticky;top:0;z-index:40;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);
+    color:#fff;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .toolbar .hint{font-size:12.5px;color:#cbd5e1;font-weight:600}
+  .toolbar .hint b{color:#5eead4}
+  .tbtns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:none;border-radius:10px;padding:8px 16px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+  .btn.primary{background:var(--teal);color:#fff} .btn.primary:hover{background:var(--teal-d)}
+  .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)} .btn.ghost:hover{background:rgba(255,255,255,.2)}
+
+  /* Document Sheet */
+  .doc{max-width:920px;margin:24px auto 48px;background:#fff;border-radius:22px;box-shadow:0 12px 40px -16px rgba(15,23,42,.18);overflow:hidden;border:1px solid var(--border)}
+
+  /* Editable visual hint */
+  [contenteditable="true"]{outline:none;border-radius:6px;transition:.15s}
+  [contenteditable="true"]:hover{background:rgba(13,148,136,.08)}
+  [contenteditable="true"]:focus{background:rgba(13,148,136,.12);box-shadow:0 0 0 2px rgba(13,148,136,.35)}
+  .cover [contenteditable="true"]:hover,.cover [contenteditable="true"]:focus{background:rgba(255,255,255,.16);box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+
+  /* Cover Banner */
+  .cover{
+    background:linear-gradient(135deg,#0f766e 0%,#0d9488 50%,#059669 100%);
+    color:#fff;padding:34px 36px;position:relative;overflow:hidden;
+  }
+  .cover::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.07);left:-90px;bottom:-150px}
+  .cover-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;position:relative}
+  .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 14px;font-size:12px;font-weight:800;margin-bottom:10px}
+  .cover h1{margin:0;font-size:26px;font-weight:900;line-height:1.35}
+  .cover .sub{margin:6px 0 0;font-size:14px;color:#ccfbf1;font-weight:600}
+  .meta-box{background:rgba(15,23,42,.22);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 16px;font-size:12.5px;line-height:1.95;min-width:230px}
+  .meta-box span{color:#99f6e4;font-weight:600}
+  .parties{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);position:relative}
+  .party{background:rgba(255,255,255,.1);border-radius:14px;padding:11px 15px;font-size:13px}
+  .party small{display:block;color:#99f6e4;font-size:11px;font-weight:700}
+  .party strong{font-size:15px;font-weight:900}
+
+  /* Body Sections */
+  .body{padding:28px 36px 36px}
+  section{margin-bottom:28px}
+  section:last-child{margin-bottom:0}
+  .stitle{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:17px;font-weight:900;color:var(--teal-dd);border-bottom:2px solid var(--teal-l);padding-bottom:7px}
+  .stitle .num{width:28px;height:28px;border-radius:9px;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900;flex-shrink:0}
+  p.lead{margin:0;font-size:13.8px;color:#334155;font-weight:600;line-height:1.95}
+
+  /* Grids */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .box{border:1.5px solid var(--border);border-radius:16px;padding:15px 17px;background:#fff}
+  .box.tint{background:var(--teal-l);border-color:var(--teal-b)}
+  .box h4{margin:0 0 8px;font-size:14px;font-weight:900;color:var(--slate)}
+  .box ul{margin:0;padding:0 18px 0 0;font-size:12.6px;color:#334155;font-weight:600;line-height:1.95}
+
+  /* Tech Pills */
+  .techs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+  .tech{border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center;background:#f8fafc}
+  .tech b{display:block;font-size:13px;color:var(--teal-dd);font-weight:900}
+  .tech span{font-size:11.5px;color:var(--muted);font-weight:600}
+
+  /* Timeline */
+  .timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .phase{border:1.5px solid var(--border);border-radius:15px;padding:13px;background:#f8fafc}
+  .phase .wk{display:inline-block;background:var(--teal);color:#fff;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;margin-bottom:6px}
+  .phase h5{margin:0 0 4px;font-size:13px;font-weight:900}
+  .phase p{margin:0;font-size:11.8px;color:var(--muted);font-weight:600;line-height:1.65}
+
+  /* Pricing Cards */
+  .price-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;margin-bottom:16px}
+  .pcard{border:1.5px solid var(--border);border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+  .pcard.featured{border:2px solid var(--teal);background:linear-gradient(180deg,var(--teal-l),#fff);box-shadow:0 10px 26px -14px rgba(13,148,136,.4)}
+  .pcard .ptag{display:inline-block;font-size:11px;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--teal);color:#fff;margin-bottom:8px;width:fit-content}
+  .pcard h4{margin:0;font-size:14.5px;font-weight:900}
+  .pcard .amt{font-size:26px;font-weight:900;color:var(--teal-dd);margin:8px 0 4px;line-height:1.2}
+  .pcard .amt small{font-size:12.5px;color:var(--muted);font-weight:700}
+  .pcard .desc{font-size:12px;color:var(--muted);font-weight:600;margin:0 0 10px;line-height:1.7}
+  .pcard ul{margin:0;padding:0 16px 0 0;font-size:12px;color:#334155;font-weight:700;line-height:1.9}
+
+  /* Table */
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th{background:#f8fafc;color:var(--muted);font-size:12px;font-weight:800;text-align:right;padding:10px 12px;border-bottom:1.5px solid var(--border)}
+  td{padding:10px 12px;border-bottom:1px solid #f1f5f9;font-weight:700;color:#1e293b}
+  td.n{text-align:left;white-space:nowrap}
+  tr.tot td{background:#0f172a;color:#fff;font-weight:900;font-size:14px}
+
+  /* Note */
+  .note{background:var(--amber-l);border:1px solid #fde68a;border-radius:14px;padding:12px 15px;font-size:12.5px;color:#92400e;font-weight:700;line-height:1.85;margin-top:12px}
+
+  /* Signatures */
+  .sigs{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px;padding-top:18px;border-top:2px dashed var(--border)}
+  .sig{border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
+  .sig b{display:block;font-size:13.5px;margin-bottom:34px}
+  .sig span{display:block;border-top:1px solid #cbd5e1;padding-top:6px;font-size:12px;color:var(--muted);font-weight:700}
+
+  @media (max-width:760px){
+    .parties,.grid2,.grid3,.techs,.timeline,.price-grid,.sigs{grid-template-columns:1fr}
+    .cover,.body{padding:20px}
+  }
+  @media print{
+    @page{size:A4;margin:10mm}
+    body{background:#fff !important}
+    .toolbar{display:none !important}
+    .doc{margin:0;border:none;box-shadow:none;border-radius:0;max-width:100%}
+    .cover,.pcard.featured,.box.tint,tr.tot td,.phase .wk,.stitle .num{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    section,.pcard,.box,.sigs{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="hint">💡 تقدر تعدّل <b>اسم المستشفى، المسؤول، أو أي رقم</b> بالضغط عليه مباشرة قبل الطباعة</div>
+  <div class="tbtns">
+    <button class="btn ghost" onclick="copyWhatsapp()">📋 نسخ ملخص للواتساب</button>
+    <button class="btn primary" onclick="window.print()">🖨️ طباعة / حفظ PDF للعميل</button>
+  </div>
+</div>
+
+<article class="doc">
+  <!-- Cover Header -->
+  <header class="cover">
+    <div class="cover-top">
+      <div>
+        <span class="badge">عرض فني ومالي رسمي • Technical & Financial Proposal</span>
+        <h1>منظومة إدارة المستشفيات المتكاملة (Full HIS)</h1>
+        <p class="sub">نظام طبي وإداري ومالي موحّد يغطي رحلة المريض الكاملة بدون أوراق</p>
+      </div>
+      <div class="meta-box">
+        <div><span>رقم العرض:</span> <b class="mono" contenteditable="true">PRO-2026-101</b></div>
+        <div><span>تاريخ الإصدار:</span> <b id="propDate" contenteditable="true">23 ديسمبر 2026</b></div>
+        <div><span>صلاحية العرض:</span> <b contenteditable="true">30 يوماً من تاريخه</b></div>
+        <div><span>النسخة:</span> <b>HIS الشاملة (بدون ربط أجهزة مبدئياً)</b></div>
+      </div>
+    </div>
+
+    <div class="parties">
+      <div class="party">
+        <small>مقدّم إلى السادة</small>
+        <strong contenteditable="true">إدارة مستشفى أمان الحياة التخصصي</strong>
+        <div style="font-size:12px;color:#ccfbf1" contenteditable="true">عناية: المدير العام / الإدارة الطبية</div>
+      </div>
+      <div class="party">
+        <small>مقدّم من</small>
+        <strong contenteditable="true">فريق تطوير الأنظمة الطبية (HIS Team)</strong>
+        <div style="font-size:12px;color:#ccfbf1" contenteditable="true">هاتف / واتساب: 010xxxxxxxx</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="body">
+    <!-- 1. Executive Summary -->
+    <section>
+      <h2 class="stitle"><span class="num">1</span>الملخص التنفيذي والهدف من المشروع</h2>
+      <p class="lead">
+        يهدف هذا العرض إلى تصميم وتنفيذ وتشغيل <b>نظام إدارة مستشفيات متكامل (Hospital Information System — HIS)</b>
+        يربط كافة الأقسام الطبية والتشخيصية والإدارية والمالية في منصة واحدة حديثة وسريعة، مما يحقق تقليص زمن انتظار المرضى،
+        حفظ التاريخ المرضي الكامل إلكترونياً، منع الأخطاء الدوائية عبر التنبيه التلقائي لحساسية الأدوية، وإحكام الرقابة الكاملة على الإيرادات
+        والخزنة ونسب الأطباء والمخازن — مع قابلية التوسع المستقبلي لربط الأجهزة الطبية في أي وقت.
+      </p>
+    </section>
+
+    <!-- 2. Scope of Work -->
+    <section>
+      <h2 class="stitle"><span class="num">2</span>نطاق العمل والأقسام المشمولة (22 وحدة متكاملة)</h2>
+      <div class="grid2">
+        <div class="box tint">
+          <h4>🏥 المرحلة الأولى: النواة الطبية والتشخيصية (Medical Core)</h4>
+          <ul>
+            <li><b>الاستقبال والحجز والطابور:</b> تسجيل المريض بـ MRN تلقائي، حجز العيادات، إيصال الدور، و<b>شاشة نداء تلفزيونية (TV)</b> بجرس صوتي.</li>
+            <li><b>التمريض والفرز (Triage):</b> تسجيل العلامات الحيوية وحساب BMI مع تنبيه القيم الخطرة.</li>
+            <li><b>العيادات والملف الطبي (OPD / EMR):</b> تقييم SOAP، أكواد ICD-10، <b>روشتة إنجليزية مطبوعة</b> بقوالب سريعة، تنبيه حساسية الأدوية، و<b>مخطط أسنان تفاعلي (Dental Chart)</b>.</li>
+            <li><b>سجل المرضى الموحد (MPI 360°):</b> ملف واحد يجمع كل الزيارات والتحاليل والأشعة والفواتير.</li>
+            <li><b>الطوارئ والداخلي والعناية والعمليات:</b> فرز ESI، خريطة الأسرّة وMAR، لوحة العناية ICU/NICU، وجدولة العمليات وقائمة الأمان WHO.</li>
+            <li><b>المعمل والأشعة وبنك الدم والعلاج الطبيعي:</b> إدارة الطلبات والباركود واعتماد وطباعة التقارير الرسمية.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4>💼 المرحلة الثانية: الإدارة والمالية والتشغيل (Admin & Finance)</h4>
+          <ul>
+            <li><b>الصيدلية الإكلينيكية:</b> صرف الروشتات الإلكترونية آلياً بخصم المخزون وتنبيه النواقص وتواريخ الصلاحية.</li>
+            <li><b>المخازن الطبية والمشتريات:</b> جرد المستلزمات الجراحية، أذونات صرف الأقسام، وأوامر الشراء للموردين.</li>
+            <li><b>الخزنة والفواتير (Billing & RCM):</b> فاتورة موحدة لكل خدمات المريض (كاش/فيزا/تحويل/تأمين) وإيصالات مطبوعة بشعار المستشفى.</li>
+            <li><b>التأمين الطبي ونسب الأطباء:</b> إدارة شركات التأمين ونسب التحمل والمطالبات، وحساب <b>مستحقات الأطباء تلقائياً</b>.</li>
+            <li><b>الموارد البشرية والأجهزة الطبية:</b> جداول الأطباء والورديات والحضور + سجل صيانة الأجهزة والتعقيم المركزي (CSSD).</li>
+            <li><b>لوحة الإدارة والصلاحيات:</b> تقارير وتحليلات BI وتصدير Excel، صلاحيات لـ 10 أدوار (RBAC)، وسجل تدقيق كامل (Audit Log).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Tech Stack -->
+    <section>
+      <h2 class="stitle"><span class="num">3</span>البنية التقنية والأمان والأداء</h2>
+      <div class="techs">
+        <div class="tech"><b>Next.js + TypeScript</b><span>واجهة عصرية فائقة السرعة (عربي RTL + روشتة إنجليزي)</span></div>
+        <div class="tech"><b>ASP.NET Core API</b><span>خادم مؤسسي عالي الأمان والاستقرار من Microsoft</span></div>
+        <div class="tech"><b>SQL Server</b><span>قاعدة بيانات طبية آمنة مع نسخ احتياطي يومي</span></div>
+        <div class="tech"><b>تشغيل مرن</b><span>سيرفر داخلي (يعمل بدون إنترنت) أو سحابي Cloud</span></div>
+      </div>
+    </section>
+
+    <!-- 4. Timeline -->
+    <section>
+      <h2 class="stitle"><span class="num">4</span>الجدول الزمني للتنفيذ والتشغيل (14 – 16 أسبوعاً)</h2>
+      <div class="timeline">
+        <div class="phase"><span class="wk">الأسبوع 1 – 2</span><h5>التحليل والتأسيس</h5><p>تأكيد إجراءات المستشفى، تصميم قاعدة البيانات، وتجهيز بيئة التشغيل.</p></div>
+        <div class="phase"><span class="wk">الأسبوع 3 – 9</span><h5>المرحلة الطبية</h5><p>تطوير وتشغيل الجزء الطبي بالكامل (الاستقبال، العيادات، الطوارئ، الداخلي، المعمل، الأشعة).</p></div>
+        <div class="phase"><span class="wk">الأسبوع 10 – 14</span><h5>الإداري والمالي</h5><p>تطوير الصيدلية والمخازن والخزنة والتأمين ونسب الأطباء والموارد البشرية والتقارير.</p></div>
+        <div class="phase"><span class="wk">الأسبوع 15 – 16</span><h5>التدريب والإطلاق</h5><p>تدريب عملي لكل قسم، اختبارات القبول، والإطلاق الفعلي (Go-Live).</p></div>
+      </div>
+    </section>
+
+    <!-- 5. Financial Proposal -->
+    <section>
+      <h2 class="stitle"><span class="num">5</span>العرض المالي وخيارات التعاقد (بالجنيه المصري)</h2>
+      <div class="price-grid">
+        <div class="pcard featured">
+          <div>
+            <span class="ptag">⭐ الموصى به — النظام الكامل</span>
+            <h4>شراء نهائي شامل (Full HIS)</h4>
+            <div class="amt mono" contenteditable="true">320,000 <small>ج.م</small></div>
+            <p class="desc">ترخيص دائم للنظام الكامل (الـ 22 وحدة بدون ربط أجهزة مبدئياً) شامل التنصيب والتدريب.</p>
+            <ul>
+              <li>تشغيل كامل للمرحلتين (الطبي + الإداري والمالي)</li>
+              <li>تخصيص هوية وشعار المستشفى على كل المطبوعات</li>
+              <li>تدريب عملي لفرق العمل بالأقسام</li>
+              <li>ضمان مجاني شامل لمدة 3 شهور بعد التشغيل</li>
+              <li>دعم فني وتحديثات سنوية اختيارية: 15% سنوياً</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pcard">
+          <div>
+            <span class="ptag" style="background:#0284c7">مرونة مالية</span>
+            <h4>اشتراك شهري (SaaS)</h4>
+            <div class="amt mono" contenteditable="true">15,000 <small>ج.م / شهر</small></div>
+            <p class="desc">+ <b class="mono" contenteditable="true">40,000 ج.م</b> رسوم تجهيز وتنصيب وتدريب (تُدفع مرة واحدة).</p>
+            <ul>
+              <li>شامل النظام الكامل (الـ 22 وحدة)</li>
+              <li>شامل الدعم الفني والتحديثات طوال المدة</li>
+              <li>بدون تكلفة تأسيسية كبيرة مقدماً</li>
+              <li>مدة التعاقد الدنيا: 24 شهراً</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pcard">
+          <div>
+            <span class="ptag" style="background:#475569">للمراكز الطبية</span>
+            <h4>باقة العيادات والمركز الطبي</h4>
+            <div class="amt mono" contenteditable="true">180,000 <small>ج.م</small></div>
+            <p class="desc">شراء نهائي للمراكز الطبية بدون أقسام التنويم الداخلي أو العناية أو العمليات.</p>
+            <ul>
+              <li>الاستقبال + شاشة النداء + التمريض</li>
+              <li>العيادات والملف الطبي والروشتة والأسنان</li>
+              <li>المعمل + الأشعة + الصيدلية</li>
+              <li>الخزنة + التأمين + نسب الأطباء + التقارير</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Schedule Table -->
+      <h4 style="margin:14px 0 6px;font-size:14px;font-weight:900">جدول الدفعات المقترح (لخيار الشراء النهائي — 320,000 ج.م)</h4>
+      <table>
+        <thead><tr><th>الدفعة</th><th>موعد الاستحقاق</th><th style="width:90px">النسبة</th><th style="width:150px;text-align:left">القيمة</th></tr></thead>
+        <tbody>
+          <tr><td>الدفعة الأولى</td><td>عند توقيع العقد وبدء التنفيذ</td><td class="mono">40%</td><td class="n mono" contenteditable="true">128,000 ج.م</td></tr>
+          <tr><td>الدفعة الثانية</td><td>عند تسليم واختبار المرحلة الأولى (النظام الطبي)</td><td class="mono">30%</td><td class="n mono" contenteditable="true">96,000 ج.م</td></tr>
+          <tr><td>الدفعة الثالثة</td><td>عند التسليم النهائي للمرحلة الإدارية والتشغيل والتدريب</td><td class="mono">30%</td><td class="n mono" contenteditable="true">96,000 ج.م</td></tr>
+          <tr class="tot"><td colspan="3">الإجمالي (غير شامل ضريبة القيمة المضافة إن وُجدت)</td><td class="n mono" contenteditable="true">320,000 ج.م</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        <b>ملاحظة حول ربط الأجهزة الطبية والتوسعات المستقبلية:</b> النظام مصمم ببنية قياسية تدعم الربط المستقبلي مع أجهزة المعمل (ASTM/HL7)، وأجهزة الأشعة (DICOM/PACS)، ومونيتورات العناية، ورسائل SMS/واتساب، والفاتورة الإلكترونية (ETA) — وتُسعّر هذه البنود بشكل مستقل عند الطلب بعد معاينة موديلات الأجهزة الفعلية بالمنشأة.
+      </div>
+    </section>
+
+    <!-- 6. Terms -->
+    <section>
+      <h2 class="stitle"><span class="num">6</span>الشروط العامة ومسؤوليات الطرفين</h2>
+      <div class="grid2">
+        <div class="box">
+          <h4>✅ التزامات فريق التنفيذ</h4>
+          <ul>
+            <li>تسليم النسخة الكاملة متوافقة مع العرض التجريبي (Demo) المعتمد.</li>
+            <li>تنصيب النظام وتهيئة النسخ الاحتياطي وتدريب فرق العمل.</li>
+            <li>ضمان مجاني لمدة 3 شهور لإصلاح أي أعطال برمجية بعد التشغيل الفعلي.</li>
+            <li>الحفاظ الكامل على سرية بيانات المستشفى والمرضى.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h4>📌 لا يشمل هذا العرض</h4>
+          <ul>
+            <li>توفير السيرفر الداخلي أو أجهزة الكمبيوتر والطابعات وقارئات الباركود.</li>
+            <li>رسوم تفعيل مخارج الربط (Interface) من الشركات المورّدة للأجهزة الطبية.</li>
+            <li>نقل البيانات من أنظمة قديمة (يُقيّم حسب حجم وهيكل البيانات).</li>
+            <li>أي تعديلات أو موديولات جديدة خارج نطاق هذا العرض تُسعّر باتفاق مستقل.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sigs">
+        <div class="sig">
+          <b>الطرف الأول (مقدّم العرض)</b>
+          <span>الاسم / التوقيع / التاريخ</span>
+        </div>
+        <div class="sig">
+          <b>الطرف الثاني (اعتماد إدارة المستشفى)</b>
+          <span>الاسم / التوقيع / الختم</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</article>
+
+<script>
+function copyWhatsapp(){
+  const txt = `🏥 *عرض فني ومالي — نظام إدارة المستشفيات المتكامل (Full HIS)*
+
+✅ *النطاق:* 22 وحدة طبية وإدارية ومالية متكاملة (الاستقبال وشاشة النداء TV، التمريض، العيادات والروشتة والأسنان، الطوارئ، الداخلي، العناية ICU، العمليات OR، المعمل، الأشعة، بنك الدم، العلاج الطبيعي، الصيدلية والمخازن، الخزنة والتأمين ونسب الأطباء، الموارد البشرية، الأجهزة والتعقيم، والتقارير).
+
+💰 *خيارات التعاقد (بدون ربط أجهزة طبية مبدئياً):*
+1️⃣ *شراء نهائي شامل:* 320,000 ج.م (مقسمة 40% تعاقد • 30% تسليم الطبي • 30% التشغيل النهائي) + ضمان 3 شهور مجاناً.
+2️⃣ *اشتراك شهري (SaaS):* 15,000 ج.م / شهرياً + 40,000 ج.م تجهيز وتنصيب وتدريب (شامل الدعم والتحديثات).
+3️⃣ *باقة المركز الطبي (بدون تنويم/عمليات):* 180,000 ج.م شراء نهائي.
+
+⏱️ *مدة التنفيذ:* 14 – 16 أسبوع على مرحلتين (الطبي أولاً ثم الإداري والمالي).
+🔗 *ربط الأجهزة الطبية:* متاح كبند مستقل بعد معاينة موديلات الأجهزة.`;
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(() => alert("تم نسخ ملخص البروبوزال — الصقه في واتساب مباشرة!"));
+  }else{
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta);
+    alert("تم نسخ ملخص البروبوزال — الصقه في واتساب مباشرة!");
+  }
+}
+</script>
+</body>
+</html>
