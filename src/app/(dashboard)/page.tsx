@@ -581,42 +581,6 @@ export default function RoleAwareDashboardPage() {
         />
       </div>
 
-      {/* Interactive Patient Journey Shortcut Bar */}
-      <div className="bg-gradient-to-l from-teal-50 via-emerald-50/70 to-sky-50 dark:from-teal-950/90 dark:via-slate-900 dark:to-slate-900 rounded-2xl p-5 text-slate-900 dark:text-white shadow-xs border border-teal-200/80 dark:border-teal-800/60 transition-colors">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold text-teal-700 dark:text-teal-300">
-              مسار رحلة المريض الحي (End-to-End Demo Flow)
-            </p>
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">
-              جرّب الرحلة الكاملة أمام الإدارة: من الاستقبال وحتى الصيدلية والخزنة بدون ورق
-            </h2>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {[
-              { href: "/reception", label: "1. الاستقبال", icon: CalendarCheck },
-              { href: "/triage", label: "2. التمريض والفرز", icon: Activity },
-              { href: "/clinics", label: "3. الطبيب والروشتة", icon: Stethoscope },
-              { href: "/laboratory", label: "4. المعمل", icon: FlaskConical },
-              { href: "/pharmacy", label: "5. الصيدلية", icon: Pill },
-              { href: "/billing", label: "6. الخزنة", icon: CreditCard },
-            ].map((step) => {
-              const Icon = step.icon;
-              return (
-                <Link
-                  key={step.href}
-                  href={step.href}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-teal-600 hover:text-white dark:bg-white/10 dark:hover:bg-white/20 border border-teal-200 dark:border-white/15 text-slate-800 dark:text-white text-xs font-bold shadow-2xs transition group"
-                >
-                  <Icon className="w-3.5 h-3.5 text-teal-600 group-hover:text-white dark:text-teal-300" />
-                  {step.label}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card
