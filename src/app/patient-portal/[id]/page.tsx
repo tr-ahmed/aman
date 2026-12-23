@@ -5,22 +5,25 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
-  BellRing,
   CalendarCheck,
-  CheckCircle2,
+  Check,
   Clock,
   FlaskConical,
+  Heart,
   HeartPulse,
   Moon,
   Phone,
   Pill,
   Printer,
+  QrCode,
   ScanLine,
   ShieldCheck,
   Sparkles,
   Star,
   Sun,
+  X,
 } from "lucide-react";
 import { useHis } from "@/store/HisContext";
 import { useTheme } from "@/store/ThemeContext";
@@ -28,11 +31,11 @@ import { HospitalLogo } from "@/components/brand/HospitalLogo";
 import { DeterministicQrSvg } from "@/components/patients/PatientPortalQrModal";
 
 const QUEUE_STEPS = [
-  { key: "booked", label: "تم الحجز" },
-  { key: "arrived", label: "وصل الاستقبال" },
-  { key: "triaged", label: "تم الفرز" },
-  { key: "in_consultation", label: "داخل العيادة" },
-  { key: "completed", label: "تم الكشف" },
+  { key: "booked", label: "حجز" },
+  { key: "arrived", label: "وصول" },
+  { key: "triaged", label: "فرز" },
+  { key: "in_consultation", label: "العيادة" },
+  { key: "completed", label: "تم" },
 ];
 
 const FEEDBACK_TAGS = [
@@ -40,6 +43,120 @@ const FEEDBACK_TAGS = [
   "سرعة الاستقبال والحجز",
   "وضوح نتائج التحاليل",
   "نظافة وتنظيم المستشفى",
+];
+
+/** Flat-vector minimalist medical illustrations matching the clean Dribbble/reference aesthetic */
+function PortalHeroIllustration({ variant }: { variant: "profile" | "trends" | "lifestyle" }) {
+  if (variant === "profile") {
+    return (
+      <svg viewBox="0 0 260 170" className="w-56 h-36 mx-auto" aria-hidden="true">
+        {/* Soft pastel mint organic blob */}
+        <path
+          d="M62 28 C105 8, 178 14, 206 54 C232 92, 212 146, 162 154 C112 162, 48 148, 36 106 C24 64, 28 44, 62 28 Z"
+          className="fill-[#e6f7ee] dark:fill-emerald-950/50"
+        />
+        {/* Ground line */}
+        <line x1="42" y1="150" x2="218" y2="150" className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.5" strokeLinecap="round" />
+        {/* 3 Hexagonal floating health badges */}
+        <g className="fill-white dark:fill-slate-800 stroke-emerald-200 dark:stroke-emerald-800" strokeWidth="1.5">
+          <polygon points="74,40 88,48 88,64 74,72 60,64 60,48" />
+          <polygon points="74,80 88,88 88,104 74,112 60,104 60,88" />
+          <polygon points="74,120 88,128 88,144 74,152 60,144 60,128" />
+        </g>
+        <path d="M74 61 C74 61 68 57 68 53 C68 51 70 50 71.5 50 C72.8 50 73.6 50.8 74 51.6 C74.4 50.8 75.2 50 76.5 50 C78 50 79.5 51 79.5 53 C79.5 57 74 61 74 61 Z" fill="#16a34a" />
+        <circle cx="74" cy="93" r="4" fill="#16a34a" />
+        <path d="M68 103 C68 99.5 79.5 99.5 79.5 103" fill="#16a34a" />
+        <path d="M74 130 C71 130 69 132 69 135 C69 139 74 143 74 143 C74 143 79 139 79 135 C79 132 77 130 74 130 Z" fill="#16a34a" />
+        {/* Stylized patient silhouette */}
+        <circle cx="148" cy="52" r="11" className="fill-[#1e293b] dark:fill-slate-200" />
+        <rect x="136" y="66" width="24" height="32" rx="10" className="fill-slate-200 dark:fill-slate-700" />
+        <path d="M139 98 L134 148 L143 148 L148 112 L153 148 L162 148 L157 98 Z" className="fill-[#1e293b] dark:fill-slate-300" />
+        {/* Decorative green leaf */}
+        <path d="M190 150 C186 128, 200 112, 212 118 C222 124, 214 148, 194 150 Z" fill="#22c55e" />
+      </svg>
+    );
+  }
+
+  if (variant === "trends") {
+    return (
+      <svg viewBox="0 0 260 170" className="w-56 h-36 mx-auto" aria-hidden="true">
+        <path
+          d="M52 34 C94 10, 174 12, 210 48 C236 74, 224 142, 172 152 C116 162, 46 146, 36 102 C28 66, 32 46, 52 34 Z"
+          className="fill-[#e6f7ee] dark:fill-emerald-950/50"
+        />
+        {/* Large vibrant green heart with white ECG pulse */}
+        <path
+          d="M148 76 C148 76 120 58 120 39 C120 29 128 22 137 22 C143 22 146 26 148 29 C150 26 153 22 159 22 C168 22 176 29 176 39 C176 58 148 76 148 76 Z"
+          fill="#16a34a"
+        />
+        <polyline
+          points="127,44 137,44 142,34 147,54 152,38 156,44 168,44"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {/* Two clean flat doctors */}
+        <circle cx="96" cy="64" r="9" className="fill-[#1e293b] dark:fill-slate-200" />
+        <rect x="85" y="76" width="22" height="44" rx="8" className="fill-white dark:fill-slate-800 stroke-slate-200 dark:stroke-slate-700" strokeWidth="1.5" />
+        <rect x="91" y="120" width="5" height="28" rx="2" fill="#16a34a" />
+        <rect x="98" y="120" width="5" height="28" rx="2" fill="#16a34a" />
+
+        <circle cx="188" cy="70" r="8.5" className="fill-[#1e293b] dark:fill-slate-200" />
+        <rect x="178" y="81" width="20" height="40" rx="8" className="fill-white dark:fill-slate-800 stroke-slate-200 dark:stroke-slate-700" strokeWidth="1.5" />
+        <rect x="184" y="121" width="4.5" height="27" rx="2" className="fill-[#1e293b] dark:fill-slate-300" />
+        <rect x="190" y="121" width="4.5" height="27" rx="2" className="fill-[#1e293b] dark:fill-slate-300" />
+
+        {/* Potted plant */}
+        <path d="M52 128 L66 128 L63 149 L55 149 Z" className="fill-[#334155] dark:fill-slate-600" />
+        <path d="M59 128 C52 114, 46 112, 42 118 C48 122, 54 126, 59 128 Z" fill="#16a34a" />
+        <path d="M59 128 C66 112, 72 110, 76 116 C70 122, 64 126, 59 128 Z" fill="#22c55e" />
+        <line x1="36" y1="150" x2="224" y2="150" className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 260 170" className="w-56 h-36 mx-auto" aria-hidden="true">
+      <path
+        d="M70 26 C116 10, 182 18, 206 58 C230 98, 206 146, 158 152 C110 158, 52 146, 40 104 C28 62, 34 40, 70 26 Z"
+        className="fill-[#e6f7ee] dark:fill-emerald-950/50"
+      />
+      {/* Checklist card */}
+      <rect x="52" y="42" width="66" height="86" rx="10" className="fill-white dark:fill-slate-800 stroke-slate-200 dark:stroke-slate-700" strokeWidth="1.5" />
+      <rect x="62" y="56" width="38" height="5" rx="2.5" fill="#16a34a" />
+      <rect x="62" y="70" width="46" height="5" rx="2.5" className="fill-slate-200 dark:fill-slate-600" />
+      <rect x="62" y="84" width="32" height="5" rx="2.5" fill="#22c55e" />
+      <rect x="62" y="98" width="42" height="5" rx="2.5" className="fill-slate-200 dark:fill-slate-600" />
+      <rect x="62" y="112" width="28" height="5" rx="2.5" fill="#16a34a" />
+      {/* Circular progress rings */}
+      <circle cx="176" cy="54" r="18" fill="none" className="stroke-emerald-100 dark:stroke-emerald-950" strokeWidth="4" />
+      <circle cx="176" cy="54" r="18" fill="none" stroke="#16a34a" strokeWidth="4" strokeDasharray="82 113" strokeLinecap="round" />
+      <circle cx="152" cy="96" r="9" className="fill-[#1e293b] dark:fill-slate-200" />
+      <path d="M144 108 L166 108 L162 128 L142 128 Z" fill="#16a34a" />
+      <path d="M148 128 L138 148 M158 128 L174 148" className="stroke-[#1e293b] dark:stroke-slate-300" strokeWidth="6" strokeLinecap="round" />
+      <line x1="36" y1="150" x2="224" y2="150" className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const ONBOARDING_SLIDES = [
+  {
+    variant: "profile" as const,
+    title: "ملفك الصحي الموحد",
+    subtitle: "كل بياناتك الطبية وفصيلة دمك وتأمينك وحساسيتك في بطاقة رقمية واحدة آمنة دائماً معك.",
+  },
+  {
+    variant: "trends" as const,
+    title: "متابعة الدور والنتائج لحظياً",
+    subtitle: "راقب رقم دورك بالعيادة ونتائج المعمل والأشعة فور اعتمادها بدون انتظار أو أوراق.",
+  },
+  {
+    variant: "lifestyle" as const,
+    title: "مؤشر التزامك العلاجي",
+    subtitle: "سجّل جرعات أدويتك اليومية بضغطة زر وتابع نسبة التزامك لتحقيق أفضل تعافٍ صحي.",
+  },
 ];
 
 function ZeroAppPatientPortalContent() {
@@ -52,6 +169,9 @@ function ZeroAppPatientPortalContent() {
     state.patients.find((p) => p.id === rawId || p.mrn.toLowerCase() === rawId.toLowerCase()) ??
     state.patients[0];
 
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [showQrSheet, setShowQrSheet] = useState(false);
   const [activeTab, setActiveTab] = useState<"queue" | "meds" | "results" | "rate">("queue");
   const [takenDoses, setTakenDoses] = useState<string[]>([]);
   const [rating, setRating] = useState<number>(5);
@@ -110,6 +230,11 @@ function ZeroAppPatientPortalContent() {
       )
     : 0;
 
+  const adherencePct =
+    patientPrescriptions.length > 0
+      ? Math.round((takenDoses.length / patientPrescriptions.length) * 100)
+      : 100;
+
   const toggleDose = (key: string) =>
     setTakenDoses((prev) =>
       prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
@@ -123,452 +248,600 @@ function ZeroAppPatientPortalContent() {
   if (!patient) return null;
 
   const portalPath = `/patient-portal/${patient.id}`;
+  const currentSlide = ONBOARDING_SLIDES[slideIdx];
+  const slideProgressDash = Math.round(((slideIdx + 1) / ONBOARDING_SLIDES.length) * 176);
 
   return (
-    <div className="min-h-screen bg-[#edf5f4] dark:bg-[#08101c] pb-12 transition-colors">
-      {/* Top Floating Bar */}
-      <div className="sticky top-0 z-30 bg-white/85 dark:bg-[#0f172a]/90 backdrop-blur-md border-b border-teal-100/80 dark:border-slate-800 px-4 py-3 no-print">
-        <div className="max-w-xl mx-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <HospitalLogo variant="mark" className="w-8 h-8" />
-            <div>
-              <p className="text-xs font-black text-slate-900 dark:text-white leading-tight">
+    <div className="min-h-screen bg-[#f4f6f8] dark:bg-[#090d16] py-0 sm:py-8 px-0 sm:px-4 flex flex-col items-center transition-colors">
+      {/* Clean Mobile-App Shell (Pure White Minimalist Phone Frame on Desktop, Fullscreen on Mobile) */}
+      <div className="w-full max-w-[440px] min-h-screen sm:min-h-[820px] bg-white dark:bg-[#0f172a] sm:rounded-[38px] sm:shadow-[0_24px_70px_-18px_rgba(15,23,42,0.14)] dark:sm:shadow-[0_24px_70px_-18px_rgba(0,0,0,0.7)] sm:border border-slate-200/70 dark:border-slate-800 flex flex-col overflow-hidden transition-colors">
+        {/* Minimal App Top Bar */}
+        <header className="px-5 pt-4 pb-3 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 no-print">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <HospitalLogo variant="mark" className="w-8 h-8 shrink-0" />
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
                 {state.settings.nameAr}
               </p>
-              <p className="text-[10px] font-bold text-teal-600 dark:text-teal-400">
-                بوابة المريض الذكية (Zero-App)
+              <p className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                بوابة المريض الذكية
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setSlideIdx(0);
+                setShowOnboarding((v) => !v);
+              }}
+              title="جولة سريعة في البوابة"
+              className="p-2 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 transition cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowQrSheet(true)}
+              title="بطاقة QR الخاصة بك"
+              className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 hover:text-emerald-600 transition cursor-pointer"
+            >
+              <QrCode className="w-4 h-4" />
+            </button>
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-full bg-teal-50/80 dark:bg-slate-800 text-teal-700 dark:text-amber-300 cursor-pointer"
               aria-label="تبديل المظهر"
+              className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-300 transition cursor-pointer"
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-teal-50 dark:bg-slate-800 text-teal-700 dark:text-teal-300 text-xs font-bold cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span>PDF</span>
-            </button>
             <Link
               href="/patients"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold"
+              title="العودة للنظام"
+              className="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 transition"
             >
-              <ArrowRight className="w-3.5 h-3.5" />
-              <span>النظام</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-        </div>
-      </div>
+        </header>
 
-      <main className="max-w-xl mx-auto px-4 pt-5 space-y-5">
-        {/* Hero Digital Health Card with Signature Cloud Wave */}
-        <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#0f766e] via-[#0d9488] to-[#14b8a6] p-5 pb-10 text-white shadow-[0_20px_50px_-15px_rgba(13,148,136,0.45)]">
-          <div className="relative z-10 flex items-start justify-between gap-3">
-            <div className="space-y-1.5 min-w-0">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">
-                <Sparkles className="w-3 h-3" />
-                بطاقتك الصحية الرقمية
-              </span>
-              <h1 className="text-xl font-black tracking-tight">{patient.fullName}</h1>
-              <p className="text-xs font-mono text-teal-100 font-bold">
-                {patient.mrn} • فصيلة الدم: {patient.bloodGroup}
-              </p>
-              {insurance && (
-                <p className="text-[11px] text-teal-50 inline-flex items-center gap-1 pt-0.5">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  {insurance.name} ({patient.insuranceCoveragePercent}%)
-                </p>
-              )}
+        {/* OPTIONAL INTERACTIVE 3-SLIDE ONBOARDING WALKTHROUGH (Exact Reference Style!) */}
+        {showOnboarding ? (
+          <div className="flex-1 px-7 py-10 flex flex-col items-center justify-between text-center">
+            <div className="w-full flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowOnboarding(false)}
+                className="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
-            <div className="shrink-0">
-              <DeterministicQrSvg value={portalPath} size={96} />
+            <div className="space-y-6 my-auto">
+              <PortalHeroIllustration variant={currentSlide.variant} />
+              <div className="space-y-2.5 max-w-[290px] mx-auto">
+                <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                  {currentSlide.title}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-6">
+                  {currentSlide.subtitle}
+                </p>
+              </div>
+            </div>
+
+            {/* Signature Circular Emerald Arrow Button with Progress Ring + Skip */}
+            <div className="flex flex-col items-center gap-3 pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  if (slideIdx < ONBOARDING_SLIDES.length - 1) {
+                    setSlideIdx((i) => i + 1);
+                  } else {
+                    setShowOnboarding(false);
+                  }
+                }}
+                aria-label="التالي"
+                className="relative w-16 h-16 flex items-center justify-center group cursor-pointer"
+              >
+                <svg className="absolute inset-0 w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="28"
+                    fill="none"
+                    className="stroke-emerald-100 dark:stroke-emerald-950"
+                    strokeWidth="3"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="28"
+                    fill="none"
+                    stroke="#16a34a"
+                    strokeWidth="3"
+                    strokeDasharray={`${slideProgressDash} 176`}
+                    strokeLinecap="round"
+                    className="transition-all duration-300"
+                  />
+                </svg>
+                <span className="w-11 h-11 rounded-full bg-[#16a34a] group-hover:bg-[#15803d] text-white flex items-center justify-center shadow-md shadow-emerald-600/30 transition">
+                  <ArrowLeft className="w-5 h-5" />
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowOnboarding(false)}
+                className="text-xs font-semibold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer"
+              >
+                تخطي
+              </button>
             </div>
           </div>
+        ) : (
+          /* MAIN PURE-WHITE CLEAN HEALTH PORTAL VIEW */
+          <main className="flex-1 px-5 py-5 space-y-5 overflow-y-auto">
+            {/* Minimal Vector Hero + Clean Patient Identity */}
+            <section className="text-center space-y-3">
+              <PortalHeroIllustration
+                variant={
+                  activeTab === "meds"
+                    ? "lifestyle"
+                    : activeTab === "results"
+                      ? "trends"
+                      : "profile"
+                }
+              />
 
-          {patient.allergies.length > 0 && (
-            <div className="relative z-10 mt-3 px-3 py-1.5 rounded-full bg-rose-600/90 text-white text-[11px] font-extrabold inline-flex items-center gap-1.5 shadow-sm">
-              <AlertTriangle className="w-3.5 h-3.5" />
-              حساسية مسجلة: {patient.allergies.join(" • ")}
+              <div>
+                <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                  {patient.fullName}
+                </h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
+                  <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                    {patient.mrn}
+                  </span>{" "}
+                  • فصيلة {patient.bloodGroup}
+                  {insurance ? ` • ${insurance.name}` : ""}
+                </p>
+              </div>
+
+              {/* Clean Pastel Health Pills */}
+              <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+                {patient.allergies.length > 0 ? (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 border border-rose-200/80 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-[11px] font-bold">
+                    <AlertTriangle className="w-3 h-3" />
+                    حساسية: {patient.allergies.join(" • ")}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                    <ShieldCheck className="w-3 h-3" />
+                    لا توجد حساسية مسجلة
+                  </span>
+                )}
+              </div>
+            </section>
+
+            {/* Clean Minimal Segmented Tabs */}
+            <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 no-print">
+              {[
+                { id: "queue", label: "دوري", icon: CalendarCheck },
+                { id: "meds", label: `أدويتي`, icon: Pill },
+                { id: "results", label: `النتائج`, icon: FlaskConical },
+                { id: "rate", label: "تقييم", icon: Star },
+              ].map((t) => {
+                const Icon = t.icon;
+                const active = activeTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setActiveTab(t.id as typeof activeTab)}
+                    className={`flex items-center justify-center gap-1 py-2 px-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                      active
+                        ? "bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-xs"
+                        : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
             </div>
-          )}
 
-          {/* Soft cloud wave bottom edge */}
-          <svg
-            viewBox="0 0 600 54"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            className="absolute bottom-0 left-0 w-full h-7 pointer-events-none"
-          >
-            <path
-              d="M0 32 C65 10, 125 14, 185 32 C245 10, 315 8, 375 28 C435 10, 510 14, 600 30 L600 54 L0 54 Z"
-              fill={isDark ? "#08101c" : "#edf5f4"}
-            />
-          </svg>
-        </section>
+            {/* TAB 1: LIVE QUEUE TRACKER (Minimalist Ring Style) */}
+            {activeTab === "queue" && (
+              <section className="rounded-3xl border border-slate-100 dark:border-slate-800 bg-[#fafdfb] dark:bg-slate-900/60 p-5 space-y-5">
+                {activeApt ? (
+                  <>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="space-y-1">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                          <Clock className="w-3 h-3" />
+                          {activeApt.status === "completed"
+                            ? "اكتمل الكشف"
+                            : activeApt.status === "in_consultation"
+                              ? "دورك الآن"
+                              : "انتظار ~12 دقيقة"}
+                        </span>
+                        <h2 className="text-base font-black text-slate-900 dark:text-white">
+                          {activeDept?.nameAr}
+                        </h2>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {activeDoc?.name} • {activeApt.timeSlot}
+                        </p>
+                      </div>
 
-        {/* Pill Navigation Tabs */}
-        <div className="grid grid-cols-4 gap-1.5 p-1.5 rounded-full bg-white/95 dark:bg-[#0f172a] ring-1 ring-teal-100 dark:ring-slate-800 shadow-[0_8px_24px_-8px_rgba(13,148,136,0.16)] no-print">
-          {[
-            { id: "queue", label: "دوري", icon: CalendarCheck },
-            { id: "meds", label: `أدويتي (${patientPrescriptions.length})`, icon: Pill },
-            { id: "results", label: `النتائج (${patientLabs.length + patientRads.length})`, icon: FlaskConical },
-            { id: "rate", label: "تقييم", icon: Star },
-          ].map((t) => {
-            const Icon = t.icon;
-            const active = activeTab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setActiveTab(t.id as typeof activeTab)}
-                className={`flex items-center justify-center gap-1 py-2 px-2 rounded-full text-[11px] font-extrabold transition cursor-pointer ${
-                  active
-                    ? "bg-gradient-to-l from-[#14b8a6] to-[#0f766e] text-white shadow-sm shadow-teal-600/30"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-teal-50/70 dark:hover:bg-slate-800"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{t.label}</span>
-              </button>
-            );
-          })}
-        </div>
+                      {/* Circular Queue Badge with Emerald Ring */}
+                      <div className="relative w-20 h-20 flex items-center justify-center shrink-0">
+                        <svg className="absolute inset-0 w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                          <circle
+                            cx="40"
+                            cy="40"
+                            r="35"
+                            fill="none"
+                            className="stroke-emerald-100 dark:stroke-emerald-950"
+                            strokeWidth="4"
+                          />
+                          <circle
+                            cx="40"
+                            cy="40"
+                            r="35"
+                            fill="none"
+                            stroke="#16a34a"
+                            strokeWidth="4"
+                            strokeDasharray={`${Math.round(((currentStepIdx + 1) / 5) * 220)} 220`}
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                        <div className="text-center">
+                          <span className="block text-[9px] font-bold text-slate-400">الدور</span>
+                          <span className="font-mono text-lg font-black text-emerald-700 dark:text-emerald-400">
+                            {activeApt.queueNumber}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
 
-        {/* TAB 1: LIVE QUEUE TRACKER */}
-        {activeTab === "queue" && (
-          <section className="rounded-[24px] bg-white dark:bg-[#0f172a] ring-1 ring-teal-100/90 dark:ring-slate-800 p-5 shadow-[0_12px_32px_-12px_rgba(13,148,136,0.14)] space-y-5">
-            {activeApt ? (
-              <>
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                      رقم دورك المباشر اليوم
-                    </p>
-                    <p className="text-4xl font-black font-mono text-[#0d9488] dark:text-teal-400 mt-0.5">
-                      {activeApt.queueNumber}
+                    {/* Clean 5-Step Journey */}
+                    <div className="grid grid-cols-5 gap-1 text-center pt-1">
+                      {QUEUE_STEPS.map((st, idx) => {
+                        const done = idx <= currentStepIdx;
+                        return (
+                          <div key={st.key} className="flex flex-col items-center gap-1.5">
+                            <span
+                              className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-extrabold transition ${
+                                done
+                                  ? "bg-[#16a34a] text-white"
+                                  : "bg-slate-100 dark:bg-slate-800 text-slate-400"
+                              }`}
+                            >
+                              {done ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : idx + 1}
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold ${
+                                done
+                                  ? "text-emerald-700 dark:text-emerald-400"
+                                  : "text-slate-400"
+                              }`}
+                            >
+                              {st.label}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <div className="py-6 text-center space-y-2">
+                    <CalendarCheck className="w-8 h-8 text-emerald-600 mx-auto" />
+                    <p className="text-sm font-bold text-slate-800 dark:text-white">
+                      لا توجد حجوزات نشطة اليوم
                     </p>
                   </div>
-                  <div className="text-left">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 text-xs font-extrabold">
-                      <Clock className="w-3.5 h-3.5" />
-                      {activeApt.status === "completed"
-                        ? "اكتمل الكشف"
-                        : activeApt.status === "in_consultation"
-                          ? "دورك الآن داخل العيادة"
-                          : "الانتظار المتوقع ~12 دقيقة"}
+                )}
+              </section>
+            )}
+
+            {/* TAB 2: MEDICATION & LIFESTYLE ADHERENCE SCORE */}
+            {activeTab === "meds" && (
+              <section className="rounded-3xl border border-slate-100 dark:border-slate-800 bg-[#fafdfb] dark:bg-slate-900/60 p-5 space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-black text-slate-900 dark:text-white">
+                      مؤشر التزامك العلاجي اليوم
+                    </h2>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      اضغط على الدواء لتسجيل تناول الجرعة
+                    </p>
+                  </div>
+                  <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
+                    <svg className="absolute inset-0 w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                      <circle cx="28" cy="28" r="23" fill="none" className="stroke-emerald-100 dark:stroke-emerald-950" strokeWidth="4" />
+                      <circle
+                        cx="28"
+                        cy="28"
+                        r="23"
+                        fill="none"
+                        stroke="#16a34a"
+                        strokeWidth="4"
+                        strokeDasharray={`${Math.round((adherencePct / 100) * 145)} 145`}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span className="font-mono text-xs font-black text-emerald-700 dark:text-emerald-400">
+                      {adherencePct}%
                     </span>
-                    <p className="text-xs font-bold text-slate-700 dark:text-slate-200 mt-1.5">
-                      {activeDept?.nameAr}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {activeDoc?.name} • {activeApt.timeSlot}
-                    </p>
                   </div>
                 </div>
 
-                {/* Live Journey Stepper */}
-                <div className="pt-2">
-                  <div className="grid grid-cols-5 gap-1 text-center">
-                    {QUEUE_STEPS.map((st, idx) => {
-                      const done = idx <= currentStepIdx;
+                {patientPrescriptions.length === 0 ? (
+                  <p className="text-xs text-slate-400 text-center py-6">
+                    لا توجد روشتات نشطة حالياً.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {patientPrescriptions.map((rx) => {
+                      const taken = takenDoses.includes(rx.id);
                       return (
-                        <div key={st.key} className="flex flex-col items-center gap-1.5">
-                          <div
-                            className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black transition ${
-                              done
-                                ? "bg-gradient-to-br from-[#14b8a6] to-[#0f766e] text-white shadow-sm"
-                                : "bg-slate-100 dark:bg-slate-800 text-slate-400"
-                            }`}
-                          >
-                            {done ? <CheckCircle2 className="w-4 h-4" /> : idx + 1}
+                        <button
+                          key={rx.id}
+                          type="button"
+                          onClick={() => toggleDose(rx.id)}
+                          className={`w-full p-3.5 rounded-2xl border text-right flex items-center justify-between gap-3 transition cursor-pointer ${
+                            taken
+                              ? "bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800"
+                              : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-emerald-300"
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p
+                              className={`text-sm font-bold ${
+                                taken
+                                  ? "text-emerald-800 dark:text-emerald-200 line-through"
+                                  : "text-slate-900 dark:text-white"
+                              }`}
+                              dir="ltr"
+                            >
+                              {rx.drugName}
+                            </p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                              {rx.dosage} • {rx.frequency} • {rx.duration}
+                            </p>
                           </div>
                           <span
-                            className={`text-[10px] font-bold leading-tight ${
-                              done
-                                ? "text-teal-700 dark:text-teal-300"
-                                : "text-slate-400 dark:text-slate-500"
+                            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition ${
+                              taken
+                                ? "bg-[#16a34a] text-white"
+                                : "border-2 border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400"
                             }`}
                           >
-                            {st.label}
+                            <Check className="w-4 h-4 stroke-[2.5]" />
                           </span>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
-                </div>
-              </>
-            ) : (
-              <div className="py-8 text-center space-y-2">
-                <CalendarCheck className="w-10 h-10 text-teal-500 mx-auto" />
-                <p className="text-sm font-extrabold text-slate-800 dark:text-white">
-                  لا توجد حجوزات نشطة اليوم
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  للحجز السريع تواصل مع الخط الساخن {state.settings.hotline}
-                </p>
-              </div>
+                )}
+              </section>
             )}
-          </section>
-        )}
 
-        {/* TAB 2: SMART MEDICATION SCHEDULE & DOSE REMINDER */}
-        {activeTab === "meds" && (
-          <section className="rounded-[24px] bg-white dark:bg-[#0f172a] ring-1 ring-teal-100/90 dark:ring-slate-800 p-5 shadow-[0_12px_32px_-12px_rgba(13,148,136,0.14)] space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <BellRing className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                  منبّه وجدول جرعات أدويتك اليومية
-                </h2>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  اضغط على الجرعة عند تناولها لمتابعة التزامك العلاجي
-                </p>
-              </div>
-              <span className="text-xs font-extrabold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-2.5 py-1 rounded-full tabular-nums">
-                {takenDoses.length} / {patientPrescriptions.length}
-              </span>
-            </div>
-
-            {patientPrescriptions.length === 0 ? (
-              <p className="text-xs text-slate-500 text-center py-6">
-                لا توجد روشتات مسجلة حالياً في ملفك.
-              </p>
-            ) : (
-              <div className="space-y-2.5">
-                {patientPrescriptions.map((rx) => {
-                  const taken = takenDoses.includes(rx.id);
-                  return (
+            {/* TAB 3: LAB & RADIOLOGY RESULTS */}
+            {activeTab === "results" && (
+              <section className="space-y-3.5">
+                <div className="rounded-3xl border border-slate-100 dark:border-slate-800 bg-[#fafdfb] dark:bg-slate-900/60 p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <FlaskConical className="w-4 h-4 text-emerald-600" />
+                      نتائج المعمل ({patientLabs.length})
+                    </h2>
                     <button
-                      key={rx.id}
                       type="button"
-                      onClick={() => toggleDose(rx.id)}
-                      className={`w-full p-3.5 rounded-2xl border text-right flex items-center justify-between gap-3 transition cursor-pointer ${
-                        taken
-                          ? "bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800"
-                          : "bg-slate-50/80 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-teal-400"
-                      }`}
+                      onClick={() => window.print()}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 cursor-pointer no-print"
                     >
-                      <div className="min-w-0">
-                        <p
-                          className={`text-sm font-black ${
-                            taken
-                              ? "text-emerald-800 dark:text-emerald-200 line-through"
-                              : "text-slate-900 dark:text-white"
-                          }`}
-                          dir="ltr"
-                        >
-                          {rx.drugName}
-                        </p>
-                        <p className="text-xs text-teal-700 dark:text-teal-400 font-bold mt-0.5">
-                          {rx.dosage} • {rx.frequency} • {rx.duration}
-                        </p>
-                        {rx.instructions && (
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                            {rx.instructions}
-                          </p>
-                        )}
-                      </div>
-                      <span
-                        className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold shrink-0 ${
-                          taken
-                            ? "bg-emerald-600 text-white"
-                            : "bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800"
-                        }`}
-                      >
-                        {taken ? "تم التناول ✓" : "تأكيد الجرعة"}
-                      </span>
+                      <Printer className="w-3.5 h-3.5" />
+                      حفظ PDF
                     </button>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* TAB 3: LAB & RADIOLOGY RESULTS */}
-        {activeTab === "results" && (
-          <section className="space-y-4">
-            <div className="rounded-[24px] bg-white dark:bg-[#0f172a] ring-1 ring-teal-100/90 dark:ring-slate-800 p-5 shadow-[0_12px_32px_-12px_rgba(13,148,136,0.14)] space-y-3">
-              <h2 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                <FlaskConical className="w-4 h-4 text-sky-600" />
-                نتائج التحاليل الطبية ({patientLabs.length})
-              </h2>
-              {patientLabs.length === 0 ? (
-                <p className="text-xs text-slate-500 py-3">لا توجد تحاليل مسجلة حتى الآن.</p>
-              ) : (
-                patientLabs.map((lab) => (
-                  <div
-                    key={lab.id}
-                    className="p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2"
-                  >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-extrabold text-teal-700 dark:text-teal-400">
-                        {lab.orderNumber}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                          lab.status === "completed"
-                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300"
-                            : "bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
-                        }`}
+                  </div>
+                  {patientLabs.length === 0 ? (
+                    <p className="text-xs text-slate-400 py-2">لا توجد تحاليل مسجلة.</p>
+                  ) : (
+                    patientLabs.map((lab) => (
+                      <div
+                        key={lab.id}
+                        className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 space-y-2"
                       >
-                        {lab.status === "completed" ? "نتيجة معتمدة" : "قيد التحليل"}
-                      </span>
-                    </div>
-                    <div className="space-y-1.5">
-                      {lab.tests.map((t) => (
-                        <div
-                          key={t.testCode}
-                          className="flex items-center justify-between text-xs py-1 border-t border-slate-200/60 dark:border-slate-700/70"
-                          dir="ltr"
-                        >
-                          <span className="font-bold text-slate-700 dark:text-slate-200">
-                            {t.testName}
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-mono font-bold text-slate-600 dark:text-slate-300">
+                            {lab.orderNumber}
                           </span>
-                          <span
-                            className={`font-mono font-extrabold ${
-                              t.flag === "high" || t.flag === "critical"
-                                ? "text-rose-600 dark:text-rose-400"
-                                : "text-emerald-700 dark:text-emerald-400"
-                            }`}
-                          >
-                            {t.value ? `${t.value} ${t.unit}` : "Pending"}
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold">
+                            {lab.status === "completed" ? "معتمدة" : "قيد التحليل"}
                           </span>
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
+                        {lab.tests.map((t) => (
+                          <div
+                            key={t.testCode}
+                            className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-100 dark:border-slate-800"
+                            dir="ltr"
+                          >
+                            <span className="font-medium text-slate-700 dark:text-slate-300">
+                              {t.testName}
+                            </span>
+                            <span
+                              className={`font-mono font-bold ${
+                                t.flag === "high" || t.flag === "critical"
+                                  ? "text-rose-600 dark:text-rose-400"
+                                  : "text-emerald-600 dark:text-emerald-400"
+                              }`}
+                            >
+                              {t.value ? `${t.value} ${t.unit}` : "Pending"}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ))
+                  )}
+                </div>
 
-            <div className="rounded-[24px] bg-white dark:bg-[#0f172a] ring-1 ring-teal-100/90 dark:ring-slate-800 p-5 shadow-[0_12px_32px_-12px_rgba(13,148,136,0.14)] space-y-3">
-              <h2 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                <ScanLine className="w-4 h-4 text-indigo-600" />
-                تقارير الأشعة التشخيصية ({patientRads.length})
-              </h2>
-              {patientRads.length === 0 ? (
-                <p className="text-xs text-slate-500 py-3">لا توجد فحوصات أشعة مسجلة.</p>
-              ) : (
-                patientRads.map((rad) => (
-                  <div
-                    key={rad.id}
-                    className="p-3.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-extrabold text-slate-900 dark:text-white">
-                        {rad.studyName}
-                      </span>
-                      <span className="font-mono text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
-                        {rad.modality}
-                      </span>
+                <div className="rounded-3xl border border-slate-100 dark:border-slate-800 bg-[#fafdfb] dark:bg-slate-900/60 p-4 space-y-2.5">
+                  <h2 className="text-xs font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <ScanLine className="w-4 h-4 text-emerald-600" />
+                    تقارير الأشعة ({patientRads.length})
+                  </h2>
+                  {patientRads.length === 0 ? (
+                    <p className="text-xs text-slate-400 py-2">لا توجد فحوصات أشعة مسجلة.</p>
+                  ) : (
+                    patientRads.map((rad) => (
+                      <div
+                        key={rad.id}
+                        className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 space-y-1"
+                      >
+                        <p className="text-xs font-bold text-slate-900 dark:text-white">
+                          {rad.studyName}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" dir="ltr">
+                          {rad.reportImpression ?? "جاري إعداد التقرير الطبي..."}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </section>
+            )}
+
+            {/* TAB 4: CLEAN 5-STAR RATING WITH CIRCULAR EMERALD SUBMIT BUTTON */}
+            {activeTab === "rate" && (
+              <section className="rounded-3xl border border-slate-100 dark:border-slate-800 bg-[#fafdfb] dark:bg-slate-900/60 p-5 text-center space-y-4">
+                {feedbackSent ? (
+                  <div className="py-5 space-y-2">
+                    <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 flex items-center justify-center mx-auto">
+                      <HeartPulse className="w-6 h-6" />
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed" dir="ltr">
-                      {rad.reportImpression ?? "جاري إعداد التقرير من استشاري الأشعة..."}
+                    <h2 className="text-base font-black text-slate-900 dark:text-white">
+                      شكراً لتقييمك!
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      تم إرسال تقييمك ({rating}/5 نجوم) بنجاح.
                     </p>
                   </div>
-                ))
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* TAB 4: INSTANT POST-VISIT RATING */}
-        {activeTab === "rate" && (
-          <section className="rounded-[24px] bg-white dark:bg-[#0f172a] ring-1 ring-teal-100/90 dark:ring-slate-800 p-5 shadow-[0_12px_32px_-12px_rgba(13,148,136,0.14)] text-center space-y-4">
-            {feedbackSent ? (
-              <div className="py-6 space-y-2">
-                <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-                  <HeartPulse className="w-7 h-7" />
-                </div>
-                <h2 className="text-base font-black text-slate-900 dark:text-white">
-                  شكراً لتقييمك يا {patient.fullName.split(" ")[0]}!
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  تم إرسال تقييمك ({rating}/5 نجوم) لإدارة جودة {state.settings.nameAr} فوراً.
-                </p>
-              </div>
-            ) : (
-              <>
-                <div>
-                  <h2 className="text-base font-black text-slate-900 dark:text-white">
-                    كيف كانت تجربتك اليوم في {state.settings.nameAr}؟
-                  </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    رأيك يساعدنا على تقديم رعاية طبية أفضل دائماً
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-center gap-2 py-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => setRating(star)}
-                      className="p-1 transition hover:scale-110 cursor-pointer"
-                    >
-                      <Star
-                        className={`w-8 h-8 ${
-                          star <= rating
-                            ? "fill-amber-400 text-amber-400"
-                            : "text-slate-300 dark:text-slate-700"
-                        }`}
-                      />
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap justify-center gap-2">
-                  {FEEDBACK_TAGS.map((tag) => {
-                    const active = selectedTags.includes(tag);
-                    return (
+                ) : (
+                  <>
+                    <div>
+                      <h2 className="text-sm font-black text-slate-900 dark:text-white">
+                        كيف كانت تجربتك اليوم؟
+                      </h2>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        رأيك يساعدنا على تقديم رعاية أفضل
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-center gap-1.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setRating(star)}
+                          className="p-1 transition hover:scale-110 cursor-pointer"
+                        >
+                          <Star
+                            className={`w-7 h-7 ${
+                              star <= rating
+                                ? "fill-amber-400 text-amber-400"
+                                : "text-slate-200 dark:text-slate-700"
+                            }`}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap justify-center gap-1.5">
+                      {FEEDBACK_TAGS.map((tag) => {
+                        const active = selectedTags.includes(tag);
+                        return (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => toggleTag(tag)}
+                            className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                              active
+                                ? "bg-emerald-600 text-white border-emerald-600"
+                                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                            }`}
+                          >
+                            {tag}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="pt-1 flex justify-center">
                       <button
-                        key={tag}
                         type="button"
-                        onClick={() => toggleTag(tag)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
-                          active
-                            ? "bg-teal-600 text-white border-teal-600"
-                            : "bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700"
-                        }`}
+                        onClick={() => setFeedbackSent(true)}
+                        className="px-8 py-2.5 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-extrabold shadow-md shadow-emerald-600/25 transition cursor-pointer"
                       >
-                        {tag}
+                        إرسال التقييم
                       </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setFeedbackSent(true)}
-                  className="w-full py-3 rounded-full bg-gradient-to-l from-[#14b8a6] via-[#0d9488] to-[#0f766e] text-white font-extrabold text-sm shadow-md shadow-teal-600/30 hover:opacity-95 transition cursor-pointer"
-                >
-                  إرسال التقييم
-                </button>
-              </>
+                    </div>
+                  </>
+                )}
+              </section>
             )}
-          </section>
+          </main>
         )}
 
-        {/* Hotline Footer */}
-        <footer className="text-center text-xs text-slate-500 dark:text-slate-400 pt-2 flex items-center justify-center gap-2">
-          <Phone className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-          <span>الخط الساخن للطوارئ والاستفسارات:</span>
-          <span className="font-mono font-extrabold text-teal-700 dark:text-teal-400">
+        {/* Clean Minimal Footer */}
+        <footer className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <span className="inline-flex items-center gap-1 font-semibold">
+            <Heart className="w-3.5 h-3.5 text-emerald-500" />
+            {state.settings.nameAr}
+          </span>
+          <span className="inline-flex items-center gap-1 font-mono font-bold text-emerald-700 dark:text-emerald-400">
+            <Phone className="w-3 h-3" />
             {state.settings.hotline}
           </span>
         </footer>
-      </main>
+      </div>
+
+      {/* QR Code Bottom Sheet / Modal */}
+      {showQrSheet && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowQrSheet(false)}
+        >
+          <div
+            className="w-full max-w-xs rounded-[28px] bg-white dark:bg-slate-900 p-6 text-center space-y-4 shadow-2xl border border-slate-200/80 dark:border-slate-800"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-black text-slate-900 dark:text-white">
+                كود QR لملفك الطبي
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowQrSheet(false)}
+                className="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex justify-center">
+              <DeterministicQrSvg value={portalPath} size={184} />
+            </div>
+            <div>
+              <p className="text-sm font-extrabold text-slate-900 dark:text-white">
+                {patient.fullName}
+              </p>
+              <p className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                {patient.mrn}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -577,7 +850,7 @@ export default function ZeroAppPatientPortalPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#edf5f4] dark:bg-[#08101c] text-sm font-bold text-teal-700 dark:text-teal-400">
+        <div className="min-h-screen flex items-center justify-center bg-[#f4f6f8] dark:bg-[#090d16] text-sm font-bold text-emerald-700 dark:text-emerald-400">
           جاري تحميل بوابة المريض الذكية...
         </div>
       }
