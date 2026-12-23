@@ -103,14 +103,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f6f8] dark:bg-[#090d16] flex items-center justify-center p-4 sm:p-8 transition-colors duration-300">
+    <div className="min-h-screen bg-[#f2f6f4] dark:bg-[#090f0d] flex items-center justify-center p-4 sm:p-8 transition-colors duration-300">
       {/* Main Editorial Photographic 50/50 Split Card */}
       <main
         dir="ltr"
-        className="relative w-full max-w-[1040px] min-h-[600px] grid grid-cols-1 lg:grid-cols-2 rounded-2xl bg-white dark:bg-slate-900 shadow-[0_24px_70px_-20px_rgba(15,23,42,0.16)] dark:shadow-[0_24px_70px_-20px_rgba(0,0,0,0.7)] overflow-hidden border border-slate-200/60 dark:border-slate-800"
+        className="relative w-full max-w-[1040px] min-h-[620px] grid grid-cols-1 lg:grid-cols-2 rounded-2xl bg-white dark:bg-[#0f1715] shadow-[0_24px_70px_-20px_rgba(45,90,76,0.18)] dark:shadow-[0_24px_70px_-20px_rgba(0,0,0,0.75)] overflow-hidden border border-[#50907C]/20 dark:border-[#50907C]/25"
       >
-        {/* LEFT PANEL: Editorial Medical Photograph + Bottom-Up Teal Gradient Overlay + Tagline */}
-        <div className="relative min-h-[300px] lg:min-h-[600px] overflow-hidden flex flex-col justify-end">
+        {/* Subtle Top Brand Accent Bar (Logo Green + Logo Crimson) */}
+        <div className="pointer-events-none absolute top-0 inset-x-0 h-1 z-20 flex">
+          <div className="flex-1 bg-[#50907C]" />
+          <div className="w-28 bg-[#D82028]" />
+        </div>
+
+        {/* LEFT PANEL: Editorial Medical Photograph + Logo-Matched Green Gradient Overlay + Tagline */}
+        <div className="relative min-h-[300px] lg:min-h-[620px] overflow-hidden flex flex-col justify-end">
           {/* High-Res Stethoscope Editorial Photograph */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -119,26 +125,28 @@ export default function LoginPage() {
             className="absolute inset-0 w-full h-full object-cover object-[74%_center] select-none pointer-events-none"
           />
 
-          {/* Smooth Bottom-Up Editorial Teal-Blue Fade (matching reference) */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0f6b73] via-[#137c84]/75 via-32% to-transparent dark:from-[#0a3c42] dark:via-[#0d4d54]/80" />
+          {/* Smooth Bottom-Up Brand Sage-Green Fade (matched to #50907C logo) */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#285346] via-[#3f7664]/80 via-35% to-transparent dark:from-[#19352c] dark:via-[#295245]/85" />
 
           {/* Bottom Brand Lockup & Editorial Tagline */}
           <div dir="rtl" className="relative z-10 p-8 sm:p-10 text-white space-y-3.5">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-white/95 p-1.5 shadow-md flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-white/95 p-1.5 shadow-md ring-1 ring-[#50907C]/20 flex items-center justify-center shrink-0">
                 <HospitalLogo variant="mark" className="w-full h-full" />
               </div>
               <div>
                 <p className="text-lg font-black tracking-tight leading-tight">
                   {state.settings.nameAr}
                 </p>
-                <p className="text-[11px] font-semibold tracking-widest uppercase text-teal-100/90 font-mono">
+                <p className="text-[11px] font-semibold tracking-widest uppercase text-[#d6eee6] font-mono">
                   {state.settings.nameEn}
                 </p>
               </div>
             </div>
 
-            <p className="text-sm text-white/90 leading-relaxed font-medium max-w-sm">
+            <div className="w-12 h-0.5 rounded-full bg-[#D82028]" />
+
+            <p className="text-sm text-white/95 leading-relaxed font-medium max-w-sm">
               رعاية طبية ذكية بلمسة واحدة:
               <br />
               ملفاتك الطبية، عياداتك، وإدارة مستشفاك في نظام واحد متكامل.
@@ -146,10 +154,10 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* RIGHT PANEL: Ultra-Minimalist Pure White Login Form (RTL) */}
+        {/* RIGHT PANEL: Clean Login Form with Large Centered Brand Logo (RTL) */}
         <div
           dir="rtl"
-          className="relative bg-white dark:bg-slate-900 px-7 py-10 sm:px-14 lg:px-16 flex flex-col justify-center"
+          className="relative bg-white dark:bg-[#0f1715] px-7 py-10 sm:px-14 lg:px-16 flex flex-col justify-center"
         >
           {/* Discreet Corner Theme Toggle */}
           <button
@@ -157,30 +165,32 @@ export default function LoginPage() {
             onClick={toggleTheme}
             aria-label={isDark ? "الوضع الفاتح" : "الوضع الليلي"}
             title={isDark ? "الوضع الفاتح" : "الوضع الليلي"}
-            className="absolute top-5 left-5 p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            className="absolute top-5 left-5 p-2 rounded-full text-slate-400 hover:text-[#3f7664] dark:hover:text-amber-300 hover:bg-[#ebf5f1] dark:hover:bg-[#192824] transition cursor-pointer"
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
 
-          <div className="w-full max-w-[330px] mx-auto">
-            {/* Small Crisp Brand Mark (matching reference) */}
-            <div className="mb-5">
-              <HospitalLogo variant="mark" className="w-11 h-11" />
-            </div>
+          <div className="w-full max-w-[350px] mx-auto">
+            {/* Large, Crisp, Centered Brand Logo Directly Above Input Fields */}
+            <div className="flex flex-col items-center text-center mb-6">
+              <div className="mb-3.5 px-4 py-2.5 rounded-2xl dark:bg-white/95 dark:shadow-lg transition">
+                <HospitalLogo
+                  variant="full"
+                  className="w-44 h-36 sm:w-48 sm:h-40"
+                />
+              </div>
 
-            {/* Clean Editorial Heading */}
-            <div className="mb-7">
-              <h1 className="text-2xl sm:text-[26px] font-black text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-2xl sm:text-[26px] font-black text-[#1f3b32] dark:text-white tracking-tight">
                 تسجيل الدخول
               </h1>
-              <p className="text-xs sm:text-sm text-slate-400 dark:text-slate-400 mt-1 font-medium">
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">
                 سجّل الدخول إلى حسابك للمتابعة
               </p>
             </div>
 
             {errorMsg && (
-              <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
+              <div className="mb-4 px-3.5 py-2.5 rounded-xl bg-[#D82028]/10 dark:bg-rose-950/60 border border-[#D82028]/30 dark:border-rose-800 text-xs font-bold text-[#b91c22] dark:text-rose-300 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-[#D82028] dark:text-rose-400" />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -188,7 +198,7 @@ export default function LoginPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Email / Username */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-semibold text-[#2c4f44] dark:text-slate-300">
                   البريد الإلكتروني أو اسم المستخدم
                 </label>
                 <input
@@ -201,16 +211,16 @@ export default function LoginPage() {
                   }}
                   placeholder="أدخل بريدك الإلكتروني"
                   dir="ltr"
-                  className="w-full h-11 rounded-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-4 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#0f6b73] dark:focus:border-teal-400 focus:outline-none focus:ring-3 focus:ring-teal-500/15 transition text-left"
+                  className="w-full h-11 rounded-full bg-white dark:bg-[#0a100e] border border-[#50907C]/30 dark:border-[#50907C]/35 px-4 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#50907C] dark:focus:border-[#74bda5] focus:outline-none focus:ring-3 focus:ring-[#50907C]/20 transition text-left"
                 />
               </div>
 
               {/* Password */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-semibold text-[#2c4f44] dark:text-slate-300">
                   كلمة المرور
                 </label>
-                <div className="flex items-center h-11 rounded-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-4 focus-within:border-[#0f6b73] dark:focus-within:border-teal-400 focus-within:ring-3 focus-within:ring-teal-500/15 transition">
+                <div className="flex items-center h-11 rounded-full bg-white dark:bg-[#0a100e] border border-[#50907C]/30 dark:border-[#50907C]/35 px-4 focus-within:border-[#50907C] dark:focus-within:border-[#74bda5] focus-within:ring-3 focus-within:ring-[#50907C]/20 transition">
                   <input
                     required
                     type={showPassword ? "text" : "password"}
@@ -227,30 +237,30 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                    className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-teal-400 transition cursor-pointer shrink-0"
+                    className="p-1 text-slate-400 hover:text-[#3f7664] dark:hover:text-[#74bda5] transition cursor-pointer shrink-0"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
-              {/* Forgot Password Link aligned like reference */}
+              {/* Forgot Password Link */}
               <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={handleForgotPassword}
-                  className="text-xs font-semibold text-[#0f6b73] dark:text-teal-400 hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[#3f7664] dark:text-[#74bda5] hover:text-[#D82028] dark:hover:text-[#f87171] hover:underline transition cursor-pointer"
                 >
                   نسيت كلمة المرور؟
                 </button>
               </div>
 
-              {/* Primary Pill Button + Secondary Outlined Pill Button (matching reference 2-pill stack) */}
+              {/* Primary Logo-Green Pill Button + Secondary Outlined Pill Button */}
               <div className="pt-2 space-y-2.5">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-11 rounded-full bg-[#0f6b73] hover:bg-[#0d5b62] active:scale-[0.99] text-white font-bold text-sm transition flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                  className="w-full h-11 rounded-full bg-gradient-to-l from-[#3b7260] to-[#50907C] hover:from-[#316050] hover:to-[#447e6c] active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-[#50907C]/25 transition flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
                 >
                   {loading ? (
                     <>
@@ -270,12 +280,12 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowRolesDrawer((v) => !v)}
-                    className="w-full h-11 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full h-11 rounded-full border border-[#50907C]/35 dark:border-[#50907C]/40 bg-white dark:bg-[#0f1715] hover:bg-[#eff7f4] dark:hover:bg-[#172621] text-[#2c4f44] dark:text-slate-200 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Users className="w-4 h-4 text-[#0f6b73] dark:text-teal-400" />
+                    <Users className="w-4 h-4 text-[#50907C] dark:text-[#74bda5]" />
                     <span>تبديل الدور: {ROLE_LABELS[selectedRole]}</span>
                     <ChevronDown
-                      className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${
+                      className={`w-4 h-4 text-[#50907C]/70 transition-transform duration-200 ${
                         showRolesDrawer ? "rotate-180" : ""
                       }`}
                     />
@@ -286,7 +296,7 @@ export default function LoginPage() {
 
             {/* Expandable Compact Role Picker */}
             {API_CONFIG.useMock && showRolesDrawer && (
-              <div className="mt-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-1.5 text-right">
+              <div className="mt-3 p-2.5 rounded-2xl bg-[#f4f9f7] dark:bg-[#0a100e] border border-[#50907C]/20 dark:border-[#50907C]/25 grid grid-cols-2 gap-1.5 text-right">
                 {DEMO_USERS.map((u) => {
                   const active = selectedRole === u.role;
                   return (
@@ -299,14 +309,14 @@ export default function LoginPage() {
                       }}
                       className={`px-3 py-2 rounded-xl text-right transition cursor-pointer ${
                         active
-                          ? "bg-[#0f6b73] text-white"
-                          : "bg-white dark:bg-slate-900 hover:bg-teal-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
+                          ? "bg-[#3f7664] text-white shadow-xs"
+                          : "bg-white dark:bg-[#131f1c] hover:bg-[#e5f2ed] dark:hover:bg-[#1c2e29] text-slate-700 dark:text-slate-200"
                       }`}
                     >
                       <p className="text-[11px] font-bold truncate">{ROLE_LABELS[u.role]}</p>
                       <p
                         className={`text-[10px] truncate ${
-                          active ? "text-teal-100" : "text-slate-400"
+                          active ? "text-[#d6eee6]" : "text-slate-400"
                         }`}
                       >
                         {u.name}
@@ -317,13 +327,13 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Bottom Support Line (matching reference bottom text) */}
-            <p className="mt-7 text-center text-xs text-slate-400 dark:text-slate-500">
+            {/* Bottom Support Line with Logo Crimson Hotline Accent */}
+            <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
               تواجه مشكلة في الدخول؟{" "}
               <button
                 type="button"
                 onClick={handleForgotPassword}
-                className="font-bold text-[#0f6b73] dark:text-teal-400 hover:underline cursor-pointer"
+                className="font-bold text-[#D82028] dark:text-[#f87171] hover:underline cursor-pointer"
               >
                 الخط الساخن {state.settings.hotline}
               </button>
