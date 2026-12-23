@@ -131,9 +131,10 @@ export default function LoginPage() {
           {/* Bottom Brand Lockup & Editorial Tagline */}
           <div dir="rtl" className="relative z-10 p-8 sm:p-10 text-white space-y-3.5">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white/95 p-1.5 shadow-md ring-1 ring-[#50907C]/20 flex items-center justify-center shrink-0">
-                <HospitalLogo variant="mark" className="w-full h-full" />
-              </div>
+              <HospitalLogo
+                variant="mark"
+                className="w-12 h-12 shrink-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
+              />
               <div>
                 <p className="text-lg font-black tracking-tight leading-tight">
                   {state.settings.nameAr}
@@ -171,14 +172,12 @@ export default function LoginPage() {
           </button>
 
           <div className="w-full max-w-[350px] mx-auto">
-            {/* Large, Crisp, Centered Brand Logo Directly Above Input Fields */}
+            {/* Large, Crisp, Transparent Centered Brand Logo Directly Above Input Fields */}
             <div className="flex flex-col items-center text-center mb-6">
-              <div className="mb-3.5 px-4 py-2.5 rounded-2xl dark:bg-white/95 dark:shadow-lg transition">
-                <HospitalLogo
-                  variant="full"
-                  className="w-44 h-36 sm:w-48 sm:h-40"
-                />
-              </div>
+              <HospitalLogo
+                variant="full"
+                className="w-44 h-36 sm:w-48 sm:h-40 mb-3.5"
+              />
 
               <h1 className="text-2xl sm:text-[26px] font-black text-[#1f3b32] dark:text-white tracking-tight">
                 تسجيل الدخول
