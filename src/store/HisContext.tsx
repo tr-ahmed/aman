@@ -3575,6 +3575,12 @@ export function HisProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(() => {
     setAuthToken(null);
+    try {
+      window.sessionStorage.removeItem("aman_his_auth");
+      window.localStorage.removeItem("aman_his_auth");
+    } catch {
+      // ignore
+    }
     notify("info", "تم تسجيل الخروج بنجاح");
   }, [notify]);
 
