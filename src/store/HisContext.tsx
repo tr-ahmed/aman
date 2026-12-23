@@ -383,15 +383,61 @@ export function HisProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(saved) as HisState;
         if (parsed && parsed.patients && parsed.departments && parsed.settings) {
           startTransition(() => {
-            const migratedSettings =
-              parsed.settings.address === "شارع التسعين الشمالي، التجمع الخامس، القاهرة" ||
-              parsed.settings.address === "محافظة بني سويف"
-                ? { ...parsed.settings, address: "بني سويف برج الحياة أمام معرض شباب مصر" }
-                : parsed.settings;
+            const migratedSettings = {
+              ...parsed.settings,
+              address:
+                parsed.settings.address === "شارع التسعين الشمالي، التجمع الخامس، القاهرة" ||
+                parsed.settings.address === "محافظة بني سويف"
+                  ? "بني سويف برج الحياة أمام معرض شباب مصر"
+                  : parsed.settings.address,
+              phone:
+                parsed.settings.phone === "02-27451890"
+                  ? "01025220512"
+                  : parsed.settings.phone,
+              hotline:
+                parsed.settings.hotline === "16988"
+                  ? "01101533999"
+                  : parsed.settings.hotline,
+            };
+
+            const seedDeptById = new Map(
+              SEED_HIS_STATE.departments.map((d) => [d.id, d])
+            );
+            const cleanedSavedDepts = parsed.departments
+              .filter((d) => d.id !== "dept-ped")
+              .map((d) =>
+                seedDeptById.has(d.id) && d.type === "clinic"
+                  ? { ...d, nameAr: seedDeptById.get(d.id)!.nameAr, nameEn: seedDeptById.get(d.id)!.nameEn }
+                  : d
+              );
+            const existingDeptIds = new Set(cleanedSavedDepts.map((d) => d.id));
+            const mergedDepartments = [
+              ...cleanedSavedDepts,
+              ...SEED_HIS_STATE.departments.filter((d) => !existingDeptIds.has(d.id)),
+            ];
+
+            const savedStaff = (parsed.staff ?? []).map((s) =>
+              s.id === "st-doc-3" && s.departmentId === "dept-ped"
+                ? SEED_HIS_STATE.staff.find((sd) => sd.id === "st-doc-3") ?? s
+                : s
+            );
+            const existingStaffIds = new Set(savedStaff.map((s) => s.id));
+            const mergedStaff = [
+              ...savedStaff,
+              ...SEED_HIS_STATE.staff.filter((s) => !existingStaffIds.has(s.id)),
+            ];
+
+            const migratedAppointments = (parsed.appointments ?? []).map((a) =>
+              a.departmentId === "dept-ped" ? { ...a, departmentId: "dept-ent" } : a
+            );
+
             setState({
               ...SEED_HIS_STATE,
               ...parsed,
               settings: migratedSettings,
+              departments: mergedDepartments,
+              staff: mergedStaff,
+              appointments: migratedAppointments,
               labCatalog: parsed.labCatalog ?? SEED_HIS_STATE.labCatalog,
               radiologyCatalog: parsed.radiologyCatalog ?? SEED_HIS_STATE.radiologyCatalog,
               bloodUnits: parsed.bloodUnits ?? SEED_HIS_STATE.bloodUnits,
