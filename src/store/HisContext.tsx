@@ -384,8 +384,9 @@ export function HisProvider({ children }: { children: React.ReactNode }) {
         if (parsed && parsed.patients && parsed.departments && parsed.settings) {
           startTransition(() => {
             const migratedSettings =
-              parsed.settings.address === "شارع التسعين الشمالي، التجمع الخامس، القاهرة"
-                ? { ...parsed.settings, address: "محافظة بني سويف" }
+              parsed.settings.address === "شارع التسعين الشمالي، التجمع الخامس، القاهرة" ||
+              parsed.settings.address === "محافظة بني سويف"
+                ? { ...parsed.settings, address: "بني سويف برج الحياة أمام معرض شباب مصر" }
                 : parsed.settings;
             setState({
               ...SEED_HIS_STATE,

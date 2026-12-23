@@ -15,7 +15,7 @@ export const SEED_HIS_STATE: HisState = {
     taglineAr: "رعاية طبية متكاملة بأعلى معايير الجودة والأمان",
     phone: "02-27451890",
     hotline: "16988",
-    address: "محافظة بني سويف",
+    address: "بني سويف برج الحياة أمام معرض شباب مصر",
     email: "info@aman-elhayat.eg",
     licenseNumber: "MOH-EG-2026-4419",
     taxNumber: "412-889-104",
