@@ -161,7 +161,6 @@ export default function InventoryPage() {
     <div className="space-y-6">
       <PageHeader
         title="المخازن الطبية والمشتريات (Medical Stores & Procurement)"
-        subtitle="إدارة المستلزمات الجراحية ومستهلكات التمريض والمعمل، أذونات الصرف للأقسام، وأوامر الشراء للموردين"
         actions={
           <>
             <button type="button" onClick={() => setReqOpen(true)} className={btnSecondary}>
@@ -434,7 +433,6 @@ export default function InventoryPage() {
       {tab === "batches" && (
         <Card
           title={`سجل تشغيلات المستلزمات الطبية وتواريخ الصلاحية — FEFO (${allSupplyBatches.length} تشغيلة)`}
-          subtitle="إدارة التشغيلات المتعددة لكل مستلزم طبي ومخبري وجراحي مع تنبيهات الصلاحية التلقائية"
           noPadding
           action={
             <button type="button" onClick={() => setBatchOpen(true)} className={btnPrimary}>
@@ -588,7 +586,6 @@ export default function InventoryPage() {
       {tab === "movements" && (
         <Card
           title="كارت حركة الصنف والتسويات الجردية (Stock Movement Card)"
-          subtitle="سجل كامل لكل حركات الوارد والمنصرف والتسويات والهالك مع التوقيت والمسؤول"
           noPadding
           action={
             <button type="button" onClick={() => setAdjOpen(true)} className={btnPrimary}>

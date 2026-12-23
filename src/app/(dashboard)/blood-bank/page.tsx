@@ -101,7 +101,6 @@ export default function BloodBankPage() {
     <div className="space-y-6">
       <PageHeader
         title="بنك الدم المركزي والتوافق (Blood Bank & Transfusion)"
-        subtitle="إدارة مخزون أكياس الدم والبلازما والصفائح، فحوصات التوافق Cross-Match، وصرف الدم للعمليات والطوارئ"
         actions={
           <>
             <button type="button" onClick={() => setDonorOpen(true)} className={btnSecondary}>
@@ -148,7 +147,6 @@ export default function BloodBankPage() {
       {/* 8-Blood-Type Visual Stock Matrix */}
       <Card
         title="مخزون الفصائل المتاح لحظياً (Live Blood Group Stock)"
-        subtitle="اضغط على أي فصيلة لتصفية المخزون"
       >
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           {BLOOD_GROUPS.map((bg) => {

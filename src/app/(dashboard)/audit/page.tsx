@@ -438,7 +438,6 @@ export default function AuditPage() {
 
       <PageHeader
         title="سجل التدقيق وأوديت سلامة النظام (Audit Trail & Compliance)"
-        subtitle="تتبع كامل ومنظم لكل حركة طبية ومالية وإدارية في النظام، مع فحص آلي فوري لسلامة البيانات والامتثال لمعايير GAHAR"
         actions={
           <>
             <button type="button" onClick={exportAuditCsv} className={btnSecondary}>
@@ -621,7 +620,6 @@ export default function AuditPage() {
           {viewMode === "table" ? (
             <Card
               title={`سجل الأحداث والعمليات (${filteredLogs.length} سجل)`}
-              subtitle="مرتب زمنياً من الأحدث إلى الأقدم — اضغط على أي صف لعرض البطاقة الجنائية الكاملة للحدث"
             >
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-right">

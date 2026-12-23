@@ -221,7 +221,6 @@ export default function AdminFormsPage() {
     <div className="space-y-6">
       <PageHeader
         title="أذون الصرف والنماذج الإدارية الرسمية (Admin Forms & Vouchers)"
-        subtitle="إصدار وطباعة أذون صرف واستلام النقدية، أذون الصرف المخزني، تصاريح الخروج، محاضر العهدة، والمذكرات الإدارية بمقاس A4"
         actions={
           <div className="no-print flex flex-wrap gap-2">
             <button type="button" onClick={() => saveAndPrint(false)} className={btnSecondary}>
@@ -612,7 +611,6 @@ export default function AdminFormsPage() {
       {archive.length > 0 && (
         <Card
           title={`سجل الأذون والنماذج الإدارية الصادرة (${archive.length})`}
-          subtitle="أرشيف الأذون والنماذج المعتمدة خلال التشغيل"
           noPadding
           className="no-print"
         >

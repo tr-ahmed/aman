@@ -63,7 +63,6 @@ export default function PhysiotherapyPage() {
     <div className="space-y-6">
       <PageHeader
         title="قسم العلاج الطبيعي والتأهيل الحركي (Physiotherapy & Rehab)"
-        subtitle="إدارة برامج وجلسات التأهيل، تتبع تحسن مقياس الألم ومدى الحركة، والفوترة الآلية لكل جلسة"
         actions={
           <button type="button" onClick={() => setNewPlanOpen(true)} className={btnPrimary}>
             <Plus className="w-4 h-4" />

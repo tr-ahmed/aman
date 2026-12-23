@@ -51,7 +51,6 @@ export function MedicalDocumentsModal({
       open={open}
       onClose={onClose}
       title="المستندات والتقارير الطبية الرسمية (للطباعة)"
-      subtitle="تقرير طبي رسمي • شهادة إجازة مرضية • إقرار موافقة على عملية/إجراء"
       maxWidth="max-w-3xl"
     >
       <div className="space-y-4">

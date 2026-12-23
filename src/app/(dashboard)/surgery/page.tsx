@@ -68,7 +68,6 @@ export default function SurgeryPage() {
     <div className="space-y-6">
       <PageHeader
         title="غرف العمليات والجراحة (Operating Rooms — OR)"
-        subtitle="جدولة العمليات، إدارة غرف OR، قائمة الأمان الجراحي (WHO Pre-Op Checklist)، وتقارير ما بعد العملية"
         actions={
           <button type="button" onClick={() => setModalOpen(true)} className={btnPrimary}>
             <Plus className="w-4 h-4" />

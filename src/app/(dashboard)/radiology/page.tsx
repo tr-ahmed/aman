@@ -87,7 +87,6 @@ export default function RadiologyPage() {
     <div className="space-y-6">
       <PageHeader
         title="قسم الأشعة التشخيصية (Radiology Information System — RIS / PACS)"
-        subtitle="إدارة فحوصات الأشعة (X-Ray, CT, MRI, US, Echo)، معاينة الصور، وكتابة واعتماد تقارير الاستشاري"
         actions={
           <button type="button" onClick={() => setNewOpen(true)} className={btnPrimary}>
             <Plus className="w-4 h-4" />

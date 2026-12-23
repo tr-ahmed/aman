@@ -644,7 +644,6 @@ export default function ReportsPage() {
 
       <PageHeader
         title="مركز التقارير الإحصائية وتحليلات الأعمال (Hospital BI Hub)"
-        subtitle="منظومة إحصائية متكاملة تغطي الأداء التنفيذي، الأمراض والتشخيصات، إشغال الأسرّة، العمليات، المعمل والأشعة، إنتاجية الأطباء، والمخزون"
         actions={
           <>
             <button type="button" onClick={exportActiveReportCsv} className={btnSecondary}>
@@ -827,7 +826,7 @@ export default function ReportsPage() {
               </div>
             </Card>
 
-            <Card title="توزيع الإيرادات حسب نوع الخدمة" subtitle="مرتبط لحظياً بفواتير النظام">
+            <Card title="توزيع الإيرادات حسب نوع الخدمة">
               <div className="h-72 w-full" dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={revenueByCategory}>
@@ -848,7 +847,7 @@ export default function ReportsPage() {
 
           {/* Patient Demographics */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <Card title="التوزيع الديموغرافي للمرضى حسب الفئة العمرية" subtitle="إحصائية شرائح الأعمار لملفات المرضى">
+            <Card title="التوزيع الديموغرافي للمرضى حسب الفئة العمرية">
               <div className="h-60 w-full" dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={ageGroupStats}>
@@ -862,7 +861,7 @@ export default function ReportsPage() {
               </div>
             </Card>
 
-            <Card title="توزيع المرضى حسب النوع (ذكور / إناث)" subtitle="إحصائية إجمالية لسجل المرضى (MPI)">
+            <Card title="توزيع المرضى حسب النوع (ذكور / إناث)">
               <div className="grid grid-cols-1 sm:grid-cols-2 items-center gap-4">
                 <div className="h-56 w-full" dir="ltr">
                   <ResponsiveContainer width="100%" height="100%">
@@ -948,7 +947,6 @@ export default function ReportsPage() {
             {/* Top ICD-10 Diagnoses */}
             <Card
               title="أكثر الأمراض والتشخيصات شيوعاً (Top ICD-10 Morbidity)"
-              subtitle="تقرير وبائي وإكلينيكي معتمد لإحصاءات وزارة الصحة"
             >
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-right">
@@ -998,7 +996,6 @@ export default function ReportsPage() {
             {/* ER Triage Distribution */}
             <Card
               title="إحصائية فرز الطوارئ حسب درجة الخطورة (ESI Triage 1-5)"
-              subtitle="توزيع حالات الطوارئ وفق تصنيف الخطورة العالمي"
             >
               <div className="h-64 w-full" dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
@@ -1019,7 +1016,7 @@ export default function ReportsPage() {
           </div>
 
           {/* OPD Visits by Department */}
-          <Card title="إحصائية تردد العيادات الخارجية (OPD Visits Breakdown)" subtitle="مقارنة الكشف الجديد بالمتابعة والاستشارات لكل تخصص">
+          <Card title="إحصائية تردد العيادات الخارجية (OPD Visits Breakdown)">
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-right">
                 <thead>
@@ -1059,7 +1056,7 @@ export default function ReportsPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <Card title="معدل إشغال الأسرّة حسب نوع القسم (BOR by Ward)" subtitle="الداخلي، الغرف الخاصة، VIP، العناية المركزة، والحضّانات">
+            <Card title="معدل إشغال الأسرّة حسب نوع القسم (BOR by Ward)">
               <div className="h-64 w-full" dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={bedsByWardType}>
@@ -1073,7 +1070,7 @@ export default function ReportsPage() {
               </div>
             </Card>
 
-            <Card title="توزيع العمليات الجراحية حسب درجة الاستعجال" subtitle="إحصائية غرف العمليات (OR Utilization)">
+            <Card title="توزيع العمليات الجراحية حسب درجة الاستعجال">
               <div className="h-64 w-full" dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={surgeryStats.byPriority}>
@@ -1139,7 +1136,7 @@ export default function ReportsPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <Card title="حجم فحوصات الأشعة حسب الجهاز (Radiology Modality Volume)" subtitle="X-Ray, CT, MRI, Ultrasound, Echo">
+            <Card title="حجم فحوصات الأشعة حسب الجهاز (Radiology Modality Volume)">
               <div className="h-64 w-full" dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={radStats.byModality}>
@@ -1153,7 +1150,7 @@ export default function ReportsPage() {
               </div>
             </Card>
 
-            <Card title="رصيد واستهلاك بنك الدم حسب الفصيلة (Blood Bank Stock)" subtitle="مقارنة الأكياس المتاحة بالمنصرفة لكل فصيلة">
+            <Card title="رصيد واستهلاك بنك الدم حسب الفصيلة (Blood Bank Stock)">
               <div className="h-64 w-full" dir="ltr">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={bloodStats.byGroup}>
@@ -1214,7 +1211,6 @@ export default function ReportsPage() {
           {/* Doctor Productivity & Revenue Share */}
           <Card
             title="تقرير إنتاجية الأطباء وحصصهم المالية (Doctor Productivity & Revenue Share)"
-            subtitle="عدد الحالات والعمليات وإجمالي الإيراد وتوزيع الحصة بين الطبيب والمستشفى"
           >
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-right">

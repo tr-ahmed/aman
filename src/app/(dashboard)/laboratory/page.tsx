@@ -137,7 +137,6 @@ export default function LaboratoryPage() {
     <div className="space-y-6">
       <PageHeader
         title="نظام المعمل المركزي (Laboratory Information System — LIS)"
-        subtitle="استقبال طلبات العيادات والطوارئ آلياً، سحب العينات والباركود، إدخال واعتماد النتائج، والطباعة الفورية"
         actions={
           <button type="button" onClick={() => setNewOrderOpen(true)} className={btnPrimary}>
             <Plus className="w-4 h-4" />

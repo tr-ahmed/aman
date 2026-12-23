@@ -357,7 +357,6 @@ export default function HospitalCommandCenterPage() {
     <div className="space-y-6">
       <PageHeader
         title="مركز القيادة الحي للمستشفى (Hospital Command Center — Digital Twin)"
-        subtitle="خريطة تشغيلية بصرية حية لجميع الأدوار، الأسرة، غرف العمليات، اختناق الطوابير، والتصعيدات الحرجة لحظة بلحظة"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-slate-900 ring-1 ring-teal-100 dark:ring-slate-800 shadow-xs text-xs font-extrabold text-slate-700 dark:text-slate-200">
@@ -499,7 +498,6 @@ export default function HospitalCommandCenterPage() {
           {(floorFilter === "all" || floorFilter === "floor5") && (
             <Card
               title="الدور الخامس — العناية المركزة (ICU / NICU) وغرف العمليات (OR)"
-              subtitle="اضغط على أي سرير لمعاينة الحالة الفورية ودرجة NEWS2"
               action={
                 <div className="flex items-center gap-2">
                   <Link href="/icu" className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline">
@@ -582,7 +580,6 @@ export default function HospitalCommandCenterPage() {
           {(floorFilter === "all" || floorFilter === "floor12") && (
             <Card
               title="الأدوار الأول والثاني — رادار اختناق طوابير العيادات الخارجية (OPD Wait Radar)"
-              subtitle="تقدير لحظي لزمن الانتظار المتوقع في كل عيادة وتنبيه التكدس"
               action={
                 <Link href="/clinics" className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline">
                   شاشة العيادات ←
@@ -645,7 +642,6 @@ export default function HospitalCommandCenterPage() {
           {(floorFilter === "all" || floorFilter === "ground") && (
             <Card
               title="الدور الأرضي — الطوارئ والتشخيص والدواء (ER • LIS • RIS • Blood • Pharmacy)"
-              subtitle="مراقبة الضغط اللحظي على الوحدات التشخيصية والخدمية"
             >
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 <Link

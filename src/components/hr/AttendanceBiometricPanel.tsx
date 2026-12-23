@@ -142,7 +142,6 @@ export function AttendanceBiometricPanel() {
       {/* Biometric Devices Integration Panel */}
       <Card
         title="أجهزة البصمة المتصلة والربط المباشر (Biometric Terminals — ZKTeco / Hikvision)"
-        subtitle="دعم الربط الشبكي المباشر عبر TCP/IP (ZK ADMS Push Protocol) أو استيراد ملفات البصمة CSV / DAT من الفلاشة"
         action={
           <div className="no-print flex flex-wrap items-center gap-2">
             <input
@@ -262,7 +261,6 @@ export function AttendanceBiometricPanel() {
       {/* Daily Attendance & Biometric Punches Ledger */}
       <Card
         title={`سجل حركات الحضور والانصراف (${state.attendanceLogs.length})`}
-        subtitle="يحسب تلقائياً دقائق التأخير والوقت الإضافي وفقاً للوردية المسجلة لكل موظف"
         noPadding
         action={
           <div className="no-print flex items-center gap-2">

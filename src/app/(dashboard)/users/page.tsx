@@ -222,7 +222,6 @@ export default function UsersAndRolesPage() {
     <div className="space-y-6">
       <PageHeader
         title="إدارة المستخدمين والأدوار والصلاحيات (Users & RBAC Control)"
-        subtitle="إنشاء وتعديل حسابات المستخدمين، إعادة تعيين كلمات المرور، وتخصيص صلاحيات كل دور وظيفي على مستوى الشاشات والإجراءات"
         actions={
           <>
             <button type="button" onClick={toggleRbacStrictMode} className={btnSecondary}>

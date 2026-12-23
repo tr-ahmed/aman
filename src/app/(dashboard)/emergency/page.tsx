@@ -255,7 +255,6 @@ export default function EmergencyPage() {
     <div className="space-y-6">
       <PageHeader
         title="قسم الطوارئ والاستقبال الحرج (Emergency Room — ER)"
-        subtitle="لوحة فرز الحالات الطارئة حسب معيار ESI العالمي، إدارة أسرة الملاحظة، طلبات STAT، والتحويل المباشر للتنويم"
         actions={
           <button type="button" onClick={() => setModalOpen(true)} className={btnPrimary}>
             <Plus className="w-4 h-4" />

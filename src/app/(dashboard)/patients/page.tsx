@@ -170,7 +170,6 @@ function PatientsContent() {
     <div className="space-y-5">
       <PageHeader
         title="سجل المرضى الموحد (Master Patient Index)"
-        subtitle="ملف طبي إلكتروني 360° يجمع التاريخ المرضي، الحساسية، الزيارات، التحاليل، الأشعة، الإقامة، والفواتير"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {patient && (
@@ -694,7 +693,6 @@ function PatientsContent() {
                 return (
                   <Card
                     title={`مرفقات ووثائق المريض (${patAttachments.length})`}
-                    subtitle="رفع صور البطاقة الشخصية، كارنيه التأمين، التحاليل أو الأشعة الخارجية"
                   >
                     <div className="space-y-4">
                       <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-dashed border-teal-300 dark:border-teal-800 space-y-3">

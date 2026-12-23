@@ -101,7 +101,6 @@ export function RevenueShieldPanel({
         {/* Left: Revenue Leakage Detector */}
         <Card
           title={`كاشف التسرب المالي — خدمات منفّذة بدون فاتورة (${report.leakages.length})`}
-          subtitle="استرد الإيرادات المهدرة وحوّلها لفواتير معتمدة بضغطة زر واحدة"
           className="xl:col-span-7"
         >
           {report.leakages.length === 0 ? (
@@ -158,7 +157,6 @@ export function RevenueShieldPanel({
         {/* Right: Pre-Submission Insurance Claim Rejection Shield */}
         <Card
           title={`درع مراجعة مطالبات التأمين قبل الإرسال (${report.claimAudits.length})`}
-          subtitle="فحص تلقائي لأكواد ICD-10 والموافقات المسبقة لتقليل مرفوضات شركات التأمين"
           className="xl:col-span-5"
         >
           {report.claimAudits.length === 0 ? (

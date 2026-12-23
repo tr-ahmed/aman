@@ -208,7 +208,6 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="إعدادات المستشفى وقائمة الأسعار والصلاحيات (Settings & Pricing)"
-        subtitle="تخصيص الهوية والعملة، إدارة أسعار جميع الخدمات (عيادات، معمل، أشعة، أسرة)، الصلاحيات، وسجل التدقيق"
       />
 
       {/* Tabs */}
@@ -252,7 +251,6 @@ export default function SettingsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <Card
             title="بيانات وهوية المستشفى (تظهر تلقائياً على الروشتات والفواتير)"
-            subtitle="الشعار والهوية الرسمية لمستشفى أمان الحياة مرتبطة بكل المطبوعات والروشتات والتقارير"
             className="lg:col-span-8"
           >
             <div className="mb-5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-4">
@@ -355,7 +353,7 @@ export default function SettingsPage() {
           </Card>
 
           <div className="lg:col-span-4 space-y-5">
-            <Card title="مظهر الواجهة (المود الفاتح والليلي)" subtitle="يُحفظ تلقائياً في المتصفح">
+            <Card title="مظهر الواجهة (المود الفاتح والليلي)">
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
@@ -386,7 +384,6 @@ export default function SettingsPage() {
 
             <Card
               title="حالة الربط مع ASP.NET Core Web API"
-              subtitle="إعدادات الاتصال بالباك إند"
             >
               <div className="space-y-3 text-xs">
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
@@ -422,7 +419,6 @@ export default function SettingsPage() {
       {tab === "departments" && (
         <Card
           title="الأقسام والعيادات وتسعيرة الكشف الافتراضية"
-          subtitle="تعديل سعر أي قسم يُحدّث تلقائياً الاستقبال وأطباء القسم والطوارئ والعمليات"
           noPadding
           action={
             <button type="button" onClick={() => setAddDeptOpen(true)} className={btnPrimary}>
@@ -733,7 +729,6 @@ export default function SettingsPage() {
       {tab === "rbac" && (
         <Card
           title="مصفوفة الصلاحيات حسب الدور الوظيفي (Role-Based Access Control)"
-          subtitle="جرّب أي دور فوراً لترى القائمة الجانبية ولوحة العمل المخصصة لصلاحياته"
           action={
             <button type="button" onClick={toggleRbacStrictMode} className={btnSecondary}>
               <Shield className="w-4 h-4 text-teal-600 dark:text-teal-400" />

@@ -205,7 +205,6 @@ export default function TriagePage() {
     <div className="space-y-6">
       <PageHeader
         title="محطة التمريض والفرز السريع (Smart Nursing Triage)"
-        subtitle="إدخال ذكي وسريع للعلامات الحيوية بقوالب جاهزة، أزرار تعديل سريعة، مقياس ألم بصري، وحساب تلقائي لمؤشر الخطورة NEWS2"
         actions={
           <Link href="/inpatient" className={btnSecondary}>
             <BedDouble className="w-4 h-4 text-teal-600 dark:text-teal-400" />
@@ -218,7 +217,6 @@ export default function TriagePage() {
         {/* Waiting Queue */}
         <Card
           title={`مرضى بانتظار الفرز (${waitingForTriage.length})`}
-          subtitle="اختر المريض لقياس العلامات الحيوية وتحويله للعيادة"
           className="xl:col-span-4"
         >
           {waitingForTriage.length === 0 ? (
@@ -606,7 +604,7 @@ export default function TriagePage() {
 
           {/* Past Vitals Comparison */}
           {patientPastVitals.length > 0 && (
-            <Card title="آخر القراءات المسجلة لهذا المريض" subtitle="للمقارنة ومتابعة تطور الحالة">
+            <Card title="آخر القراءات المسجلة لهذا المريض">
               <div className="space-y-2">
                 {patientPastVitals.map((v) => (
                   <div

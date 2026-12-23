@@ -621,7 +621,6 @@ export default function RoleAwareDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card
           title="توزيع زيارات العيادات الخارجية حسب التخصص"
-          subtitle="إجمالي الكشوفات والمتابعات المسجلة"
           className="lg:col-span-8"
         >
           <div className="h-64 w-full" dir="ltr">
@@ -688,7 +687,6 @@ export default function RoleAwareDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card
           title="طابور العيادات الخارجية الحالي"
-          subtitle="تحديث مباشر من الاستقبال والتمريض والعيادات"
           className="lg:col-span-7"
           noPadding
           action={
@@ -744,7 +742,7 @@ export default function RoleAwareDashboardPage() {
 
         {/* Critical Alerts & Quick Hospital Status */}
         <div className="lg:col-span-5 space-y-5">
-          <Card title="تنبيهات طبية وإدارية عاجلة" subtitle="تتطلب متابعة فورية">
+          <Card title="تنبيهات طبية وإدارية عاجلة">
             <div className="space-y-2.5">
               {state.emergencyCases
                 .filter((e) => e.triageLevel <= 2 && e.status !== "discharged")

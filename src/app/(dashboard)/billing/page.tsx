@@ -336,7 +336,6 @@ export default function BillingPage() {
     <div className="space-y-6">
       <PageHeader
         title="الخزنة والفواتير وشركات التأمين ونسب الأطباء (Billing & RCM)"
-        subtitle="التحصيل النقدي والإلكتروني المرتبط بقائمة أسعار المستشفى، تسويات التأمين، وحساب مستحقات الأطباء تلقائياً"
         actions={
           <>
             <button type="button" onClick={() => setNewInsOpen(true)} className={btnSecondary}>
@@ -644,7 +643,6 @@ export default function BillingPage() {
       {tab === "shares" && (
         <Card
           title="تقرير نسب ومستحقات الأطباء التلقائي (Doctor Revenue Split)"
-          subtitle="يحسب تلقائياً حصة كل طبيب وحصة المستشفى بناءً على نسبة التعاقد والفواتير المسجلة"
           noPadding
           className="no-print"
         >
@@ -860,7 +858,6 @@ export default function BillingPage() {
             {/* Right: Petty Cash Expenses */}
             <Card
               title={`المصروفات النثرية اليومية (${state.pettyCashExpenses.length})`}
-              subtitle="تُخصم تلقائياً من صافي النقدية بالدرج"
               className="xl:col-span-5 no-print"
             >
               <div className="space-y-4">

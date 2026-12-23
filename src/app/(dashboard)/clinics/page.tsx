@@ -387,7 +387,6 @@ export default function ClinicsEmrPage() {
     <div className="space-y-5">
       <PageHeader
         title="شاشة الطبيب والملف الطبي الإلكتروني (OPD & EMR)"
-        subtitle="إدارة الكشف الطبي، التشخيص بأكواد ICD-10، الروشتة الإلكترونية الإنجليزية، طلبات المعمل والأشعة، ومخطط الأسنان"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {isDoctorUser && (
@@ -459,7 +458,6 @@ export default function ClinicsEmrPage() {
         {/* Clinic Queue Column */}
         <Card
           title={`طابور العيادة (${queueAppointments.length})`}
-          subtitle="اختر المريض لبدء الكشف"
           className="xl:col-span-3"
         >
           <div className="space-y-2 max-h-[680px] overflow-y-auto">
@@ -840,7 +838,6 @@ export default function ClinicsEmrPage() {
               {activeTab === "rx" && (
                 <Card
                   title="الروشتة الإلكترونية السريعة (E-Prescription)"
-                  subtitle="يدعم الإدخال الإنجليزي، فحص رصيد الصيدلية، التنبيه التلقائي للحساسية، والطباعة الفورية"
                   action={
                     <button type="button" onClick={() => setPrintOpen(true)} className={btnSecondary}>
                       <Printer className="w-4 h-4 text-teal-600 dark:text-teal-400" />
@@ -1018,7 +1015,6 @@ export default function ClinicsEmrPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   <Card
                     title="طلب تحاليل معملية (LIS Orders)"
-                    subtitle="تُرسل تلقائياً للمعمل بباركود وتُفوتر بالخزنة فور اعتماد الكشف"
                   >
                     <div className="space-y-2 max-h-96 overflow-y-auto" dir="ltr">
                       {state.labCatalog.map((t) => {
@@ -1063,7 +1059,6 @@ export default function ClinicsEmrPage() {
 
                   <Card
                     title="طلب فحوصات أشعة (RIS Orders)"
-                    subtitle="تُرسل تلقائياً لقسم الأشعة التشخيصية وتُفوتر بالخزنة"
                   >
                     <div className="space-y-2 max-h-96 overflow-y-auto" dir="ltr">
                       {state.radiologyCatalog.map((r) => {
@@ -1112,7 +1107,6 @@ export default function ClinicsEmrPage() {
               {activeTab === "dental" && (
                 <Card
                   title="مخطط الأسنان التفاعلي (Interactive FDI Dental Chart)"
-                  subtitle="اضغط على أي سن لتحديد التشخيص وخطة العلاج — يُحفظ تلقائياً ضمن ملف المريض"
                 >
                   {flags.dentalOdontogram ? (
                     <DentalChart records={dentalRecords} onChange={setDentalRecords} />

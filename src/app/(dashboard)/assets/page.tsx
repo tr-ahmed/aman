@@ -91,7 +91,6 @@ export default function AssetsAndCssdPage() {
     <div className="space-y-6">
       <PageHeader
         title="الأجهزة الطبية والتعقيم المركزي (Biomedical & CSSD)"
-        subtitle="إدارة صيانة ومعايرة الأجهزة الطبية، بلاغات الأعطال، وتتبع دورات تعقيم الآلات الجراحية"
         actions={
           <>
             <button type="button" onClick={() => setAddCycleOpen(true)} className={btnSecondary}>

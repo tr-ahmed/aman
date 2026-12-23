@@ -154,7 +154,6 @@ export function PatientPortalQrModal({
       open={open}
       onClose={onClose}
       title="بوابة المريض الذكية بدون تطبيق (Zero-App QR Portal)"
-      subtitle="امسح الكود أو أرسل الرابط عبر واتساب لمتابعة الدور والنتائج والأدوية لحظياً"
       maxWidth="max-w-lg"
     >
       <div className="space-y-5">

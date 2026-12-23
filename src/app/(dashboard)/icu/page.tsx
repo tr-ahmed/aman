@@ -86,7 +86,6 @@ export default function IcuPage() {
     <div className="space-y-6">
       <PageHeader
         title="العناية المركزة وحضّانات الأطفال (ICU / NICU Monitor Board)"
-        subtitle="شاشة مراقبة حيوية متقدمة للأسرة الحرجة، أجهزة التنفس الصناعي، مقياس الوعي GCS، وميزان السوائل"
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">

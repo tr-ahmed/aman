@@ -173,7 +173,6 @@ export default function HrPage() {
     <div className="space-y-6">
       <PageHeader
         title="الموارد البشرية وجداول الأطباء والورديات (HR & Roster)"
-        subtitle="دليل الكادر الطبي والتمريضي والإداري، مواعيد العيادات والنوبتجيات، الحضور، وكشف الرواتب"
         actions={
           <button type="button" onClick={() => setAddOpen(true)} className={btnPrimary}>
             <Plus className="w-4 h-4" />
@@ -364,7 +363,6 @@ export default function HrPage() {
       {hrTab === "roster" && (
         <Card
           title="جدول النوبتجيات الأسبوعي البصري (Weekly Shift Roster)"
-          subtitle="توزيع الأطباء والتمريض والموظفين حسب أيام الأسبوع والورديات (صباحي / مسائي / ليلي)"
           noPadding
         >
           <div className="overflow-x-auto">
@@ -424,7 +422,6 @@ export default function HrPage() {
       {hrTab === "leaves" && (
         <Card
           title={`طلبات الإجازات (${state.leaveRequests.length})`}
-          subtitle="اعتماد أي إجازة يُحدّث حالة حضور الموظف تلقائياً ويُخصم في مسير الرواتب لو بدون أجر"
           noPadding
           action={
             <button type="button" onClick={() => setLeaveOpen(true)} className={btnPrimary}>
@@ -491,7 +488,6 @@ export default function HrPage() {
       {hrTab === "payroll" && (
         <Card
           title="مسير الرواتب الشهري (Monthly Payroll Sheet)"
-          subtitle="يحسب تلقائياً: الراتب الأساسي + مستحقات نسبة الطبيب الحية + بدل النوبتجيات − الخصومات"
           noPadding
           action={
             <div className="no-print flex items-center gap-2">

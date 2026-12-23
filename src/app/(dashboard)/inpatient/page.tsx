@@ -211,7 +211,6 @@ export default function InpatientPage() {
     <div className="space-y-6">
       <PageHeader
         title="الأقسام الداخلية وخريطة الأسرة الذكية (IPD / ADT / MAR)"
-        subtitle="خريطة بصرية مجمّعة حسب الأدوار والأجنحة، تنويم سريع مع اختيار ذكي للسرير، نقل الأسرة، وجرعات التمريض MAR"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => setAddBedOpen(true)} className={btnSecondary}>
@@ -336,7 +335,6 @@ export default function InpatientPage() {
         {/* Floor-by-Floor Visual Bed Map */}
         <Card
           title="خريطة الأسرة التفاعلية حسب الأدوار (Floor-by-Floor Bed Map)"
-          subtitle="اضغط على سرير مشغول لفتح ملف المريض والتمريض، أو سرير متاح للتنويم الفوري"
           className="xl:col-span-6"
         >
           <div className="space-y-5">
@@ -548,7 +546,6 @@ export default function InpatientPage() {
               {/* MAR — Medication Administration Record */}
               <Card
                 title="جدول إعطاء الأدوية للتمريض (MAR)"
-                subtitle="تأكيد صرف الجرعات اليومية في مواعيدها"
               >
                 <div className="space-y-2 mb-3">
                   {activeAdmission.marOrders.length === 0 && (
@@ -632,7 +629,6 @@ export default function InpatientPage() {
               {/* Progress Notes */}
               <Card
                 title="ملاحظات المرور اليومي (Daily Progress Notes)"
-                subtitle="توثيق مشترك بين الأطباء والتمريض"
               >
                 <div className="space-y-2.5 mb-3 max-h-56 overflow-y-auto">
                   {activeAdmission.progressNotes.map((pn) => (

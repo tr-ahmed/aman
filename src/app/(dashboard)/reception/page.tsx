@@ -240,7 +240,6 @@ export default function ReceptionPage() {
     <div className="space-y-6">
       <PageHeader
         title="الاستقبال وحجز المواعيد والطابور"
-        subtitle="تسجيل المرضى الجدد، البحث الفوري، حجز العيادات، وإصدار تذاكر الدور والإيصالات"
         actions={
           <>
             <button type="button" onClick={() => setRegisterOpen(true)} className={btnPrimary}>
@@ -271,7 +270,6 @@ export default function ReceptionPage() {
         {/* Left: Quick Patient Lookup */}
         <Card
           title="1. اختيار أو بحث عن مريض"
-          subtitle="ابحث بالاسم أو رقم الموبايل أو رقم الملف الطبي (MRN)"
           className="xl:col-span-5"
         >
           <div className="relative mb-3">

@@ -182,7 +182,6 @@ export default function PharmacyPage() {
     <div className="space-y-6">
       <PageHeader
         title="الصيدلية الإكلينيكية والمخازن الطبية (Pharmacy & Inventory)"
-        subtitle="صرف الروشتات الإلكترونية آلياً، فحص تعارض الحساسية، تتبع الأرصدة الدوائية، وتنبيهات النواقص والصلاحية"
         actions={
           <>
             <button type="button" onClick={() => setDirectOpen(true)} className={btnSecondary}>
@@ -725,7 +724,6 @@ export default function PharmacyPage() {
       {tab === "batches" && (
         <Card
           title={`سجل التشغيلات وتواريخ الصلاحية — نظام FEFO (${allDrugBatches.length} تشغيلة)`}
-          subtitle="مرتّبة تلقائياً من الأقرب انتهاءً للصلاحية (First-Expired, First-Out) لضمان صرف التشغيلات الأقرب أولاً"
           noPadding
           action={
             <button type="button" onClick={() => setBatchOpen(true)} className={btnPrimary}>
@@ -879,7 +877,6 @@ export default function PharmacyPage() {
       {tab === "returns" && (
         <Card
           title={`سجل مرتجعات الأدوية (${state.pharmacyReturns.length})`}
-          subtitle="أي مرتجع يُعيد الكمية فوراً لرصيد المخزن الدوائي ويُسجّل في سجل التدقيق"
           noPadding
           action={
             <button type="button" onClick={() => setReturnOpen(true)} className={btnPrimary}>
