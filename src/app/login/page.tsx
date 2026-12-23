@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowLeft,
   Check,
   ChevronDown,
   Eye,
@@ -11,8 +12,10 @@ import {
   Loader2,
   Lock,
   Mail,
+  MapPin,
   Moon,
   Phone,
+  ShieldCheck,
   Sun,
   Users,
 } from "lucide-react";
@@ -112,21 +115,19 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0b1120] flex flex-col justify-between px-4 py-6 sm:px-8 transition-colors duration-300">
-      {/* Minimal Top Bar */}
-      <header className="w-full max-w-5xl mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <HospitalLogo variant="mark" className="w-9 h-9" />
-          <span className="text-sm font-extrabold text-slate-800 dark:text-slate-100">
-            {state.settings.nameAr}
-          </span>
+    <div className="min-h-screen bg-white dark:bg-[#090e1a] flex flex-col justify-between transition-colors duration-300">
+      {/* Ultra-Clean Top Utility Bar */}
+      <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 flex items-center justify-between">
+        <div className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+          <MapPin className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+          <span>{state.settings.address}</span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300">
-            <Phone className="w-3.5 h-3.5 text-[#0d9488] dark:text-teal-400" />
-            <span>الخط الساخن:</span>
-            <span className="font-mono font-extrabold text-[#0f766e] dark:text-teal-300">
+        <div className="flex items-center gap-2.5">
+          <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-[11px] font-bold text-slate-600 dark:text-slate-300">
+            <Phone className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+            <span>الخط الساخن</span>
+            <span className="font-mono font-extrabold text-teal-700 dark:text-teal-300">
               {state.settings.hotline}
             </span>
           </div>
@@ -134,214 +135,223 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={isDark ? "التبديل للوضع الفاتح" : "التبديل للوضع الليلي"}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer"
+            aria-label={isDark ? "الوضع الفاتح" : "الوضع الليلي"}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition cursor-pointer"
           >
             {isDark ? (
               <Sun className="w-3.5 h-3.5 text-amber-400" />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-[#0f766e]" />
+              <Moon className="w-3.5 h-3.5 text-teal-700" />
             )}
             <span className="hidden sm:inline">{isDark ? "فاتح" : "ليلي"}</span>
           </button>
         </div>
       </header>
 
-      {/* Clean Borderless Two-Column Login Layout (Zero Card Backdrop) */}
-      <main className="w-full max-w-5xl mx-auto my-auto py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Brand & Prominent Large Logo Column */}
-          <div className="lg:col-span-6 flex flex-col items-center text-center">
-            <div className="p-4 rounded-3xl dark:bg-white/95 dark:shadow-lg transition">
+      {/* Main Seamless Two-Column Canvas with Hairline Divider */}
+      <main className="w-full max-w-5xl mx-auto px-5 sm:px-8 py-10 my-auto">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-14">
+          {/* Brand Showcase (Prominent Transparent Logo, Zero Box Clutter) */}
+          <div className="flex-1 flex flex-col items-center text-center">
+            <div className="dark:bg-white/95 dark:px-7 dark:py-5 dark:rounded-3xl dark:shadow-lg transition">
               <HospitalLogo
                 variant="full"
-                className="w-56 h-40 sm:w-72 sm:h-52 lg:w-80 lg:h-60"
+                className="w-60 h-44 sm:w-72 sm:h-52 lg:w-[320px] lg:h-[235px]"
               />
             </div>
 
-            <h2 className="mt-5 text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              {state.settings.nameAr}
-            </h2>
-            <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 font-medium">
-              {state.settings.address}
-            </p>
+            <div className="mt-6 space-y-2 max-w-sm">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-800/70 text-[11px] font-bold text-teal-800 dark:text-teal-300">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>النظام الطبي والإداري المتكامل — HIS</span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
+                بوابة موحدة وآمنة لإدارة العيادات والطوارئ والأقسام الداخلية والمعمل والأشعة والصيدلية والحسابات.
+              </p>
+            </div>
           </div>
 
-          {/* Clean Transparent Login Form Column (No Heavy Card Background) */}
-          <div className="lg:col-span-6">
-            <div className="w-full max-w-[380px] mx-auto">
-              <div className="text-center lg:text-right mb-7">
-                <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-                  مرحباً بك!
-                </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-medium">
-                  سجّل الدخول إلى حسابك
-                </p>
+          {/* Subtle Vertical Hairline Divider (Desktop Only) */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block w-px h-80 bg-gradient-to-b from-transparent via-slate-200 dark:via-slate-800 to-transparent shrink-0"
+          />
+
+          {/* Seamless Minimal Login Form (No Background Card Behind Form) */}
+          <div className="w-full max-w-[390px] flex-1">
+            <div className="mb-7 text-center lg:text-right">
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                تسجيل الدخول
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 font-medium">
+                أدخل بيانات حسابك للوصول إلى لوحة العمل
+              </p>
+            </div>
+
+            {errorMsg && (
+              <div className="mb-5 px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{errorMsg}</span>
               </div>
+            )}
 
-              {errorMsg && (
-                <div className="mb-5 px-4 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/80 text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0" />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Pill Input: Email / Username */}
-                <div className="flex items-center rounded-full bg-slate-50/80 dark:bg-slate-900 ring-1 ring-slate-200 dark:ring-slate-800 focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:ring-2 focus-within:ring-[#0d9488] transition-all duration-200 px-3.5 h-[52px]">
-                  <span className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-[#14b8a6] to-[#0f766e] text-white shrink-0">
-                    <Mail className="w-4 h-4" />
-                  </span>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 px-1">
+                  البريد الإلكتروني أو اسم المستخدم
+                </label>
+                <div className="flex items-center rounded-2xl bg-slate-50/70 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:border-teal-600 focus-within:ring-4 focus-within:ring-teal-500/10 transition px-3.5 h-12">
+                  <Mail className="w-4 h-4 text-slate-400 shrink-0" />
                   <input
                     required
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="البريد الإلكتروني أو اسم المستخدم"
-                    aria-label="البريد الإلكتروني أو اسم المستخدم"
+                    placeholder="admin@aman-elhayat.eg"
                     dir="ltr"
-                    className="w-full bg-transparent border-0 outline-none text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 px-3 text-left"
+                    className="w-full bg-transparent border-0 outline-none text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 px-3 text-left"
                   />
                 </div>
+              </div>
 
-                {/* Pill Input: Password */}
-                <div className="flex items-center rounded-full bg-slate-50/80 dark:bg-slate-900 ring-1 ring-slate-200 dark:ring-slate-800 focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:ring-2 focus-within:ring-[#0d9488] transition-all duration-200 px-3.5 h-[52px]">
-                  <span className="flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-[#14b8a6] to-[#0f766e] text-white shrink-0">
-                    <Lock className="w-4 h-4" />
-                  </span>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between px-1">
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    كلمة المرور
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    className="text-[11px] font-bold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+                  >
+                    نسيت كلمة المرور؟
+                  </button>
+                </div>
+                <div className="flex items-center rounded-2xl bg-slate-50/70 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:border-teal-600 focus-within:ring-4 focus-within:ring-teal-500/10 transition px-3.5 h-12">
+                  <Lock className="w-4 h-4 text-slate-400 shrink-0" />
                   <input
                     required
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="كلمة المرور"
-                    aria-label="كلمة المرور"
+                    placeholder="••••••••"
                     dir="ltr"
-                    className="w-full bg-transparent border-0 outline-none text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 px-3 text-left"
+                    className="w-full bg-transparent border-0 outline-none text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 px-3 text-left"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                    className="p-1.5 text-[#0f766e] dark:text-teal-400 hover:text-[#115e59] transition cursor-pointer shrink-0"
+                    className="p-1 text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 transition cursor-pointer shrink-0"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+              </div>
 
-                {/* Remember Me & Forgot Password */}
-                <div className="flex items-center justify-between px-2 pt-0.5 text-xs">
-                  <label className="inline-flex items-center gap-2 cursor-pointer select-none text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition">
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={rememberMe}
-                      onClick={() => setRememberMe((v) => !v)}
-                      className={`w-4 h-4 rounded-[5px] flex items-center justify-center border transition cursor-pointer ${
-                        rememberMe
-                          ? "bg-[#0d9488] border-[#0d9488] text-white"
-                          : "border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800"
-                      }`}
-                    >
-                      {rememberMe && <Check className="w-3 h-3 stroke-[3]" />}
-                    </button>
-                    <span className="font-medium">تذكرني</span>
-                  </label>
-
+              <div className="flex items-center justify-between pt-0.5 px-1 text-xs">
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none text-slate-600 dark:text-slate-400">
                   <button
                     type="button"
-                    onClick={handleForgotPassword}
-                    className="text-slate-400 hover:text-[#0f766e] dark:hover:text-teal-400 font-medium transition cursor-pointer"
+                    role="checkbox"
+                    aria-checked={rememberMe}
+                    onClick={() => setRememberMe((v) => !v)}
+                    className={`w-4 h-4 rounded-[5px] flex items-center justify-center border transition cursor-pointer ${
+                      rememberMe
+                        ? "bg-teal-600 border-teal-600 text-white"
+                        : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900"
+                    }`}
                   >
-                    نسيت كلمة المرور؟
+                    {rememberMe && <Check className="w-3 h-3 stroke-[3]" />}
                   </button>
-                </div>
+                  <span className="font-medium">إبقائي مسجلاً للدخول</span>
+                </label>
+              </div>
 
-                {/* Submit Button */}
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full h-12 rounded-full bg-gradient-to-l from-[#14b8a6] via-[#0d9488] to-[#0f766e] hover:from-[#2dd4bf] hover:via-[#14b8a6] hover:to-[#0d9488] active:scale-[0.98] text-white font-extrabold text-sm tracking-wide shadow-[0_10px_24px_-6px_rgba(13,148,136,0.45)] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>جاري التحقق...</span>
-                      </>
-                    ) : (
-                      <span>
-                        {API_CONFIG.useMock
-                          ? `دخول — ${ROLE_LABELS[selectedRole]}`
-                          : "تسجيل الدخول"}
-                      </span>
-                    )}
-                  </button>
-                </div>
-              </form>
-
-              {/* Demo Role Switcher */}
-              {API_CONFIG.useMock && (
-                <div className="mt-6 text-center">
-                  <button
-                    type="button"
-                    onClick={() => setShowRolesDrawer((v) => !v)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-[#0f766e] dark:hover:text-teal-400 transition cursor-pointer"
-                  >
-                    <Users className="w-3.5 h-3.5 text-[#0d9488] dark:text-teal-400" />
-                    <span>تبديل الدور التجريبي؟</span>
-                    <span className="font-bold text-[#0f766e] dark:text-teal-400">
-                      {ROLE_LABELS[selectedRole]}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full h-12 mt-2 rounded-2xl bg-gradient-to-l from-teal-500 via-teal-600 to-emerald-700 hover:from-teal-500 hover:to-teal-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-teal-600/20 transition flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>جاري التحقق...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      {API_CONFIG.useMock
+                        ? `دخول — ${ROLE_LABELS[selectedRole]}`
+                        : "تسجيل الدخول"}
                     </span>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 text-[#0d9488] dark:text-teal-400 transition-transform duration-200 ${
-                        showRolesDrawer ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
+                    <ArrowLeft className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
 
-                  {showRolesDrawer && (
-                    <div className="mt-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-1.5 text-right">
-                      {DEMO_USERS.map((u) => {
-                        const active = selectedRole === u.role;
-                        return (
-                          <button
-                            key={u.id}
-                            type="button"
-                            onClick={() => {
-                              handleSelectRole(u.role);
-                              setShowRolesDrawer(false);
-                            }}
-                            className={`px-3 py-2 rounded-xl text-right transition cursor-pointer ${
-                              active
-                                ? "bg-gradient-to-l from-[#14b8a6] to-[#0f766e] text-white shadow-sm"
-                                : "bg-white dark:bg-slate-950/70 hover:bg-teal-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
+            {/* Clean Collapsible Demo Role Switcher */}
+            {API_CONFIG.useMock && (
+              <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowRolesDrawer((v) => !v)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 transition cursor-pointer"
+                >
+                  <Users className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                  <span>تبديل الدور التجريبي:</span>
+                  <span className="font-extrabold text-teal-700 dark:text-teal-400">
+                    {ROLE_LABELS[selectedRole]}
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      showRolesDrawer ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {showRolesDrawer && (
+                  <div className="mt-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-1.5 text-right">
+                    {DEMO_USERS.map((u) => {
+                      const active = selectedRole === u.role;
+                      return (
+                        <button
+                          key={u.id}
+                          type="button"
+                          onClick={() => {
+                            handleSelectRole(u.role);
+                            setShowRolesDrawer(false);
+                          }}
+                          className={`px-3 py-2 rounded-xl text-right transition cursor-pointer ${
+                            active
+                              ? "bg-teal-600 text-white shadow-xs"
+                              : "bg-white dark:bg-slate-950/70 hover:bg-teal-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
+                          }`}
+                        >
+                          <p className="text-[11px] font-extrabold truncate">
+                            {ROLE_LABELS[u.role]}
+                          </p>
+                          <p
+                            className={`text-[10px] truncate ${
+                              active ? "text-teal-100" : "text-slate-400"
                             }`}
                           >
-                            <p className="text-[11px] font-extrabold truncate">
-                              {ROLE_LABELS[u.role]}
-                            </p>
-                            <p
-                              className={`text-[10px] truncate ${
-                                active ? "text-teal-50" : "text-slate-400"
-                              }`}
-                            >
-                              {u.name}
-                            </p>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+                            {u.name}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </main>
 
       {/* Subtle Footer */}
-      <footer className="w-full max-w-5xl mx-auto pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-slate-500">
+      <footer className="w-full max-w-6xl mx-auto px-5 sm:px-8 pb-5 pt-4 border-t border-slate-100 dark:border-slate-900 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-slate-500">
         <span>
           © 2026 {state.settings.nameAr} — {state.settings.nameEn}
         </span>
