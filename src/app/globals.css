@@ -69,11 +69,11 @@ body {
   background: var(--scrollbar-thumb-hover);
 }
 
-/* Print utilities — Precision A4 Layout for All Hospital Documents */
+/* Print utilities — Zero-Margin Full-Bleed A4 Layout for All Hospital Documents */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 10mm 12mm;
+    margin: 0;
   }
 
   html,
@@ -81,11 +81,20 @@ body {
     color-scheme: light !important;
     background: #ffffff !important;
     color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
     width: 100% !important;
     height: auto !important;
     overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  .his-page-content,
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
   }
 
   .no-print {
@@ -123,21 +132,24 @@ body {
     border-radius: 0 !important;
     box-shadow: none !important;
     background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .print-modal-body {
     overflow: visible !important;
     padding: 0 !important;
+    margin: 0 !important;
   }
 
   .print-container {
     background: #ffffff !important;
     color: #0f172a !important;
     box-shadow: none !important;
-    border: 1.5px solid #cbd5e1 !important;
-    border-radius: 8px !important;
+    border: 1.5px solid #0f172a !important;
+    border-radius: 0 !important;
     margin: 0 !important;
-    padding: 8mm !important;
+    padding: 3.5mm !important;
     width: 100% !important;
     max-width: 100% !important;
     page-break-inside: auto;
