@@ -87,10 +87,10 @@ export const ADVANCED_FEATURES_META: FeatureMeta[] = [
   },
   {
     key: "revenueLeakageShield",
-    titleAr: "درع التسرب المالي وذكاء التأمين",
-    titleEn: "Revenue Leakage & Insurance Rejection Shield",
+    titleAr: "التدقيق المالي ومراجعة التأمين",
+    titleEn: "Billing Reconciliation & Insurance Audit",
     descriptionAr:
-      "يكشف الخدمات المنفّذة بدون فاتورة ويستردها بضغطة زر، ويراجع مطالبات التأمين (ICD-10 والموافقات) قبل الرفع.",
+      "مراجعة ومطابقة آلية للفواتير التلقائية مع الخدمات المنفّذة، وتدقيق مطالبات شركات التأمين (ICD-10 والتغطية) قبل الإرسال.",
     whereUsedAr: "الخزنة والفواتير والتأمين",
     href: "/billing",
     tier: "enterprise",

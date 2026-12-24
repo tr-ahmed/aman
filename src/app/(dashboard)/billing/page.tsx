@@ -115,8 +115,8 @@ export default function BillingPage() {
     const total = items.reduce((s, i) => s + i.amount, 0);
     notify(
       "success",
-      `تم استرداد ${total.toLocaleString("en-US")} ${state.settings.currency} وإغلاق كل التسرب المالي!`,
-      `تم تحويل ${items.length} خدمات غير مفوترة إلى فواتير معتمدة بالخزنة.`
+      `تمت مطابقة وتسوية ${total.toLocaleString("en-US")} ${state.settings.currency} بنجاح`,
+      `تم ربط ومطابقة ${items.length} بنود تشغيلية بفواتير معتمدة بالخزنة.`
     );
   };
   const [expTitle, setExpTitle] = useState("");
@@ -377,29 +377,28 @@ export default function BillingPage() {
         />
       </div>
 
-      {/* Compact Live Revenue Leakage Alert Strip (when not on Shield tab) */}
+      {/* Compact Live Billing Reconciliation Alert Strip */}
       {flags.revenueLeakageShield && tab !== "shield" && revenueShieldReport.leakages.length > 0 && (
-        <div className="p-3.5 rounded-2xl bg-gradient-to-l from-rose-50 via-amber-50/60 to-white dark:from-rose-950/50 dark:via-slate-900 dark:to-slate-900 border border-rose-300 dark:border-rose-800/80 flex flex-wrap items-center justify-between gap-3 no-print">
-          <div className="flex items-center gap-2.5 text-xs font-extrabold text-rose-900 dark:text-rose-200">
-            <ShieldCheck className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
+        <div className="p-3.5 rounded-2xl bg-gradient-to-l from-amber-50/80 via-slate-50 to-white dark:from-amber-950/40 dark:via-slate-900 dark:to-slate-900 border border-amber-300 dark:border-amber-800/80 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div className="flex items-center gap-2.5 text-xs font-extrabold text-amber-950 dark:text-amber-200">
+            <ShieldCheck className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>
-              درع التسرب المالي رصد{" "}
+              التدقيق المالي: يوجد{" "}
               <strong className="font-mono">
-                {revenueShieldReport.leakages.length} خدمات غير مفوترة
+                {revenueShieldReport.leakages.length} بنود قيد المطابقة والترحيل
               </strong>{" "}
               بقيمة{" "}
-              <strong className="font-mono text-rose-700 dark:text-rose-300">
+              <strong className="font-mono text-teal-700 dark:text-teal-300">
                 {revenueShieldReport.totalLeakedAmount.toLocaleString("en-US")} {state.settings.currency}
-              </strong>{" "}
-              قابلة للاسترداد الفوري!
+              </strong>
             </span>
           </div>
           <button
             type="button"
             onClick={() => setTab("shield")}
-            className="px-4 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer"
+            className="px-4 py-1.5 rounded-full bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer"
           >
-            فتح درع التسرب والتأمين ←
+            فتح التدقيق المالي والتأمين ←
           </button>
         </div>
       )}
@@ -412,7 +411,7 @@ export default function BillingPage() {
             ? [
                 {
                   id: "shield",
-                  label: `درع التسرب والتأمين (${revenueShieldReport.leakages.length})`,
+                  label: `التدقيق المالي ومراجعة التأمين (${revenueShieldReport.leakages.length})`,
                 },
               ]
             : []),

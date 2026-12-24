@@ -49,26 +49,26 @@ export function RevenueShieldPanel({
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                  درع التسرب المالي وذكاء التأمين (Revenue Leakage & Claim Shield)
+                  التدقيق المالي ومطابقة الفوترة والتأمين (Billing & Claims Audit)
                 </h2>
-                <Badge variant={report.leakages.length > 0 ? "rose" : "emerald"}>
+                <Badge variant={report.leakages.length > 0 ? "amber" : "emerald"}>
                   {report.leakages.length > 0
-                    ? `${report.leakages.length} خدمات غير مفوترة`
-                    : "0 تسرب مالي"}
+                    ? `${report.leakages.length} بنود قيد المطابقة`
+                    : "مطابقة مالية 100% ✓"}
                 </Badge>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                تدقيق آلي لحظي يكشف الخدمات المنفّذة بالعمليات والأشعة والمعمل والطوارئ والصيدلية ولم تُدرج بالفواتير، ويراجع مطالبات التأمين قبل الرفع لمنع الرفض (Claim Rejections).
+                مراجعة وتدقيق آلي للتحقق من تطابق جميع الخدمات التلقائية مع الفواتير الصادرة، وفحص جاهزية مطالبات شركات التأمين (أكواد ICD-10 والتغطية) قبل الإرسال.
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800/80 text-center">
+            <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800/80 text-center">
               <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
-                إيرادات متسربة قابلة للاسترداد
+                قيمة بنود قيد المطابقة
               </p>
-              <p className="text-lg font-black font-mono text-rose-600 dark:text-rose-400">
+              <p className="text-lg font-black font-mono text-amber-700 dark:text-amber-400">
                 {report.totalLeakedAmount.toLocaleString("en-US")} {currency}
               </p>
             </div>
@@ -89,28 +89,28 @@ export function RevenueShieldPanel({
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-l from-[#14b8a6] via-[#0d9488] to-[#0f766e] hover:opacity-95 text-white text-xs font-extrabold shadow-md shadow-teal-600/35 transition cursor-pointer"
               >
                 <Zap className="w-4 h-4" />
-                <span>استرداد الكل فوراً ({report.leakages.length})</span>
+                <span>مطابقة وترحيل الكل ({report.leakages.length})</span>
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* Two-Column Intelligence Grid */}
+      {/* Two-Column Audit Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        {/* Left: Revenue Leakage Detector */}
+        {/* Left: Billing Reconciliation Audit */}
         <Card
-          title={`كاشف التسرب المالي — خدمات منفّذة بدون فاتورة (${report.leakages.length})`}
+          title={`مطابقة الخدمات التشغيلية مع الفواتير (${report.leakages.length})`}
           className="xl:col-span-7"
         >
           {report.leakages.length === 0 ? (
             <div className="py-10 text-center space-y-2">
               <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
               <p className="text-sm font-black text-emerald-800 dark:text-emerald-300">
-                ممتاز! تم إغلاق جميع ثغرات التسرب المالي بنسبة 100%
+                تطابق مالي كامل بنسبة 100%
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                جميع خدمات المعمل والأشعة والعمليات والطوارئ والصيدلية مربوطة بفواتير فعّالة.
+                جميع خدمات المعمل والأشعة والعمليات والطوارئ والصيدلية مرحّلة ومطابقة بفواتير الخزنة.
               </p>
             </div>
           ) : (
@@ -118,11 +118,11 @@ export function RevenueShieldPanel({
               {report.leakages.map((item) => (
                 <div
                   key={item.id}
-                  className="p-3.5 rounded-2xl border border-rose-200/80 dark:border-rose-900/70 bg-rose-50/40 dark:bg-rose-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-3.5 rounded-2xl border border-amber-200/80 dark:border-amber-900/70 bg-amber-50/40 dark:bg-amber-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="rose">{item.category}</Badge>
+                      <Badge variant="amber">{item.category}</Badge>
                       <p className="text-xs font-black text-slate-900 dark:text-white truncate">
                         {item.patientName} ({item.mrn})
                       </p>
@@ -136,8 +136,8 @@ export function RevenueShieldPanel({
                   </div>
 
                   <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-                    <span className="font-mono text-sm font-black text-rose-700 dark:text-rose-300">
-                      +{item.amount.toLocaleString("en-US")} {currency}
+                    <span className="font-mono text-sm font-black text-teal-700 dark:text-teal-300">
+                      {item.amount.toLocaleString("en-US")} {currency}
                     </span>
                     <button
                       type="button"
@@ -145,7 +145,7 @@ export function RevenueShieldPanel({
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-l from-[#14b8a6] to-[#0f766e] hover:opacity-95 text-white text-[11px] font-extrabold shadow-xs transition cursor-pointer"
                     >
                       <TrendingUp className="w-3.5 h-3.5" />
-                      <span>استرداد للفاتورة</span>
+                      <span>ترحيل ومطابقة</span>
                     </button>
                   </div>
                 </div>
@@ -154,9 +154,9 @@ export function RevenueShieldPanel({
           )}
         </Card>
 
-        {/* Right: Pre-Submission Insurance Claim Rejection Shield */}
+        {/* Right: Pre-Submission Insurance Claim Audit */}
         <Card
-          title={`درع مراجعة مطالبات التأمين قبل الإرسال (${report.claimAudits.length})`}
+          title={`تدقيق مطالبات التأمين قبل الإرسال (${report.claimAudits.length})`}
           className="xl:col-span-5"
         >
           {report.claimAudits.length === 0 ? (
