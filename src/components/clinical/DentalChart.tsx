@@ -1,14 +1,59 @@
 "use client";
 
 import React, { useId, useState } from "react";
-import { Box, Rotate3d, Sparkles } from "lucide-react";
 import type { DentalToothRecord, ToothCondition } from "@/types/his";
 import { inputCls } from "@/components/ui/UiKit";
 
-const UPPER_TEETH = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
-const LOWER_TEETH = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
-
 type ToothKind = "molar" | "premolar" | "canine" | "incisor";
+
+interface ToothCoord {
+  num: number;
+  x: number; // % from left
+  y: number; // % from top
+  size: number; // % diameter
+}
+
+const TOOTH_COORDS: ToothCoord[] = [
+  // Quadrant 1 — Upper Right (left side of occlusal chart)
+  { num: 11, x: 46.8, y: 10.6, size: 5.4 },
+  { num: 12, x: 41.3, y: 12.2, size: 4.8 },
+  { num: 13, x: 36.7, y: 15.6, size: 5.0 },
+  { num: 14, x: 34.0, y: 20.1, size: 5.2 },
+  { num: 15, x: 31.9, y: 25.0, size: 5.4 },
+  { num: 16, x: 30.7, y: 31.0, size: 6.4 },
+  { num: 17, x: 29.2, y: 37.5, size: 6.0 },
+  { num: 18, x: 28.5, y: 43.3, size: 5.5 },
+
+  // Quadrant 2 — Upper Left (right side of occlusal chart)
+  { num: 21, x: 53.2, y: 10.6, size: 5.4 },
+  { num: 22, x: 58.7, y: 12.2, size: 4.8 },
+  { num: 23, x: 63.3, y: 15.6, size: 5.0 },
+  { num: 24, x: 66.0, y: 20.1, size: 5.2 },
+  { num: 25, x: 68.1, y: 25.0, size: 5.4 },
+  { num: 26, x: 69.3, y: 31.0, size: 6.4 },
+  { num: 27, x: 70.8, y: 37.5, size: 6.0 },
+  { num: 28, x: 71.5, y: 43.3, size: 5.5 },
+
+  // Quadrant 4 — Lower Right (bottom-left of occlusal chart)
+  { num: 41, x: 47.8, y: 89.2, size: 4.4 },
+  { num: 42, x: 43.5, y: 88.2, size: 4.5 },
+  { num: 43, x: 39.5, y: 86.2, size: 4.8 },
+  { num: 44, x: 36.3, y: 82.6, size: 5.0 },
+  { num: 45, x: 33.8, y: 78.0, size: 5.3 },
+  { num: 46, x: 31.8, y: 72.0, size: 6.4 },
+  { num: 47, x: 30.1, y: 65.2, size: 6.0 },
+  { num: 48, x: 29.2, y: 58.6, size: 5.5 },
+
+  // Quadrant 3 — Lower Left (bottom-right of occlusal chart)
+  { num: 31, x: 52.2, y: 89.2, size: 4.4 },
+  { num: 32, x: 56.5, y: 88.2, size: 4.5 },
+  { num: 33, x: 60.5, y: 86.2, size: 4.8 },
+  { num: 34, x: 63.7, y: 82.6, size: 5.0 },
+  { num: 35, x: 66.2, y: 78.0, size: 5.3 },
+  { num: 36, x: 68.2, y: 72.0, size: 6.4 },
+  { num: 37, x: 69.9, y: 65.2, size: 6.0 },
+  { num: 38, x: 70.8, y: 58.6, size: 5.5 },
+];
 
 function getToothKind(num: number): ToothKind {
   const pos = num % 10;
@@ -18,14 +63,14 @@ function getToothKind(num: number): ToothKind {
   return "incisor";
 }
 
-function getToothName(num: number): { ar: string; en: string } {
+function getToothName(num: number): { ar: string; en: string; quadAr: string; posAr: string } {
   const q = Math.floor(num / 10);
   const pos = num % 10;
   const quadAr: Record<number, string> = {
-    1: "العلوي الأيمن",
-    2: "العلوي الأيسر",
-    3: "السفلي الأيسر",
-    4: "السفلي الأيمن",
+    1: "الربع 1 (العلوي الأيمن)",
+    2: "الربع 2 (العلوي الأيسر)",
+    3: "الربع 3 (السفلي الأيسر)",
+    4: "الربع 4 (السفلي الأيمن)",
   };
   const quadEn: Record<number, string> = {
     1: "Upper Right",
@@ -54,282 +99,229 @@ function getToothName(num: number): { ar: string; en: string } {
     8: "Third Molar (Wisdom)",
   };
   return {
-    ar: `${namesAr[pos] ?? "سن"} ${quadAr[q] ?? ""}`,
+    ar: `${namesAr[pos] ?? "سن"} — ${quadAr[q] ?? ""}`,
     en: `${quadEn[q] ?? ""} ${namesEn[pos] ?? "Tooth"}`,
+    quadAr: quadAr[q] ?? "",
+    posAr: namesAr[pos] ?? "",
   };
 }
 
 const CONDITION_META: Record<
   ToothCondition,
-  { label: string; dot: string; pill: string }
+  {
+    label: string;
+    overlay: string;
+    dot: string;
+    pill: string;
+    crownTint: string;
+  }
 > = {
   healthy: {
     label: "سليم",
-    dot: "bg-stone-100 border border-stone-300",
-    pill: "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200",
+    overlay: "bg-transparent border-transparent hover:bg-sky-400/25 hover:border-sky-500/70",
+    dot: "bg-emerald-500",
+    pill: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800",
+    crownTint: "#fbfaf5",
   },
   caries: {
-    label: "تسوس (Caries)",
-    dot: "bg-rose-600",
-    pill: "bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200",
+    label: "تسوس",
+    overlay: "bg-rose-500/50 border-rose-600 shadow-sm",
+    dot: "bg-rose-500",
+    pill: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800",
+    crownTint: "#fecdd3",
   },
   filled: {
-    label: "حشو (Filled)",
+    label: "حشو",
+    overlay: "bg-sky-500/50 border-sky-600 shadow-sm",
     dot: "bg-sky-500",
-    pill: "bg-sky-50 dark:bg-sky-950/60 border-sky-300 dark:border-sky-800 text-sky-800 dark:text-sky-200",
+    pill: "bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800",
+    crownTint: "#bae6fd",
   },
   crown: {
-    label: "طربوش (Crown)",
-    dot: "bg-amber-400",
-    pill: "bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200",
+    label: "تركيبة / طربوش",
+    overlay: "bg-amber-400/55 border-amber-600 shadow-sm",
+    dot: "bg-amber-500",
+    pill: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800",
+    crownTint: "#fde68a",
   },
   root_canal: {
-    label: "علاج عصب (RCT)",
-    dot: "bg-purple-600",
-    pill: "bg-purple-50 dark:bg-purple-950/60 border-purple-300 dark:border-purple-800 text-purple-800 dark:text-purple-200",
+    label: "علاج عصب",
+    overlay: "bg-indigo-500/50 border-indigo-600 shadow-sm",
+    dot: "bg-indigo-500",
+    pill: "bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800",
+    crownTint: "#c7d2fe",
   },
   implant: {
-    label: "زراعة (Implant)",
-    dot: "bg-teal-600",
-    pill: "bg-teal-50 dark:bg-teal-950/60 border-teal-300 dark:border-teal-800 text-teal-800 dark:text-teal-200",
+    label: "زراعة",
+    overlay: "bg-teal-500/50 border-teal-600 shadow-sm",
+    dot: "bg-teal-500",
+    pill: "bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800",
+    crownTint: "#99f6e4",
+  },
+  missing: {
+    label: "مفقود",
+    overlay: "bg-slate-600/55 border-slate-700 border-dashed",
+    dot: "bg-slate-500",
+    pill: "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+    crownTint: "#cbd5e1",
   },
   extraction: {
     label: "مطلوب خلع",
-    dot: "bg-orange-500",
-    pill: "bg-orange-50 dark:bg-orange-950/60 border-orange-300 dark:border-orange-800 text-orange-800 dark:text-orange-200",
-  },
-  missing: {
-    label: "مفقود (Missing)",
-    dot: "bg-slate-500",
-    pill: "bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300",
+    overlay: "bg-red-600/60 border-red-700 shadow-sm",
+    dot: "bg-red-600",
+    pill: "bg-red-50 text-red-800 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800",
+    crownTint: "#fca5a5",
   },
 };
 
-function AnatomicalToothSvg({
-  num,
+function DetailedToothSvg({
+  toothNumber,
   condition,
-  isUpper,
-  uid,
-  large = false,
 }: {
-  num: number;
+  toothNumber: number;
   condition: ToothCondition;
-  isUpper: boolean;
-  uid: string;
-  large?: boolean;
 }) {
-  const kind = getToothKind(num);
-  const enamelId = `${uid}-enamel-${num}`;
-  const goldId = `${uid}-gold-${num}`;
-  const rootId = `${uid}-root-${num}`;
-  const titaniumId = `${uid}-ti-${num}`;
-
-  // Crown & Root paths in 0..48 x 0..84 coordinate space (designed for UPPER tooth; flipped vertically for LOWER)
-  const paths: Record<ToothKind, { root: string; crown: string; groove: string; rct: string }> = {
-    molar: {
-      root: "M12 36 C10 22 9 10 14 5 C17 2 20 14 22 25 C24 14 27 2 31 5 C36 10 35 22 33 36 Z",
-      crown:
-        "M7 42 C7 34 12 32 24 32 C36 32 41 34 41 42 C42 54 41 68 35 73 C31 76 27 71 24 71 C21 71 17 76 13 73 C7 68 6 54 7 42 Z",
-      groove: "M15 52 Q24 58 33 52 M24 44 L24 64",
-      rct: "M15 11 L17 48 M30 11 L28 48 M17 46 L28 46",
-    },
-    premolar: {
-      root: "M17 36 C16 20 18 7 24 4 C30 7 32 20 31 36 Z",
-      crown:
-        "M10 42 C10 34 15 32 24 32 C33 32 38 34 38 42 C39 54 37 68 31 73 C27 75 21 75 17 73 C11 68 9 54 10 42 Z",
-      groove: "M18 53 Q24 57 30 53",
-      rct: "M24 10 L24 50",
-    },
-    canine: {
-      root: "M18 36 C17 18 19 4 24 2 C29 4 31 18 30 36 Z",
-      crown:
-        "M12 42 C12 34 16 32 24 32 C32 32 36 34 36 42 C36 55 32 69 24 76 C16 69 12 55 12 42 Z",
-      groove: "M24 42 L24 64",
-      rct: "M24 8 L24 52",
-    },
-    incisor: {
-      root: "M18 36 C18 20 20 8 24 5 C28 8 30 20 30 36 Z",
-      crown:
-        "M11 41 C11 34 15 32 24 32 C33 32 37 34 37 41 C37 54 36 69 34 73 C30 75 18 75 14 73 C12 69 11 54 11 41 Z",
-      groove: "M16 66 Q24 68 32 66",
-      rct: "M24 11 L24 50",
-    },
-  };
-
-  const p = paths[kind];
-  const crownFill =
-    condition === "crown"
-      ? `url(#${goldId})`
-      : condition === "extraction"
-        ? "#fecdd3"
-        : `url(#${enamelId})`;
+  const uid = useId().replace(/:/g, "");
+  const kind = getToothKind(toothNumber);
+  const tint = CONDITION_META[condition].crownTint;
+  const isMissing = condition === "missing";
 
   return (
     <svg
-      viewBox="0 0 48 84"
-      className={`${large ? "w-24 h-36" : "w-9 h-16 sm:w-11 sm:h-[74px]"} drop-shadow-[0_3px_4px_rgba(15,23,42,0.18)] transition-transform`}
+      viewBox="0 0 180 200"
+      className={`w-36 h-40 sm:w-44 sm:h-48 drop-shadow-md select-none ${
+        isMissing ? "opacity-35" : ""
+      }`}
+      aria-label={`Tooth ${toothNumber}`}
     >
       <defs>
-        {/* 3D Pearlescent Enamel Gradient */}
-        <radialGradient id={enamelId} cx="35%" cy="32%" r="72%">
+        <radialGradient id={`enamel-${uid}`} cx="38%" cy="28%" r="70%">
           <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="48%" stopColor="#faf8f3" />
-          <stop offset="82%" stopColor="#e7e2d5" />
-          <stop offset="100%" stopColor="#cfc7b4" />
+          <stop offset="55%" stopColor={tint} />
+          <stop offset="100%" stopColor="#d9d2c0" />
         </radialGradient>
-
-        {/* 3D Gold Prosthetic Crown Gradient */}
-        <linearGradient id={goldId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#fef08a" />
-          <stop offset="38%" stopColor="#f59e0b" />
-          <stop offset="75%" stopColor="#d97706" />
-          <stop offset="100%" stopColor="#92400e" />
-        </linearGradient>
-
-        {/* Anatomical Dentin Root Gradient */}
-        <linearGradient id={rootId} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#e6d5b8" />
-          <stop offset="50%" stopColor="#f5ebd6" />
-          <stop offset="100%" stopColor="#cbb592" />
-        </linearGradient>
-
-        {/* Metallic Titanium Implant Screw Gradient */}
-        <linearGradient id={titaniumId} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#475569" />
-          <stop offset="40%" stopColor="#cbd5e1" />
-          <stop offset="75%" stopColor="#64748b" />
-          <stop offset="100%" stopColor="#334155" />
+        <linearGradient id={`root-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#f3dfa8" />
+          <stop offset="60%" stopColor="#e3c078" />
+          <stop offset="100%" stopColor="#c49a52" />
         </linearGradient>
       </defs>
 
-      <g transform={isUpper ? undefined : "translate(0 84) scale(1 -1)"}>
-        {condition === "missing" ? (
-          /* Missing Tooth Dashed Socket */
-          <path
-            d={p.crown}
-            fill="none"
-            stroke="#94a3b8"
-            strokeWidth="2"
-            strokeDasharray="4 3"
-            opacity="0.7"
-          />
-        ) : (
-          <>
-            {/* Root OR Titanium Implant Screw */}
-            {condition === "implant" ? (
-              <g>
-                <rect
-                  x="18"
-                  y="7"
-                  width="12"
-                  height="28"
-                  rx="4"
-                  fill={`url(#${titaniumId})`}
-                  stroke="#0f766e"
-                  strokeWidth="1"
-                />
-                {[12, 17, 22, 27, 32].map((y) => (
-                  <line
-                    key={y}
-                    x1="17"
-                    y1={y}
-                    x2="31"
-                    y2={y - 1.5}
-                    stroke="#0f172a"
-                    strokeWidth="1.3"
-                    opacity="0.65"
-                  />
-                ))}
-                {/* Implant Abutment Collar */}
-                <rect x="16" y="32" width="16" height="5" rx="1.5" fill="#14b8a6" />
-              </g>
-            ) : (
-              <path
-                d={p.root}
-                fill={`url(#${rootId})`}
-                stroke="#bfa988"
-                strokeWidth="1"
-              />
-            )}
+      {/* Roots */}
+      {kind === "molar" ? (
+        <path
+          d="M44 92 C42 130, 44 168, 56 186 C64 196, 74 176, 80 144 C84 158, 90 172, 96 172 C102 172, 106 154, 108 140 C114 166, 122 192, 132 184 C142 174, 144 132, 138 92 Z"
+          fill={`url(#root-${uid})`}
+          stroke="#473822"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+      ) : kind === "premolar" ? (
+        <path
+          d="M54 92 C54 134, 60 174, 72 186 C80 192, 86 164, 90 144 C94 164, 100 192, 108 186 C120 174, 126 134, 126 92 Z"
+          fill={`url(#root-${uid})`}
+          stroke="#473822"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M62 94 C64 138, 74 184, 90 190 C106 184, 116 138, 118 94 Z"
+          fill={`url(#root-${uid})`}
+          stroke="#473822"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+      )}
 
-            {/* 3D Sculpted Tooth Crown */}
-            <path
-              d={p.crown}
-              fill={crownFill}
-              stroke={
-                condition === "crown"
-                  ? "#b45309"
-                  : condition === "extraction"
-                    ? "#e11d48"
-                    : "#bfb6a2"
-              }
-              strokeWidth="1.25"
-            />
+      {/* Implant Screw visual overlay */}
+      {condition === "implant" && (
+        <g stroke="#0f766e" strokeWidth="3.5" strokeLinecap="round">
+          <line x1="80" y1="115" x2="100" y2="115" />
+          <line x1="78" y1="130" x2="102" y2="130" />
+          <line x1="80" y1="145" x2="100" y2="145" />
+          <line x1="84" y1="160" x2="96" y2="160" />
+        </g>
+      )}
 
-            {/* Subtle Anatomical Fissure / Groove */}
-            <path
-              d={p.groove}
-              fill="none"
-              stroke={condition === "crown" ? "#92400e" : "#c7bea9"}
-              strokeWidth="1.1"
-              strokeLinecap="round"
-              opacity="0.65"
-            />
+      {/* Root Canal visual highlight */}
+      {condition === "root_canal" && (
+        <g stroke="#4f46e5" strokeWidth="3.2" strokeLinecap="round" fill="none">
+          <path d="M90 78 L90 132" />
+          {kind === "molar" ? (
+            <>
+              <path d="M90 112 C74 128, 66 154, 62 174" />
+              <path d="M90 112 C108 128, 118 154, 126 172" />
+            </>
+          ) : (
+            <path d="M90 120 L90 175" />
+          )}
+        </g>
+      )}
 
-            {/* 3D Glossy Specular Enamel Shine */}
-            <ellipse
-              cx="18"
-              cy="47"
-              rx="3.2"
-              ry="7.5"
-              fill="#ffffff"
-              opacity={condition === "crown" ? "0.45" : "0.75"}
-              transform="rotate(-12 18 47)"
-            />
+      {/* Glossy Anatomical Crown */}
+      {kind === "molar" ? (
+        <path
+          d="M34 52 C32 28, 52 16, 72 22 C84 26, 96 26, 108 22 C128 16, 148 28, 146 52 C145 78, 140 96, 126 102 C108 108, 72 108, 54 102 C40 96, 35 78, 34 52 Z"
+          fill={`url(#enamel-${uid})`}
+          stroke="#262626"
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+        />
+      ) : kind === "premolar" ? (
+        <path
+          d="M46 54 C46 28, 64 18, 80 24 C88 28, 92 28, 100 24 C116 18, 134 28, 134 54 C133 80, 128 96, 114 102 C98 107, 82 107, 66 102 C52 96, 47 80, 46 54 Z"
+          fill={`url(#enamel-${uid})`}
+          stroke="#262626"
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+        />
+      ) : kind === "canine" ? (
+        <path
+          d="M52 58 C52 34, 74 16, 90 14 C106 16, 128 34, 128 58 C126 84, 118 98, 106 102 C95 106, 85 106, 74 102 C62 98, 54 84, 52 58 Z"
+          fill={`url(#enamel-${uid})`}
+          stroke="#262626"
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M50 32 C50 22, 66 18, 90 18 C114 18, 130 22, 130 32 L126 86 C124 98, 112 104, 90 104 C68 104, 56 98, 54 86 Z"
+          fill={`url(#enamel-${uid})`}
+          stroke="#262626"
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+        />
+      )}
 
-            {/* Condition Overlays */}
-            {condition === "caries" && (
-              <g>
-                <ellipse cx="25" cy="57" rx="7.5" ry="6" fill="#7f1d1d" opacity="0.88" />
-                <ellipse cx="24" cy="56" rx="4.5" ry="3.5" fill="#450a0a" />
-                <circle cx="25" cy="57" r="8.5" fill="none" stroke="#e11d48" strokeWidth="1.4" />
-              </g>
-            )}
+      {/* Occlusal Fissures / Specular Gloss */}
+      {kind === "molar" && (
+        <g stroke="#9ca3af" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.7">
+          <path d="M56 44 C72 52, 108 52, 124 44" />
+          <path d="M90 34 C90 48, 90 60, 90 68" />
+          <path d="M62 60 C78 66, 102 66, 118 60" />
+        </g>
+      )}
+      <path
+        d="M52 36 C60 28, 72 28, 78 32"
+        stroke="#ffffff"
+        strokeWidth="4"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
 
-            {condition === "filled" && (
-              <g>
-                <path
-                  d="M16 53 C18 48 30 48 32 53 C33 59 29 63 24 63 C19 63 15 59 16 53 Z"
-                  fill="#0ea5e9"
-                  stroke="#0369a1"
-                  strokeWidth="1.2"
-                />
-                <ellipse cx="22" cy="53" rx="3" ry="1.6" fill="#bae6fd" opacity="0.8" />
-              </g>
-            )}
+      {/* Caries Spot */}
+      {condition === "caries" && (
+        <ellipse cx="90" cy="48" rx="14" ry="9" fill="#9f1239" opacity="0.82" />
+      )}
 
-            {condition === "root_canal" && (
-              <g>
-                <path
-                  d={p.rct}
-                  fill="none"
-                  stroke="#9333ea"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                />
-                <circle cx="24" cy="48" r="4" fill="#a855f7" stroke="#581c87" strokeWidth="1" />
-              </g>
-            )}
-
-            {condition === "extraction" && (
-              <g stroke="#e11d48" strokeWidth="3.2" strokeLinecap="round">
-                <line x1="13" y1="43" x2="35" y2="67" />
-                <line x1="35" y1="43" x2="13" y2="67" />
-              </g>
-            )}
-          </>
-        )}
-      </g>
+      {/* Extraction X */}
+      {condition === "extraction" && (
+        <g stroke="#dc2626" strokeWidth="6" strokeLinecap="round">
+          <line x1="48" y1="26" x2="132" y2="104" />
+          <line x1="132" y1="26" x2="48" y2="104" />
+        </g>
+      )}
     </svg>
   );
 }
@@ -343,264 +335,281 @@ export function DentalChart({
   onChange?: (next: DentalToothRecord[]) => void;
   readOnly?: boolean;
 }) {
-  const uid = useId().replace(/:/g, "");
-  const [selectedTooth, setSelectedTooth] = useState<number>(records[0]?.toothNumber ?? 46);
-  const [is3dTilt, setIs3dTilt] = useState<boolean>(true);
+  const [selectedTooth, setSelectedTooth] = useState<number>(46);
 
-  const getRecord = (num: number): DentalToothRecord =>
-    records.find((r) => r.toothNumber === num) ?? {
-      toothNumber: num,
+  const getRecord = (toothNumber: number): DentalToothRecord =>
+    records.find((r) => r.toothNumber === toothNumber) ?? {
+      toothNumber,
       condition: "healthy",
       notes: "",
     };
 
-  const updateTooth = (num: number, patch: Partial<DentalToothRecord>) => {
+  const activeRecord = getRecord(selectedTooth);
+  const activeMeta = getToothName(selectedTooth);
+  const quadrantDigit = Math.floor(selectedTooth / 10);
+  const positionDigit = selectedTooth % 10;
+
+  const updateTooth = (condition: ToothCondition, notes?: string) => {
     if (readOnly || !onChange) return;
-    const existing = getRecord(num);
-    const updated = { ...existing, ...patch };
-    const others = records.filter((r) => r.toothNumber !== num);
-    if (updated.condition === "healthy" && !updated.notes.trim()) {
-      onChange(others);
+    const existing = getRecord(selectedTooth);
+    const nextNotes = notes !== undefined ? notes : existing.notes;
+    const filtered = records.filter((r) => r.toothNumber !== selectedTooth);
+    if (condition === "healthy" && !nextNotes.trim()) {
+      onChange(filtered);
     } else {
-      onChange([...others, updated]);
+      onChange([...filtered, { toothNumber: selectedTooth, condition, notes: nextNotes }]);
     }
   };
 
-  const activeRec = getRecord(selectedTooth);
-  const activeInfo = getToothName(selectedTooth);
-  const activeIsUpper = Math.floor(selectedTooth / 10) <= 2;
-
-  // Natural anatomical arch curve offset (central incisors slightly forward, molars slightly recessed)
-  const archOffset = (indexInRow: number, isUpper: boolean) => {
-    const distFromCenter = Math.abs(indexInRow - 7.5);
-    const px = Math.round((distFromCenter * distFromCenter) * 0.22);
-    return isUpper ? -px : px;
-  };
-
-  const renderArchRow = (teeth: number[], isUpper: boolean) => (
-    <div className="relative py-2">
-      {/* Sculpted Pink Anatomical Gum Band (Gingiva) */}
-      <div
-        className={`pointer-events-none absolute left-2 right-2 h-11 rounded-[28px] border shadow-inner ${
-          isUpper
-            ? "top-1 bg-gradient-to-b from-rose-300/80 via-rose-200/75 to-pink-100/50 dark:from-rose-900/60 dark:via-rose-950/50 dark:to-rose-950/20 border-rose-300/60 dark:border-rose-800/50"
-            : "bottom-1 bg-gradient-to-t from-rose-300/80 via-rose-200/75 to-pink-100/50 dark:from-rose-900/60 dark:via-rose-950/50 dark:to-rose-950/20 border-rose-300/60 dark:border-rose-800/50"
-        }`}
-      />
-
-      <div
-        className="relative flex items-center justify-between gap-0.5 sm:gap-1 overflow-x-auto pb-1 px-2"
-        dir="ltr"
-      >
-        {teeth.map((num, idx) => {
-          const rec = getRecord(num);
-          const isSelected = selectedTooth === num;
-          const isMidlineLeft = idx === 7;
-          const offsetY = archOffset(idx, isUpper);
-
-          return (
-            <React.Fragment key={num}>
-              <button
-                type="button"
-                onClick={() => setSelectedTooth(num)}
-                style={{ transform: `translateY(${offsetY}px)` }}
-                className={`group relative flex flex-col items-center p-1 rounded-xl transition-all duration-200 cursor-pointer shrink-0 ${
-                  isSelected
-                    ? "bg-teal-500/15 ring-2 ring-teal-500 shadow-md z-10 scale-110"
-                    : "hover:bg-white/70 dark:hover:bg-slate-800/70 hover:scale-110 hover:z-10"
-                }`}
-                title={`#${num} ${getToothName(num).ar} — ${CONDITION_META[rec.condition].label}`}
-              >
-                {isUpper && (
-                  <span
-                    className={`text-[10px] font-mono font-extrabold mb-0.5 px-1 rounded ${
-                      isSelected
-                        ? "bg-teal-600 text-white"
-                        : rec.condition !== "healthy"
-                          ? "bg-rose-600 text-white"
-                          : "text-slate-600 dark:text-slate-300"
-                    }`}
-                  >
-                    {num}
-                  </span>
-                )}
-
-                <AnatomicalToothSvg
-                  num={num}
-                  condition={rec.condition}
-                  isUpper={isUpper}
-                  uid={uid}
-                />
-
-                {!isUpper && (
-                  <span
-                    className={`text-[10px] font-mono font-extrabold mt-0.5 px-1 rounded ${
-                      isSelected
-                        ? "bg-teal-600 text-white"
-                        : rec.condition !== "healthy"
-                          ? "bg-rose-600 text-white"
-                          : "text-slate-600 dark:text-slate-300"
-                    }`}
-                  >
-                    {num}
-                  </span>
-                )}
-              </button>
-
-              {/* Center Midline Divider between Right & Left Quadrants */}
-              {isMidlineLeft && (
-                <div className="w-px self-stretch my-2 bg-dashed border-l-2 border-dashed border-teal-400/50 mx-1 shrink-0" />
-              )}
-            </React.Fragment>
-          );
-        })}
-      </div>
-    </div>
-  );
+  const affectedTeeth = records
+    .filter((r) => r.condition !== "healthy" || r.notes.trim())
+    .sort((a, b) => a.toothNumber - b.toothNumber);
 
   return (
     <div className="space-y-4">
-      {/* Top Bar: Legend + 3D Mode Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5">
-          {(Object.keys(CONDITION_META) as ToothCondition[]).map((key) => {
-            const m = CONDITION_META[key];
-            return (
-              <span
-                key={key}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${m.pill}`}
-              >
-                <span className={`w-2.5 h-2.5 rounded-full ${m.dot}`} />
-                {m.label}
-              </span>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setIs3dTilt((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-extrabold transition cursor-pointer ${
-            is3dTilt
-              ? "bg-teal-600 text-white border-teal-600 shadow-xs"
-              : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
-          }`}
-        >
-          {is3dTilt ? <Rotate3d className="w-3.5 h-3.5" /> : <Box className="w-3.5 h-3.5" />}
-          <span>{is3dTilt ? "منظور ثلاثي الأبعاد 3D مفعّل" : "تفعيل المنظور 3D"}</span>
-        </button>
-      </div>
-
-      {/* Anatomical 3D Sculpted Upper & Lower Jaws */}
-      <div
-        className="rounded-3xl bg-gradient-to-b from-slate-50 via-white to-slate-100/90 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-inner overflow-hidden"
-        style={{ perspective: "1200px" }}
-      >
-        <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 dark:text-slate-500 px-2 mb-1">
-          <span>يمين المريض (Right: Q1 / Q4)</span>
-          <span className="inline-flex items-center gap-1 text-teal-600 dark:text-teal-400">
-            <Sparkles className="w-3 h-3" />
-            مخطط الأسنان التشريحي 3D (FDI 32 Teeth)
-          </span>
-          <span>يسار المريض (Left: Q2 / Q3)</span>
-        </div>
-
-        <div
-          className="space-y-2 transition-transform duration-500"
-          style={
-            is3dTilt
-              ? { transform: "rotateX(9deg)", transformStyle: "preserve-3d" }
-              : undefined
-          }
-        >
-          {/* Upper Jaw */}
-          {renderArchRow(UPPER_TEETH, true)}
-
-          {/* Occlusal Plane Line */}
-          <div className="flex items-center gap-2 px-4 py-0.5">
-            <div className="flex-1 border-t border-dashed border-slate-300 dark:border-slate-700" />
-            <span className="text-[10px] font-bold text-slate-400">خط الإطباق (Occlusal Plane)</span>
-            <div className="flex-1 border-t border-dashed border-slate-300 dark:border-slate-700" />
-          </div>
-
-          {/* Lower Jaw */}
-          {renderArchRow(LOWER_TEETH, false)}
-        </div>
-      </div>
-
-      {/* Magnified 3D Selected Tooth Inspector & Editor */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-teal-200 dark:border-teal-800/70 shadow-xs grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        {/* 3D Magnified Preview */}
-        <div className="md:col-span-3 flex flex-col items-center justify-center p-4 rounded-2xl bg-gradient-to-b from-rose-50/70 via-slate-50 to-white dark:from-rose-950/30 dark:via-slate-800/60 dark:to-slate-900 border border-slate-200/80 dark:border-slate-700">
-          <AnatomicalToothSvg
-            num={selectedTooth}
-            condition={activeRec.condition}
-            isUpper={activeIsUpper}
-            uid={`${uid}-zoom`}
-            large
-          />
-          <span className="mt-2 font-mono text-xs font-black px-2.5 py-0.5 rounded-full bg-teal-600 text-white">
-            FDI #{selectedTooth}
-          </span>
-        </div>
-
-        {/* Details & Condition Controls */}
-        <div className="md:col-span-9 space-y-3">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <p className="text-base font-extrabold text-slate-900 dark:text-slate-100">
-                {activeInfo.ar}
-              </p>
-              <p className="text-xs font-semibold text-teal-700 dark:text-teal-400" dir="ltr">
-                {activeInfo.en} • Tooth #{selectedTooth}
-              </p>
-            </div>
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
-              الأسنان المسجّل بها حالات: {records.length}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        {/* LEFT: Realistic Anatomical Occlusal Arch Chart (1:1 Reference Style) */}
+        <div className="xl:col-span-7 rounded-2xl bg-white border border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-xs flex flex-col justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h4 className="text-xs sm:text-sm font-black text-slate-900">
+              مخطط الأسنان التشريحي التفاعلي (FDI Occlusal Dental Chart)
+            </h4>
+            <span className="text-[11px] font-bold text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+              اضغط على أي سن من الـ 32 سناً
             </span>
           </div>
 
+          {/* Interactive Occlusal Arch Container */}
+          <div className="relative w-full max-w-[500px] aspect-square mx-auto select-none bg-white rounded-xl overflow-hidden" dir="ltr">
+            {/* Photorealistic Anatomical Upper & Lower Arches */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/anatomy/dental-arch.jpg"
+              alt="Adult Human Dental Arches — FDI Occlusal View"
+              className="w-full h-full object-contain pointer-events-none"
+            />
+
+            {/* Quadrant Crosshair + Corner Labels (1, 2, 3, 4) + Patient Right / Left */}
+            <svg
+              viewBox="0 0 100 100"
+              className="absolute inset-0 w-full h-full pointer-events-none"
+            >
+              {/* Vertical & Horizontal Midline Crosshair */}
+              <line x1="50" y1="4" x2="50" y2="96" stroke="#1e293b" strokeWidth="0.45" />
+              <line x1="18" y1="50.8" x2="82" y2="50.8" stroke="#1e293b" strokeWidth="0.45" />
+
+              {/* Quadrant 1 Leader (Top-Left) */}
+              <polyline points="12,13 21,13 28,20" fill="none" stroke="#0f172a" strokeWidth="0.55" />
+              <circle cx="28" cy="20" r="0.9" fill="#0f172a" />
+              <text x="14.5" y="11" fontSize="6.5" fontWeight="900" fill="#0f172a">1</text>
+
+              {/* Quadrant 2 Leader (Top-Right) */}
+              <polyline points="88,13 79,13 72,20" fill="none" stroke="#0f172a" strokeWidth="0.55" />
+              <circle cx="72" cy="20" r="0.9" fill="#0f172a" />
+              <text x="82" y="11" fontSize="6.5" fontWeight="900" fill="#0f172a">2</text>
+
+              {/* Quadrant 4 Leader (Bottom-Left) */}
+              <polyline points="12,88 21,88 28,80" fill="none" stroke="#0f172a" strokeWidth="0.55" />
+              <circle cx="28" cy="80" r="0.9" fill="#0f172a" />
+              <text x="14.5" y="86" fontSize="6.5" fontWeight="900" fill="#0f172a">4</text>
+
+              {/* Quadrant 3 Leader (Bottom-Right) */}
+              <polyline points="88,88 79,88 72,80" fill="none" stroke="#0f172a" strokeWidth="0.55" />
+              <circle cx="72" cy="80" r="0.9" fill="#0f172a" />
+              <text x="82" y="86" fontSize="6.5" fontWeight="900" fill="#0f172a">3</text>
+            </svg>
+
+            {/* Patient Right / Left Labels */}
+            <div className="pointer-events-none absolute left-1.5 top-[46.5%] text-center leading-tight">
+              <p className="text-[10px] sm:text-xs font-black text-slate-800">Patient right</p>
+              <p className="text-[9px] font-bold text-slate-500">يمين المريض</p>
+            </div>
+            <div className="pointer-events-none absolute right-1.5 top-[46.5%] text-center leading-tight">
+              <p className="text-[10px] sm:text-xs font-black text-slate-800">Patient left</p>
+              <p className="text-[9px] font-bold text-slate-500">يسار المريض</p>
+            </div>
+
+            {/* 32 Calibrated Interactive Tooth Hotspots */}
+            {TOOTH_COORDS.map((t) => {
+              const rec = getRecord(t.num);
+              const meta = CONDITION_META[rec.condition];
+              const isSelected = selectedTooth === t.num;
+              const isAffected = rec.condition !== "healthy";
+              const info = getToothName(t.num);
+
+              return (
+                <button
+                  key={t.num}
+                  type="button"
+                  onClick={() => setSelectedTooth(t.num)}
+                  title={`#${t.num} — ${info.ar} (${meta.label})`}
+                  style={{
+                    left: `${t.x}%`,
+                    top: `${t.y}%`,
+                    width: `${t.size}%`,
+                    height: `${t.size}%`,
+                  }}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-all duration-150 flex items-center justify-center cursor-pointer group ${
+                    isSelected
+                      ? "bg-sky-400/60 border-sky-600 ring-4 ring-sky-400/35 scale-115 z-20"
+                      : isAffected
+                      ? `${meta.overlay} z-10 hover:scale-110`
+                      : "bg-transparent border-transparent hover:bg-sky-400/30 hover:border-sky-500/80 z-10"
+                  }`}
+                >
+                  {/* Selected Tooth FDI Callout Pill (just like "46" in the reference image!) */}
+                  {isSelected && (
+                    <span
+                      className={`pointer-events-none absolute whitespace-nowrap px-1.5 py-0.5 rounded-md bg-slate-900 text-white font-mono text-[10px] font-black shadow-md ${
+                        t.x < 50 ? "-left-9" : "-right-9"
+                      }`}
+                    >
+                      {t.num}
+                    </span>
+                  )}
+
+                  {/* Small condition dot when affected & not selected */}
+                  {isAffected && !isSelected && (
+                    <span className={`w-2 h-2 rounded-full ${meta.dot} ring-1 ring-white`} />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Color Legend Strip */}
+          <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-center gap-2 text-[11px]">
+            {(Object.keys(CONDITION_META) as ToothCondition[]).map((cond) => (
+              <span
+                key={cond}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-700 font-bold"
+              >
+                <span className={`w-2 h-2 rounded-full ${CONDITION_META[cond].dot}`} />
+                {CONDITION_META[cond].label}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* RIGHT: Zoomed 3D Anatomical Tooth Inspector (Quadrant + Position Diagram) */}
+        <div className="xl:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col justify-between gap-4">
+          {/* Top Quadrant / Position Breakdown matching the reference image */}
+          <div className="flex flex-col items-center text-center">
+            <div className="flex items-center justify-center gap-10 text-xs font-extrabold text-slate-700 dark:text-slate-300" dir="ltr">
+              <div className="text-center">
+                <p>Quadrant</p>
+                <p className="text-[10px] font-bold text-teal-600 dark:text-teal-400">الربع</p>
+              </div>
+              <div className="text-center">
+                <p>Position</p>
+                <p className="text-[10px] font-bold text-sky-600 dark:text-sky-400">الموضع</p>
+              </div>
+            </div>
+
+            {/* Connector SVG to FDI Digits */}
+            <svg viewBox="0 0 180 26" className="w-44 h-6 -mb-1">
+              <polyline points="42,2 62,2 78,22" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-700 dark:text-slate-300" />
+              <circle cx="78" cy="22" r="2.8" className="fill-teal-600" />
+              <polyline points="138,2 118,2 102,22" fill="none" stroke="currentColor" strokeWidth="2" className="text-slate-700 dark:text-slate-300" />
+              <circle cx="102" cy="22" r="2.8" className="fill-sky-600" />
+            </svg>
+
+            <div className="font-mono text-4xl font-black tracking-tight flex items-center gap-0.5" dir="ltr">
+              <span className="text-teal-700 dark:text-teal-400">{quadrantDigit}</span>
+              <span className="text-sky-700 dark:text-sky-400">{positionDigit}</span>
+            </div>
+
+            {/* Vertical pointer line into zoomed tooth */}
+            <div className="w-0.5 h-5 bg-slate-700 dark:bg-slate-400 my-0.5" />
+
+            <DetailedToothSvg
+              toothNumber={selectedTooth}
+              condition={activeRecord.condition}
+            />
+
+            <div className="mt-2">
+              <p className="text-sm font-black text-slate-900 dark:text-slate-100">{activeMeta.ar}</p>
+              <p className="text-xs font-mono text-slate-500 dark:text-slate-400">{activeMeta.en}</p>
+            </div>
+          </div>
+
+          {/* Condition Selector Buttons */}
           {!readOnly ? (
-            <>
-              <div className="flex flex-wrap gap-1.5">
-                {(Object.keys(CONDITION_META) as ToothCondition[]).map((cond) => (
-                  <button
-                    key={cond}
-                    type="button"
-                    onClick={() => updateTooth(selectedTooth, { condition: cond })}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                      activeRec.condition === cond
-                        ? "border-teal-600 bg-teal-600 text-white shadow-xs"
-                        : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
-                    }`}
-                  >
-                    <span className={`w-2 h-2 rounded-full ${CONDITION_META[cond].dot}`} />
-                    {CONDITION_META[cond].label}
-                  </button>
-                ))}
+            <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <p className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                تحديد حالة السن #{selectedTooth}:
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-2 gap-1.5">
+                {(Object.keys(CONDITION_META) as ToothCondition[]).map((cond) => {
+                  const active = activeRecord.condition === cond;
+                  return (
+                    <button
+                      key={cond}
+                      type="button"
+                      onClick={() => updateTooth(cond)}
+                      className={`px-2.5 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                        active
+                          ? `${CONDITION_META[cond].pill} ring-2 ring-teal-500/30`
+                          : "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-teal-400"
+                      }`}
+                    >
+                      <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${CONDITION_META[cond].dot}`} />
+                      <span className="truncate">{CONDITION_META[cond].label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
-              <input
-                type="text"
-                value={activeRec.notes}
-                onChange={(e) => updateTooth(selectedTooth, { notes: e.target.value })}
-                placeholder={`ملاحظات وخطة علاج ${activeInfo.ar} (#${selectedTooth})...`}
-                className={inputCls}
-              />
-            </>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                  ملاحظة إكلينيكية للسن #{selectedTooth}
+                </label>
+                <input
+                  value={activeRecord.notes}
+                  onChange={(e) => updateTooth(activeRecord.condition, e.target.value)}
+                  placeholder="مثال: تسوس عميق بالسطح الطاحن — يحتاج حشو كمبوزيت"
+                  className={`${inputCls} text-xs`}
+                />
+              </div>
+            </div>
           ) : (
-            <div className="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">
-              <p>
-                <strong>الحالة الحالية:</strong> {CONDITION_META[activeRec.condition].label}
-              </p>
-              <p>
-                <strong>ملاحظات الطبيب:</strong>{" "}
-                {activeRec.notes || "لا توجد ملاحظات مسجلة لهذا السن."}
-              </p>
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-center space-y-1.5">
+              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold ${CONDITION_META[activeRecord.condition].pill}`}>
+                <span className={`w-2 h-2 rounded-full ${CONDITION_META[activeRecord.condition].dot}`} />
+                الحالة: {CONDITION_META[activeRecord.condition].label}
+              </span>
+              {activeRecord.notes && (
+                <p className="text-xs text-slate-600 dark:text-slate-300">{activeRecord.notes}</p>
+              )}
             </div>
           )}
         </div>
       </div>
+
+      {/* Affected Teeth Summary Strip */}
+      {affectedTeeth.length > 0 && (
+        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-2">
+          <p className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
+            الأسنان المسجلة في خطة العلاج ({affectedTeeth.length}):
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {affectedTeeth.map((rec) => (
+              <button
+                key={rec.toothNumber}
+                type="button"
+                onClick={() => setSelectedTooth(rec.toothNumber)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                  CONDITION_META[rec.condition].pill
+                } ${selectedTooth === rec.toothNumber ? "ring-2 ring-teal-500" : ""}`}
+              >
+                <span className="font-mono font-black">#{rec.toothNumber}</span>
+                <span>{CONDITION_META[rec.condition].label}</span>
+                {rec.notes && <span className="opacity-75 max-w-[140px] truncate">• {rec.notes}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
