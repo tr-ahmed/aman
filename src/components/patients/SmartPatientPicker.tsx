@@ -14,6 +14,8 @@ import {
 import { useHis } from "@/store/HisContext";
 import type { Patient } from "@/types/his";
 import {
+  detectPatientLookupType,
+  matchExistingPatients,
   parseEgyptianNationalId,
   transliterateArabicNameToEnglish,
 } from "@/utils/egyptianSmartInput";
@@ -59,26 +61,25 @@ export function SmartPatientPicker({
   );
 
   const normalizedQuery = query.trim().toLowerCase();
-  const digitsOnlyQuery = query.replace(/\D/g, "");
+  const lookupInfo = useMemo(() => detectPatientLookupType(query), [query]);
 
-  const matches = useMemo(() => {
-    if (!normalizedQuery) return state.patients.slice(0, 6);
-    return state.patients
-      .filter((p) => {
-        const hay = `${p.fullName} ${p.fullNameEn ?? ""} ${p.mrn} ${p.nationalId} ${p.phone}`.toLowerCase();
-        return hay.includes(normalizedQuery) || (digitsOnlyQuery.length >= 3 && (p.nationalId.includes(digitsOnlyQuery) || p.phone.includes(digitsOnlyQuery)));
-      })
-      .slice(0, 8);
-  }, [state.patients, normalizedQuery, digitsOnlyQuery]);
+  const rankedMatches = useMemo(() => {
+    if (!normalizedQuery) {
+      return state.patients.slice(0, 6).map((patient) => ({
+        patient,
+        confidence: "possible" as const,
+        matchReason: "",
+        score: 0,
+      }));
+    }
+    return matchExistingPatients(query, state.patients);
+  }, [state.patients, normalizedQuery, query]);
 
   const exactDuplicate = useMemo(() => {
-    if (digitsOnlyQuery.length < 10) return null;
-    return (
-      state.patients.find(
-        (p) => p.nationalId === digitsOnlyQuery || p.phone.replace(/\D/g, "") === digitsOnlyQuery
-      ) ?? null
-    );
-  }, [state.patients, digitsOnlyQuery]);
+    if (!normalizedQuery) return null;
+    const first = rankedMatches[0];
+    return first && first.confidence === "exact" ? first.patient : null;
+  }, [rankedMatches, normalizedQuery]);
 
   const openQuickRegisterFromQuery = () => {
     const raw = query.trim();
@@ -291,9 +292,9 @@ export function SmartPatientPicker({
               <div className="px-3 py-2 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between text-[11px]">
                 <span className="font-bold text-slate-600 dark:text-slate-300">
                   {query.trim()
-                    ? matches.length > 0
-                      ? `تم العثور على ${matches.length} مريض مسجل مسبقاً`
-                      : "المريض غير مسجل في النظام بعد"
+                    ? rankedMatches.length > 0
+                      ? `تم العثور على ${rankedMatches.length} مريض مسجل مسبقاً${lookupInfo.labelAr ? ` • ${lookupInfo.labelAr}` : ""}`
+                      : `المريض غير مسجل في النظام بعد${lookupInfo.nationalIdInfo?.isValid ? ` (${lookupInfo.nationalIdInfo.gender === "male" ? "ذكر" : "أنثى"} • ${lookupInfo.nationalIdInfo.age} سنة)` : ""}`
                     : `أحدث المرضى المسجلين (${state.patients.length} مريض إجمالاً)`}
                 </span>
                 {allowQuickRegister && (
@@ -308,9 +309,9 @@ export function SmartPatientPicker({
                 )}
               </div>
 
-              {matches.length > 0 ? (
+              {rankedMatches.length > 0 ? (
                 <div className="max-h-52 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
-                  {matches.map((p) => (
+                  {rankedMatches.map(({ patient: p, matchReason, confidence }) => (
                     <button
                       key={p.id}
                       type="button"
@@ -322,11 +323,16 @@ export function SmartPatientPicker({
                       className="w-full px-3 py-2.5 text-right hover:bg-teal-50/70 dark:hover:bg-teal-950/30 transition flex items-center justify-between gap-2 cursor-pointer"
                     >
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-xs font-extrabold text-slate-900 dark:text-slate-100 truncate">
                             {p.fullName}
                           </span>
                           <Badge variant="slate">{p.mrn}</Badge>
+                          {matchReason && (
+                            <Badge variant={confidence === "exact" ? "emerald" : confidence === "high" ? "amber" : "teal"}>
+                              {matchReason}
+                            </Badge>
+                          )}
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 mt-0.5">
                           <span>

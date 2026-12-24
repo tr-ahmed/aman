@@ -429,3 +429,254 @@ export function transliterateArabicNameToEnglish(arabicName: string): string {
 
   return result.join(" ");
 }
+
+// ---------------------------------------------------------------------------
+// 4. Smart Arabic Normalization & Duplicate-Safe Patient Matching Engine
+// ---------------------------------------------------------------------------
+
+export function normalizeArabicText(input: string): string {
+  return input
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "") // strip tashkeel & tatweel
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+export type LookupInputKind = "empty" | "national_id" | "phone" | "mrn" | "name";
+
+export interface DetectedLookupInfo {
+  kind: LookupInputKind;
+  digits: string;
+  normalized: string;
+  labelAr: string;
+  isComplete: boolean;
+  isValid: boolean;
+  nationalIdInfo?: NationalIdParseResult;
+  phoneInfo?: PhoneValidationResult;
+}
+
+export function detectPatientLookupType(raw: string): DetectedLookupInfo {
+  const trimmed = raw.trim();
+  const normalized = normalizeArabicText(trimmed);
+  const digits = trimmed.replace(/\D/g, "");
+
+  if (!trimmed) {
+    return {
+      kind: "empty",
+      digits: "",
+      normalized: "",
+      labelAr: "",
+      isComplete: false,
+      isValid: false,
+    };
+  }
+
+  if (/^mrn/i.test(trimmed) || /^amn-/i.test(trimmed)) {
+    return {
+      kind: "mrn",
+      digits,
+      normalized,
+      labelAr: "بحث برقم الملف الطبي (MRN)",
+      isComplete: trimmed.length >= 6,
+      isValid: true,
+    };
+  }
+
+  // Purely numeric or mostly numeric input
+  if (/^[\d\s\-+]+$/.test(trimmed) && digits.length > 0) {
+    if (digits.startsWith("01") && digits.length <= 11) {
+      const phoneInfo = validateEgyptianPhone(digits);
+      return {
+        kind: "phone",
+        digits,
+        normalized,
+        labelAr: phoneInfo.isValid
+          ? `رقم موبايل صحيح (${phoneInfo.carrier})`
+          : `رقم موبايل (${digits.length}/11 رقم)`,
+        isComplete: digits.length === 11,
+        isValid: phoneInfo.isValid,
+        phoneInfo,
+      };
+    }
+
+    if ((digits.startsWith("2") || digits.startsWith("3")) && digits.length >= 4) {
+      const nid = parseEgyptianNationalId(digits);
+      return {
+        kind: "national_id",
+        digits,
+        normalized,
+        labelAr: nid.isValid
+          ? `رقم قومي صحيح ✓ (${nid.gender === "male" ? "ذكر" : "أنثى"} • ${nid.age} سنة • ${nid.governorate})`
+          : `رقم قومي (${digits.length}/14 رقم)`,
+        isComplete: digits.length === 14,
+        isValid: nid.isValid,
+        nationalIdInfo: nid,
+      };
+    }
+
+    // Fallback numeric
+    return {
+      kind: digits.length > 11 ? "national_id" : "phone",
+      digits,
+      normalized,
+      labelAr: `بحث رقمي (${digits.length} أرقام)`,
+      isComplete: false,
+      isValid: false,
+    };
+  }
+
+  return {
+    kind: "name",
+    digits,
+    normalized,
+    labelAr: "بحث ذكي بالاسم (يتجاهل الهمزات والتاء المربوطة)",
+    isComplete: trimmed.length >= 3,
+    isValid: true,
+  };
+}
+
+export interface MatchablePatient {
+  id: string;
+  mrn: string;
+  fullName: string;
+  fullNameEn?: string;
+  nationalId: string;
+  phone: string;
+}
+
+export interface PatientMatchResult<T extends MatchablePatient = MatchablePatient> {
+  patient: T;
+  confidence: "exact" | "high" | "possible";
+  matchReason: string;
+  score: number;
+}
+
+export function matchExistingPatients<T extends MatchablePatient>(
+  rawQuery: string,
+  patients: T[]
+): PatientMatchResult<T>[] {
+  const trimmed = rawQuery.trim();
+  if (!trimmed) return [];
+
+  const normQuery = normalizeArabicText(trimmed);
+  const queryTokens = normQuery.split(" ").filter((t) => t.length >= 2);
+  const digits = trimmed.replace(/\D/g, "");
+
+  const results: PatientMatchResult<T>[] = [];
+
+  for (const p of patients) {
+    const pNid = (p.nationalId || "").replace(/\D/g, "");
+    const pPhone = (p.phone || "").replace(/\D/g, "");
+    const pMrn = (p.mrn || "").trim().toLowerCase();
+    const pNameNorm = normalizeArabicText(p.fullName || "");
+    const pNameEnNorm = (p.fullNameEn || "").trim().toLowerCase();
+
+    // 1. Exact National ID
+    if (digits.length === 14 && pNid === digits) {
+      results.push({
+        patient: p,
+        confidence: "exact",
+        matchReason: "تطابق رقم قومي 100%",
+        score: 100,
+      });
+      continue;
+    }
+
+    // 2. Exact MRN
+    if (pMrn === trimmed.toLowerCase()) {
+      results.push({
+        patient: p,
+        confidence: "exact",
+        matchReason: "تطابق رقم الملف (MRN)",
+        score: 98,
+      });
+      continue;
+    }
+
+    // 3. Exact Phone
+    if (digits.length >= 10 && pPhone === digits) {
+      results.push({
+        patient: p,
+        confidence: "exact",
+        matchReason: "تطابق رقم الموبايل",
+        score: 95,
+      });
+      continue;
+    }
+
+    // 4. Exact Normalized Arabic Name
+    if (normQuery.length >= 4 && pNameNorm === normQuery) {
+      results.push({
+        patient: p,
+        confidence: "exact",
+        matchReason: "تطابق الاسم بالكامل",
+        score: 92,
+      });
+      continue;
+    }
+
+    // 5. Partial National ID / Phone / MRN
+    if (digits.length >= 4 && pNid.includes(digits)) {
+      results.push({
+        patient: p,
+        confidence: digits.length >= 9 ? "high" : "possible",
+        matchReason: "تطابق جزئي بالرقم القومي",
+        score: 80 + Math.min(digits.length, 10),
+      });
+      continue;
+    }
+
+    if (digits.length >= 4 && pPhone.includes(digits)) {
+      results.push({
+        patient: p,
+        confidence: digits.length >= 8 ? "high" : "possible",
+        matchReason: "تطابق جزئي برقم الموبايل",
+        score: 78 + Math.min(digits.length, 10),
+      });
+      continue;
+    }
+
+    if (trimmed.length >= 3 && pMrn.includes(trimmed.toLowerCase())) {
+      results.push({
+        patient: p,
+        confidence: "high",
+        matchReason: "تطابق جزئي برقم الملف",
+        score: 75,
+      });
+      continue;
+    }
+
+    // 6. Substring or Token-based Fuzzy Arabic / English Name Match
+    if (normQuery.length >= 2 && (pNameNorm.includes(normQuery) || pNameEnNorm.includes(normQuery))) {
+      results.push({
+        patient: p,
+        confidence: queryTokens.length >= 2 ? "high" : "possible",
+        matchReason: queryTokens.length >= 2 ? "تشابه قوي في الاسم" : "تشابه في الاسم",
+        score: queryTokens.length >= 2 ? 74 : 60,
+      });
+      continue;
+    }
+
+    if (queryTokens.length >= 2) {
+      const pTokens = pNameNorm.split(" ").filter(Boolean);
+      const matchedTokens = queryTokens.filter((qt) =>
+        pTokens.some((pt) => pt.includes(qt) || qt.includes(pt))
+      );
+      if (matchedTokens.length >= 2 || (matchedTokens.length === queryTokens.length && matchedTokens.length > 0)) {
+        results.push({
+          patient: p,
+          confidence: matchedTokens.length >= 2 ? "high" : "possible",
+          matchReason: `تطابق ${matchedTokens.length} من ${queryTokens.length} مقاطع بالاسم`,
+          score: 65 + matchedTokens.length * 4,
+        });
+      }
+    }
+  }
+
+  return results.sort((a, b) => b.score - a.score).slice(0, 8);
+}

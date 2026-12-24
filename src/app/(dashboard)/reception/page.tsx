@@ -1,25 +1,33 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowLeft,
   CalendarPlus,
   CheckCircle2,
   Clock,
+  Fingerprint,
+  History,
   MessageCircle,
   MonitorPlay,
+  Phone,
   Printer,
   QrCode,
   Search,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   UserCheck,
   UserPlus,
+  X,
 } from "lucide-react";
 import { useHis } from "@/store/HisContext";
 import { useFeatureFlags } from "@/store/FeatureFlagsContext";
 import {
+  detectPatientLookupType,
+  matchExistingPatients,
   parseEgyptianNationalId,
   transliterateArabicNameToEnglish,
   validateArabicName,
@@ -46,7 +54,8 @@ export default function ReceptionPage() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [aptFilter, setAptFilter] = useState<string>("all");
-  const [selectedPatientId, setSelectedPatientId] = useState<string>(state.patients[0]?.id ?? "");
+  const [selectedPatientId, setSelectedPatientId] = useState<string>("");
+  const [intakeMode, setIntakeMode] = useState<"verify" | "register" | "verified">("verify");
   const [qrOpen, setQrOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [receiptApt, setReceiptApt] = useState<Appointment | null>(null);
@@ -142,16 +151,81 @@ export default function ReceptionPage() {
       ? 0
       : selectedDoctor?.consultationFee || selectedDept?.defaultFee || 350;
 
-  const filteredPatients = state.patients.filter((p) => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      p.fullName.toLowerCase().includes(q) ||
-      p.phone.includes(q) ||
-      p.mrn.toLowerCase().includes(q) ||
-      p.nationalId.includes(q)
-    );
-  });
+  // Smart Patient Verification Engine
+  const lookupInfo = useMemo(() => detectPatientLookupType(searchQuery), [searchQuery]);
+  const smartMatches = useMemo(
+    () => matchExistingPatients(searchQuery, state.patients),
+    [searchQuery, state.patients]
+  );
+  const exactMatch = smartMatches[0]?.confidence === "exact" ? smartMatches[0] : null;
+
+  const selectedPatientVisits = useMemo(() => {
+    if (!selectedPatient) return [];
+    return state.appointments.filter((a) => a.patientId === selectedPatient.id);
+  }, [state.appointments, selectedPatient]);
+
+  const selectedPatientUnpaidTotal = useMemo(() => {
+    if (!selectedPatient) return 0;
+    return state.invoices
+      .filter((inv) => inv.patientId === selectedPatient.id && inv.status !== "paid")
+      .reduce((sum, inv) => sum + Math.max(0, inv.patientDue - inv.paidAmount), 0);
+  }, [state.invoices, selectedPatient]);
+
+  const selectVerifiedPatient = (patient: Patient) => {
+    const ins = state.insuranceCompanies.find((c) => c.id === patient.insuranceCompanyId);
+    setSelectedPatientId(patient.id);
+    setPaymentStatus(ins && ins.status === "active" ? "insurance" : "paid");
+    setIntakeMode("verified");
+    setSearchQuery("");
+  };
+
+  const startInlineSmartRegister = (prefillFromSearch = true) => {
+    const raw = prefillFromSearch ? searchQuery.trim() : "";
+    const info = detectPatientLookupType(raw);
+    let fullName = "";
+    let fullNameEn = "";
+    let nationalId = "";
+    let phone = "";
+    let gender: "male" | "female" = "male";
+    let age = 30;
+    let dateOfBirth = "1996-01-01";
+    let address = "محافظة بني سويف";
+
+    if (info.kind === "national_id") {
+      nationalId = info.digits.slice(0, 14);
+      if (info.nationalIdInfo?.isValid) {
+        if (info.nationalIdInfo.dateOfBirth) dateOfBirth = info.nationalIdInfo.dateOfBirth;
+        if (info.nationalIdInfo.age !== undefined) age = info.nationalIdInfo.age;
+        if (info.nationalIdInfo.gender) gender = info.nationalIdInfo.gender;
+        if (info.nationalIdInfo.governorate) address = `محافظة ${info.nationalIdInfo.governorate}`;
+      }
+    } else if (info.kind === "phone") {
+      phone = info.digits.slice(0, 11);
+    } else if (info.kind === "name" && raw) {
+      fullName = raw;
+      fullNameEn = transliterateArabicNameToEnglish(raw);
+    }
+
+    setEnManuallyEdited(false);
+    setNewPat({
+      fullName,
+      fullNameEn,
+      nationalId,
+      phone,
+      gender,
+      age,
+      dateOfBirth,
+      bloodGroup: "O+",
+      address,
+      insuranceCompanyId: "",
+      insurancePolicyNumber: "",
+      allergiesText: "",
+      chronicText: "",
+      emergencyContactName: "",
+      emergencyContactPhone: "",
+    });
+    setIntakeMode("register");
+  };
 
   const filteredAppointments = state.appointments.filter((a) =>
     aptFilter === "all" ? true : a.status === aptFilter
@@ -160,18 +234,23 @@ export default function ReceptionPage() {
   const handleRegisterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPat.fullName.trim() || !newPat.phone.trim()) return;
+    if (duplicateNidPat) {
+      selectVerifiedPatient(duplicateNidPat);
+      setRegisterOpen(false);
+      return;
+    }
     const ins = state.insuranceCompanies.find((c) => c.id === newPat.insuranceCompanyId);
     const created = registerPatient({
       fullName: newPat.fullName.trim(),
       fullNameEn:
         newPat.fullNameEn.trim() || transliterateArabicNameToEnglish(newPat.fullName.trim()),
-      nationalId: newPat.nationalId.trim() || "29901010101010",
+      nationalId: newPat.nationalId.trim() || "29901012201010",
       phone: newPat.phone.trim(),
       gender: newPat.gender,
       age: Number(newPat.age) || 30,
       dateOfBirth: newPat.dateOfBirth,
       bloodGroup: newPat.bloodGroup,
-      address: newPat.address.trim() || "القاهرة الجديدة",
+      address: newPat.address.trim() || "محافظة بني سويف",
       insuranceCompanyId: newPat.insuranceCompanyId || undefined,
       insurancePolicyNumber: newPat.insurancePolicyNumber || undefined,
       insuranceCoveragePercent: ins?.defaultCoveragePercent ?? 0,
@@ -187,6 +266,8 @@ export default function ReceptionPage() {
       emergencyContactPhone: newPat.emergencyContactPhone.trim() || newPat.phone.trim(),
     });
     setSelectedPatientId(created.id);
+    setIntakeMode("verified");
+    setSearchQuery("");
     if (ins) setPaymentStatus("insurance");
     setRegisterOpen(false);
     setEnManuallyEdited(false);
@@ -266,66 +347,603 @@ export default function ReceptionPage() {
         }
       />
 
+      {/* Smart 3-Stage Reception Intake Stepper */}
+      <div className="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        {[
+          {
+            step: 1,
+            title: "التحقق الذكي من الهوية",
+            desc: "فحص الرقم القومي / الموبايل / الاسم لمنع التكرار",
+            active: intakeMode === "verify",
+            done: intakeMode === "verified" || intakeMode === "register",
+          },
+          {
+            step: 2,
+            title: intakeMode === "register" ? "تسجيل ملف جديد (ذكي)" : "اعتماد ملف المريض",
+            desc:
+              intakeMode === "register"
+                ? "استخراج تلقائي للبيانات من الرقم القومي"
+                : selectedPatient
+                ? `${selectedPatient.fullName} (${selectedPatient.mrn})`
+                : "اختيار ملف قائم أو إنشاء جديد",
+            active: intakeMode === "register",
+            done: intakeMode === "verified" && Boolean(selectedPatient),
+          },
+          {
+            step: 3,
+            title: "حجز الكشف وإصدار الدور",
+            desc: "تحديد العيادة والطبيب وتذكرة الطابور",
+            active: intakeMode === "verified" && Boolean(selectedPatient),
+            done: false,
+          },
+        ].map((item) => (
+          <div
+            key={item.step}
+            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition ${
+              item.active
+                ? "border-teal-600 bg-teal-50/80 dark:bg-teal-950/40"
+                : item.done
+                ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20"
+                : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+            }`}
+          >
+            <div
+              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
+                item.done
+                  ? "bg-emerald-600 text-white"
+                  : item.active
+                  ? "bg-teal-600 text-white"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-500"
+              }`}
+            >
+              {item.done ? <CheckCircle2 className="w-4 h-4" /> : item.step}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold text-slate-900 dark:text-slate-100 truncate">
+                {item.title}
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {item.desc}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 no-print">
-        {/* Left: Quick Patient Lookup */}
+        {/* Left: Smart Patient Verification & Inline Intake Gate */}
         <Card
-          title="1. اختيار أو بحث عن مريض"
+          title={
+            intakeMode === "verified"
+              ? "1. تم التحقق من ملف المريض ✓"
+              : intakeMode === "register"
+              ? "1. تسجيل مريض جديد (ملء ذكي)"
+              : "1. بوابة التحقق الذكي من المريض"
+          }
+          action={
+            intakeMode !== "verify" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setIntakeMode("verify");
+                  setSelectedPatientId("");
+                }}
+                className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+              >
+                فحص مريض آخر
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => startInlineSmartRegister(true)}
+                className="inline-flex items-center gap-1 text-xs font-extrabold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                تسجيل مباشر
+              </button>
+            )
+          }
           className="xl:col-span-5"
         >
-          <div className="relative mb-3">
-            <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="اكتب اسم المريض أو رقم الموبايل..."
-              className={`${inputCls} pr-9`}
-            />
-          </div>
+          {/* MODE C: Verified Patient Summary Card */}
+          {intakeMode === "verified" && selectedPatient ? (
+            <div className="space-y-3">
+              <div className="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border-2 border-emerald-300 dark:border-emerald-800 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                      <UserCheck className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-black text-slate-900 dark:text-slate-100 truncate">
+                        {selectedPatient.fullName}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                        <Badge variant="teal">{selectedPatient.mrn}</Badge>
+                        <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                          {selectedPatient.age} سنة • {selectedPatient.gender === "male" ? "ذكر" : "أنثى"}
+                        </span>
+                        {selectedPatient.bloodGroup !== "غير محدد" && (
+                          <Badge variant="rose">{selectedPatient.bloodGroup}</Badge>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-          <div className="space-y-2 max-h-80 overflow-y-auto pl-1">
-            {filteredPatients.map((p) => {
-              const active = p.id === selectedPatientId;
-              const ins = state.insuranceCompanies.find((c) => c.id === p.insuranceCompanyId);
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedPatientId(p.id);
-                    setPaymentStatus(ins && ins.status === "active" ? "insurance" : "paid");
-                  }}
-                  className={`w-full text-right p-3 rounded-xl border transition cursor-pointer ${
-                    active
-                      ? "border-teal-600 bg-teal-50/80 dark:bg-teal-950/50 ring-2 ring-teal-500/15"
-                      : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                      {p.fullName}
-                    </p>
-                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                      {p.mrn}
+                <div className="grid grid-cols-2 gap-2 text-[11px] bg-white/80 dark:bg-slate-900/70 p-2.5 rounded-xl border border-emerald-200/70 dark:border-emerald-900">
+                  <div>
+                    <span className="text-slate-400 block">رقم الموبايل</span>
+                    <span className="font-mono font-bold text-slate-800 dark:text-slate-200" dir="ltr">
+                      {selectedPatient.phone}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    <span>{p.phone}</span>
-                    <span>•</span>
-                    <span>{p.age} سنة</span>
-                    <span>•</span>
-                    <span>فصيلة {p.bloodGroup}</span>
+                  <div>
+                    <span className="text-slate-400 block">الرقم القومي</span>
+                    <span className="font-mono font-bold text-slate-800 dark:text-slate-200" dir="ltr">
+                      {selectedPatient.nationalId}
+                    </span>
                   </div>
-                  {ins && (
-                    <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 dark:text-teal-300 bg-white dark:bg-teal-950/60 px-2 py-0.5 rounded-md border border-teal-200 dark:border-teal-800">
-                      <ShieldCheck className="w-3 h-3" />
-                      {ins.name} (تغطية {p.insuranceCoveragePercent}%)
+                </div>
+
+                {(() => {
+                  const ins = state.insuranceCompanies.find(
+                    (c) => c.id === selectedPatient.insuranceCompanyId
+                  );
+                  return ins ? (
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 text-xs font-bold text-teal-800 dark:text-teal-300">
+                      <ShieldCheck className="w-4 h-4 shrink-0" />
+                      <span>
+                        تأمين فعّال: {ins.name} (تغطية {selectedPatient.insuranceCoveragePercent}%)
+                      </span>
+                    </div>
+                  ) : null;
+                })()}
+
+                {selectedPatient.allergies.length > 0 && (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs font-bold text-rose-700 dark:text-rose-300">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span>تنبيه حساسية: {selectedPatient.allergies.join("، ")}</span>
+                  </div>
+                )}
+
+                {selectedPatientUnpaidTotal > 0 && (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs font-bold text-amber-800 dark:text-amber-300">
+                    <ShieldAlert className="w-4 h-4 shrink-0" />
+                    <span>
+                      مستحقات سابقة غير مسددة:{" "}
+                      {selectedPatientUnpaidTotal.toLocaleString("en-US")} {state.settings.currency}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Smart Visit History Insight */}
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-bold">
+                  <History className="w-4 h-4 text-teal-600" />
+                  <span>
+                    {selectedPatientVisits.length > 0
+                      ? `له ${selectedPatientVisits.length} زيارة سابقة بالنظام`
+                      : "أول زيارة للمريض بالعيادات"}
+                  </span>
+                </div>
+                {selectedPatientVisits.length > 0 && visitType !== "استشارة" && (
+                  <button
+                    type="button"
+                    onClick={() => setVisitType("استشارة")}
+                    className="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-[11px] font-bold hover:bg-teal-700 cursor-pointer"
+                  >
+                    تطبيق كاستشارة مجانية
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : intakeMode === "register" ? (
+            /* MODE B: Inline Smart Quick-Registration with Live Duplicate Guard */
+            <form onSubmit={handleRegisterSubmit} className="space-y-3">
+              <div className="p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 text-[11px] text-teal-900 dark:text-teal-200 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-teal-600 shrink-0" />
+                <span>أدخل الرقم القومي (14 رقم) ليتم ملء العمر والنوع والمحافظة تلقائياً.</span>
+              </div>
+
+              {/* Live Duplicate Guard inside Registration */}
+              {(duplicateNidPat || duplicatePhonePat) && (
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-400 dark:border-amber-700 space-y-2 text-xs">
+                  <div className="flex items-start gap-2 text-amber-900 dark:text-amber-200 font-extrabold">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p>تنبيه: هذا المريض مسجل مسبقاً في النظام!</p>
+                      <p className="font-semibold text-[11px] mt-0.5">
+                        {(duplicateNidPat ?? duplicatePhonePat)?.fullName} —{" "}
+                        <span className="font-mono">{(duplicateNidPat ?? duplicatePhonePat)?.mrn}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const existing = duplicateNidPat ?? duplicatePhonePat;
+                      if (existing) selectVerifiedPatient(existing);
+                    }}
+                    className="w-full py-1.5 px-3 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 cursor-pointer"
+                  >
+                    استخدام الملف الموجود بدلاً من إنشاء ملف مكرر
+                  </button>
+                </div>
+              )}
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                    الرقم القومي (14 رقم)
+                  </label>
+                  <span className="font-mono text-[10px] font-bold text-slate-500">
+                    {newPat.nationalId.length}/14
+                  </span>
+                </div>
+                <input
+                  value={newPat.nationalId}
+                  onChange={(e) => handleNationalIdChange(e.target.value)}
+                  maxLength={14}
+                  dir="ltr"
+                  placeholder="29504122201531"
+                  className={`${inputCls} font-mono text-xs`}
+                />
+                {nidInfo.isValid && (
+                  <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mt-1">
+                    ✓ {nidInfo.gender === "male" ? "ذكر" : "أنثى"} • {nidInfo.age} سنة • محافظة{" "}
+                    {nidInfo.governorate}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className={labelCls}>الاسم الرباعي بالعربية *</label>
+                <input
+                  required
+                  value={newPat.fullName}
+                  onChange={(e) => handleArabicNameChange(e.target.value)}
+                  placeholder="مثال: أحمد محمود عبد الرحمن"
+                  className={`${inputCls} text-xs`}
+                />
+                {newPat.fullNameEn && (
+                  <p className="text-[10px] text-slate-400 font-mono mt-0.5" dir="ltr">
+                    EN: {newPat.fullNameEn}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className={labelCls}>رقم الموبايل *</label>
+                  <input
+                    required
+                    value={newPat.phone}
+                    onChange={(e) =>
+                      setNewPat((prev) => ({
+                        ...prev,
+                        phone: validateEgyptianPhone(e.target.value).cleaned,
+                      }))
+                    }
+                    maxLength={11}
+                    dir="ltr"
+                    placeholder="01012345678"
+                    className={`${inputCls} font-mono text-xs`}
+                  />
+                  {phoneInfo.isValid && phoneInfo.carrier && (
+                    <p className="text-[10px] font-bold text-emerald-600 mt-0.5">
+                      ✓ {phoneInfo.carrier}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label className={labelCls}>العمر / النوع</label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <input
+                      type="number"
+                      min={0}
+                      max={120}
+                      value={newPat.age}
+                      onChange={(e) =>
+                        setNewPat((prev) => ({ ...prev, age: Number(e.target.value) }))
+                      }
+                      className={`${inputCls} font-mono text-xs text-center`}
+                    />
+                    <select
+                      value={newPat.gender}
+                      onChange={(e) =>
+                        setNewPat((prev) => ({
+                          ...prev,
+                          gender: e.target.value as "male" | "female",
+                        }))
+                      }
+                      className={`${inputCls} text-xs`}
+                    >
+                      <option value="male">ذكر</option>
+                      <option value="female">أنثى</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className={labelCls}>العنوان / المحافظة</label>
+                  <input
+                    value={newPat.address}
+                    onChange={(e) => setNewPat((prev) => ({ ...prev, address: e.target.value }))}
+                    placeholder="محافظة بني سويف"
+                    className={`${inputCls} text-xs`}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>التأمين الطبي (اختياري)</label>
+                  <select
+                    value={newPat.insuranceCompanyId}
+                    onChange={(e) =>
+                      setNewPat((prev) => ({ ...prev, insuranceCompanyId: e.target.value }))
+                    }
+                    className={`${inputCls} text-xs`}
+                  >
+                    <option value="">نقدي (بدون تأمين)</option>
+                    {state.insuranceCompanies.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.defaultCoveragePercent}%)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setRegisterOpen(true)}
+                  className="text-[11px] font-bold text-slate-500 hover:text-teal-700 hover:underline cursor-pointer"
+                >
+                  إضافة حساسية / أمراض مزمنة (النموذج الكامل)
+                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIntakeMode("verify")}
+                    className={`${btnSecondary} text-xs py-1.5`}
+                  >
+                    رجوع
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={Boolean(duplicateNidPat)}
+                    className={`${btnPrimary} text-xs py-1.5 disabled:opacity-50`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    حفظ والمتابعة للحجز
+                  </button>
+                </div>
+              </div>
+            </form>
+          ) : (
+            /* MODE A: Smart Verification & Duplicate Prevention Gate */
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-teal-600 absolute right-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="أدخل الرقم القومي (14 رقم) أو الموبايل أو الاسم أو MRN..."
+                    className={`${inputCls} pr-9 pl-9 font-medium`}
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Live Detected Input Kind Badge */}
+                {lookupInfo.kind !== "empty" && (
+                  <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-200">
+                      {lookupInfo.kind === "national_id" ? (
+                        <Fingerprint className="w-3.5 h-3.5 text-teal-600" />
+                      ) : lookupInfo.kind === "phone" ? (
+                        <Phone className="w-3.5 h-3.5 text-teal-600" />
+                      ) : (
+                        <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+                      )}
+                      {lookupInfo.labelAr}
+                    </span>
+                    <span className="font-bold text-slate-500">
+                      {smartMatches.length > 0
+                        ? `${smartMatches.length} نتيجة`
+                        : "لا يوجد تطابق"}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* CASE 1: Exact Match Found (Existing Patient) */}
+              {exactMatch && (
+                <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border-2 border-emerald-400 dark:border-emerald-700 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-800 dark:text-emerald-300">
+                      <CheckCircle2 className="w-4 h-4" />
+                      المريض مسجل مسبقاً — {exactMatch.matchReason}
+                    </span>
+                    <Badge variant="teal">{exactMatch.patient.mrn}</Badge>
+                  </div>
+                  <div className="text-xs space-y-0.5">
+                    <p className="font-black text-sm text-slate-900 dark:text-slate-100">
+                      {exactMatch.patient.fullName}
+                    </p>
+                    <p className="text-slate-600 dark:text-slate-300">
+                      {exactMatch.patient.age} سنة •{" "}
+                      {exactMatch.patient.gender === "male" ? "ذكر" : "أنثى"} •{" "}
+                      <span className="font-mono" dir="ltr">
+                        {exactMatch.patient.phone}
+                      </span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => selectVerifiedPatient(exactMatch.patient)}
+                    className="w-full py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <UserCheck className="w-4 h-4" />
+                    اعتماد هذا الملف والمتابعة للحجز
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              {/* CASE 2: Possible / High Matches Found */}
+              {searchQuery.trim().length > 0 && smartMatches.length > 0 && !exactMatch && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[11px] px-1">
+                    <span className="font-extrabold text-amber-700 dark:text-amber-400 flex items-center gap-1">
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                      تحقق من الملفات المشابهة قبل تسجيل مريض جديد:
+                    </span>
+                  </div>
+                  <div className="space-y-1.5 max-h-60 overflow-y-auto pl-1">
+                    {smartMatches.map(({ patient: p, matchReason, confidence }) => {
+                      const ins = state.insuranceCompanies.find(
+                        (c) => c.id === p.insuranceCompanyId
+                      );
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => selectVerifiedPatient(p)}
+                          className="w-full text-right p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-teal-500 bg-white dark:bg-slate-900 transition cursor-pointer"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                              {p.fullName}
+                            </p>
+                            <Badge variant={confidence === "high" ? "amber" : "slate"}>
+                              {matchReason}
+                            </Badge>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                            <span className="font-mono font-bold text-teal-700 dark:text-teal-400">
+                              {p.mrn}
+                            </span>
+                            <span>•</span>
+                            <span className="font-mono" dir="ltr">{p.phone}</span>
+                            <span>•</span>
+                            <span>{p.age} سنة</span>
+                            {ins && (
+                              <>
+                                <span>•</span>
+                                <span className="text-teal-700 dark:text-teal-300 font-bold">
+                                  {ins.name}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => startInlineSmartRegister(true)}
+                    className="w-full py-2 px-3 rounded-xl border border-dashed border-teal-500 bg-teal-50/50 dark:bg-teal-950/20 text-teal-800 dark:text-teal-300 text-xs font-extrabold hover:bg-teal-50 dark:hover:bg-teal-950/40 flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    ليس أياً منهم — تسجيل مريض جديد بهذه البيانات
+                  </button>
+                </div>
+              )}
+
+              {/* CASE 3: Zero Matches — Ready for Instant Smart Registration */}
+              {searchQuery.trim().length >= 2 && smartMatches.length === 0 && (
+                <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 space-y-2.5 text-center">
+                  <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center mx-auto">
+                    <UserPlus className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-black text-slate-900 dark:text-slate-100">
+                      المريض غير مسجل مسبقاً في النظام
+                    </p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                      يمكنك فتح ملف جديد فوراً مع تعبئة تلقائية للبيانات التي أدخلتها.
+                    </p>
+                  </div>
+                  {lookupInfo.nationalIdInfo?.isValid && (
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-[11px] font-bold text-indigo-800 dark:text-indigo-300">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      تم استخراج: {lookupInfo.nationalIdInfo.gender === "male" ? "ذكر" : "أنثى"} •{" "}
+                      {lookupInfo.nationalIdInfo.age} سنة • محافظة{" "}
+                      {lookupInfo.nationalIdInfo.governorate}
                     </div>
                   )}
-                </button>
-              );
-            })}
-          </div>
+                  <button
+                    type="button"
+                    onClick={() => startInlineSmartRegister(true)}
+                    className={`${btnPrimary} w-full justify-center`}
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    تسجيل المريض الجديد الآن (ملء تلقائي)
+                  </button>
+                </div>
+              )}
+
+              {/* Default Recent Patients List when Search is Empty */}
+              {!searchQuery.trim() && (
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">
+                    أحدث المرضى المسجلين ({state.patients.length} ملف بالنظام) — اضغط للاعتماد الفوري:
+                  </p>
+                  <div className="space-y-2 max-h-72 overflow-y-auto pl-1">
+                    {state.patients.slice(0, 6).map((p) => {
+                      const ins = state.insuranceCompanies.find(
+                        (c) => c.id === p.insuranceCompanyId
+                      );
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => selectVerifiedPatient(p)}
+                          className="w-full text-right p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-teal-500 bg-white dark:bg-slate-900 transition cursor-pointer"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                              {p.fullName}
+                            </p>
+                            <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                              {p.mrn}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            <span className="font-mono" dir="ltr">{p.phone}</span>
+                            <span>•</span>
+                            <span>{p.age} سنة</span>
+                            <span>•</span>
+                            <span>فصيلة {p.bloodGroup}</span>
+                          </div>
+                          {ins && (
+                            <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 dark:text-teal-300 bg-teal-50/60 dark:bg-teal-950/60 px-2 py-0.5 rounded-md border border-teal-200 dark:border-teal-800">
+                              <ShieldCheck className="w-3 h-3" />
+                              {ins.name} (تغطية {p.insuranceCoveragePercent}%)
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </Card>
 
         {/* Right: Book Appointment & Issue Queue */}
@@ -454,9 +1072,15 @@ export default function ReceptionPage() {
                   </p>
                 )}
               </div>
-              <button type="submit" className={btnPrimary}>
+              <button
+                type="submit"
+                disabled={!selectedPatient}
+                className={`${btnPrimary} disabled:opacity-50 disabled:cursor-not-allowed`}
+              >
                 <CalendarPlus className="w-4 h-4" />
-                تأكيد الحجز وإصدار تذكرة الدور
+                {selectedPatient
+                  ? "تأكيد الحجز وإصدار تذكرة الدور"
+                  : "يرجى التحقق من المريض في المرحلة 1 أولاً"}
               </button>
             </div>
           </form>
