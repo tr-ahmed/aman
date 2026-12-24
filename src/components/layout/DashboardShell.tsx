@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import React, { Suspense, startTransition, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -506,7 +506,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore storage errors
     }
-    setAuthReady(true);
+    startTransition(() => {
+      setAuthReady(true);
+    });
   }, [router]);
 
   useEffect(() => {

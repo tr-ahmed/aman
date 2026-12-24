@@ -93,6 +93,81 @@ function nextSequentialCode(existing: string[], prefix: string, baseStart: numbe
   return `${prefix}${maxNum + 1}`;
 }
 
+function inferAuditMeta(module: string, action: string) {
+  const text = `${module} ${action}`;
+  if (
+    text.includes("صلاحيات") ||
+    text.includes("إعدادات") ||
+    text.includes("تبديل") ||
+    text.includes("دخول") ||
+    text.includes("تسعير") ||
+    text.includes("أسعار")
+  ) {
+    return { severity: "security" as const, category: "security" as const };
+  }
+  if (
+    text.includes("فاتورة") ||
+    text.includes("خزنة") ||
+    text.includes("تحصيل") ||
+    text.includes("وردية") ||
+    text.includes("عهدة") ||
+    text.includes("تأمين") ||
+    text.includes("مالي")
+  ) {
+    return {
+      severity: text.includes("إقفال") || text.includes("خصم") ? ("warning" as const) : ("info" as const),
+      category: "financial" as const,
+    };
+  }
+  if (
+    text.includes("طوارئ") ||
+    text.includes("عناية") ||
+    text.includes("عملية") ||
+    text.includes("دم") ||
+    text.includes("خروج")
+  ) {
+    return { severity: "critical" as const, category: "clinical" as const };
+  }
+  if (
+    text.includes("صيدلية") ||
+    text.includes("مخزن") ||
+    text.includes("دواء") ||
+    text.includes("مشتريات")
+  ) {
+    return { severity: "warning" as const, category: "inventory" as const };
+  }
+  if (
+    text.includes("عياد") ||
+    text.includes("معمل") ||
+    text.includes("أشعة") ||
+    text.includes("تمريض") ||
+    text.includes("مريض") ||
+    text.includes("علاج طبيعي")
+  ) {
+    return { severity: "info" as const, category: "clinical" as const };
+  }
+  return { severity: "info" as const, category: "operations" as const };
+}
+
+function appendAudit(prev: HisState, module: string, action: string, details: string) {
+  const meta = inferAuditMeta(module, action);
+  return [
+    {
+      id: makeId("aud"),
+      timestamp: nowStamp(),
+      userName: prev.currentUser.name,
+      userRole: prev.currentUser.role,
+      module,
+      action,
+      details,
+      severity: meta.severity,
+      category: meta.category,
+      ipAddress: "192.168.10.24 • محطة داخلية",
+    },
+    ...prev.auditLogs.slice(0, 299),
+  ];
+}
+
 function buildAutoInvoice(
   prev: HisState,
   params: {
@@ -517,81 +592,6 @@ export function HisProvider({ children }: { children: React.ReactNode }) {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4500);
   }, []);
-
-  const inferAuditMeta = (module: string, action: string) => {
-    const text = `${module} ${action}`;
-    if (
-      text.includes("صلاحيات") ||
-      text.includes("إعدادات") ||
-      text.includes("تبديل") ||
-      text.includes("دخول") ||
-      text.includes("تسعير") ||
-      text.includes("أسعار")
-    ) {
-      return { severity: "security" as const, category: "security" as const };
-    }
-    if (
-      text.includes("فاتورة") ||
-      text.includes("خزنة") ||
-      text.includes("تحصيل") ||
-      text.includes("وردية") ||
-      text.includes("عهدة") ||
-      text.includes("تأمين") ||
-      text.includes("مالي")
-    ) {
-      return {
-        severity: text.includes("إقفال") || text.includes("خصم") ? ("warning" as const) : ("info" as const),
-        category: "financial" as const,
-      };
-    }
-    if (
-      text.includes("طوارئ") ||
-      text.includes("عناية") ||
-      text.includes("عملية") ||
-      text.includes("دم") ||
-      text.includes("خروج")
-    ) {
-      return { severity: "critical" as const, category: "clinical" as const };
-    }
-    if (
-      text.includes("صيدلية") ||
-      text.includes("مخزن") ||
-      text.includes("دواء") ||
-      text.includes("مشتريات")
-    ) {
-      return { severity: "warning" as const, category: "inventory" as const };
-    }
-    if (
-      text.includes("عياد") ||
-      text.includes("معمل") ||
-      text.includes("أشعة") ||
-      text.includes("تمريض") ||
-      text.includes("مريض") ||
-      text.includes("علاج طبيعي")
-    ) {
-      return { severity: "info" as const, category: "clinical" as const };
-    }
-    return { severity: "info" as const, category: "operations" as const };
-  };
-
-  const appendAudit = (prev: HisState, module: string, action: string, details: string) => {
-    const meta = inferAuditMeta(module, action);
-    return [
-      {
-        id: makeId("aud"),
-        timestamp: nowStamp(),
-        userName: prev.currentUser.name,
-        userRole: prev.currentUser.role,
-        module,
-        action,
-        details,
-        severity: meta.severity,
-        category: meta.category,
-        ipAddress: "192.168.10.24 • محطة داخلية",
-      },
-      ...prev.auditLogs.slice(0, 299),
-    ];
-  };
 
   const switchUserByRole = useCallback(
     (role: UserRole) => {

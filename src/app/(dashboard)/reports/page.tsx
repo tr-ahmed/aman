@@ -553,7 +553,7 @@ export default function ReportsPage() {
 
   // ==================== SMART CSV EXPORT PER ACTIVE TAB ====================
   const exportActiveReportCsv = () => {
-    let filename = `aman-his-${activeTab}-${reportDateStr}.csv`;
+    const filename = `aman-his-${activeTab}-${reportDateStr}.csv`;
     let rows: (string | number)[][] = [];
 
     if (activeTab === "executive") {

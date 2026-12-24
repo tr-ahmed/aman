@@ -141,6 +141,8 @@ export function TimeBoundReportsPanel({
   );
 
   const diagnostics = useMemo(() => {
+    const findPat = (id: string) =>
+      state.patients.find((p) => p.id === id)?.fullName ?? "غير معروف";
     const labs = state.labOrders
       .filter((o) => isDateInRange(o.createdAt, fromDate, toDate))
       .map((o) => ({
@@ -148,7 +150,7 @@ export function TimeBoundReportsPanel({
         date: o.createdAt,
         orderNumber: o.orderNumber,
         type: "معمل (LIS)",
-        patientName: getPatientName(o.patientId),
+        patientName: findPat(o.patientId),
         source: o.source,
         priority: o.priority,
         summary: o.tests.map((t) => t.testName).join(" + "),
@@ -162,7 +164,7 @@ export function TimeBoundReportsPanel({
         date: r.createdAt,
         orderNumber: r.orderNumber,
         type: `أشعة (${r.modality})`,
-        patientName: getPatientName(r.patientId),
+        patientName: findPat(r.patientId),
         source: r.source,
         priority: r.priority,
         summary: r.studyName,

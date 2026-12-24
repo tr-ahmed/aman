@@ -8,8 +8,6 @@ import {
   ClipboardCheck,
   Clock,
   FileSignature,
-  FileText,
-  History,
   Laptop,
   Plus,
   Printer,
