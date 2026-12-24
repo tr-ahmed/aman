@@ -9,6 +9,7 @@ import {
   BarChart3,
   BedDouble,
   Bell,
+  BookOpen,
   Boxes,
   CalendarCheck,
   CheckCircle2,
@@ -43,6 +44,7 @@ import {
   Sun,
   UserCog,
   Users,
+  Wrench,
   X,
 } from "lucide-react";
 import { useHis } from "@/store/HisContext";
@@ -119,6 +121,8 @@ const NAV_GROUPS: NavGroup[] = [
     title: "الإدارة والمالية والتشغيل",
     items: [
       { href: "/billing", label: "الخزنة والتأمين ونسب الأطباء", icon: CreditCard, badgeKey: "billing" },
+      { href: "/accounting", label: "القيود اليومية والحسابات", icon: BookOpen },
+      { href: "/maintenance", label: "بلاغات الأعطال والصيانة", icon: Wrench },
       { href: "/assets", label: "الأجهزة الطبية والتعقيم CSSD", icon: Cpu, badgeKey: "assets" },
       { href: "/hr", label: "الموارد البشرية والورديات", icon: UserCog },
       { href: "/reports", label: "التقارير والتحليلات", icon: BarChart3 },
@@ -190,6 +194,7 @@ function SidebarNav({
     items: group.items.filter((item) => {
       if (item.href === "/command-center" && !flags.commandCenterTwin) return false;
       if (item.href === "/queue-display" && !flags.tvQueueDisplay) return false;
+      if (item.href === "/radiology" && !flags.radiologyModule) return false;
       const allowed = !rbacStrictMode || isRouteAllowedForRole(role, item.href, state.roles);
       if (!allowed) return false;
       if (!query) return true;

@@ -133,6 +133,8 @@ export const ROLE_ALLOWED_ROUTES: Record<UserRole, string[]> = {
     "/assets",
     "/physiotherapy",
     "/billing",
+    "/accounting",
+    "/maintenance",
     "/hr",
     "/reports",
     "/admin-forms",
@@ -140,8 +142,8 @@ export const ROLE_ALLOWED_ROUTES: Record<UserRole, string[]> = {
     "/audit",
     "/settings",
   ],
-  reception: ["/", "/command-center", "/reception", "/queue-display", "/patients", "/physiotherapy"],
-  nurse: ["/", "/command-center", "/triage", "/inpatient", "/icu", "/patients", "/queue-display", "/blood-bank", "/inventory"],
+  reception: ["/", "/command-center", "/reception", "/queue-display", "/patients", "/physiotherapy", "/maintenance"],
+  nurse: ["/", "/command-center", "/triage", "/inpatient", "/icu", "/patients", "/queue-display", "/blood-bank", "/inventory", "/maintenance"],
   doctor: [
     "/",
     "/command-center",
@@ -155,6 +157,7 @@ export const ROLE_ALLOWED_ROUTES: Record<UserRole, string[]> = {
     "/blood-bank",
     "/physiotherapy",
     "/queue-display",
+    "/maintenance",
   ],
   emergency: [
     "/",
@@ -172,7 +175,7 @@ export const ROLE_ALLOWED_ROUTES: Record<UserRole, string[]> = {
   lab: ["/", "/laboratory", "/blood-bank", "/patients"],
   radiology: ["/", "/radiology", "/assets", "/patients"],
   pharmacy: ["/", "/pharmacy", "/inventory", "/patients"],
-  cashier: ["/", "/billing", "/inventory", "/patients", "/reports"],
+  cashier: ["/", "/billing", "/accounting", "/inventory", "/patients", "/reports", "/maintenance"],
   hr: ["/", "/hr", "/assets", "/reports"],
 };
 

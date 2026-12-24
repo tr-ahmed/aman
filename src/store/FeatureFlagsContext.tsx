@@ -15,6 +15,7 @@ export interface AdvancedFeatureFlags {
   pacsAndIcuWaveforms: boolean;
   tvQueueDisplay: boolean;
   quickCommandPalette: boolean;
+  radiologyModule: boolean;
 }
 
 export type FeatureFlagKey = keyof AdvancedFeatureFlags;
@@ -42,6 +43,7 @@ export const DEFAULT_FEATURE_FLAGS: AdvancedFeatureFlags = {
   pacsAndIcuWaveforms: true,
   tvQueueDisplay: true,
   quickCommandPalette: true,
+  radiologyModule: false,
 };
 
 export const ADVANCED_FEATURES_META: FeatureMeta[] = [
@@ -94,6 +96,16 @@ export const ADVANCED_FEATURES_META: FeatureMeta[] = [
     whereUsedAr: "الخزنة والفواتير والتأمين",
     href: "/billing",
     tier: "enterprise",
+  },
+  {
+    key: "radiologyModule",
+    titleAr: "قسم الأشعة التشخيصية (RIS / PACS)",
+    titleEn: "Radiology & Imaging Module (Optional)",
+    descriptionAr:
+      "إظهار أو إخفاء قسم الأشعة من القوائم بالكامل (مُعطّل افتراضياً حسب نشاط المركز الحالي ويمكن تفعيله بضغطة زر عند التوسع).",
+    whereUsedAr: "القائمة الجانبية • الأشعة التشخيصية",
+    href: "/radiology",
+    tier: "pro",
   },
   {
     key: "offlineFirstSync",
@@ -256,6 +268,7 @@ export function FeatureFlagsProvider({ children }: { children: React.ReactNode }
         pacsAndIcuWaveforms: false,
         tvQueueDisplay: true,
         quickCommandPalette: true,
+        radiologyModule: false,
       });
     } else {
       writeFlags({
@@ -271,6 +284,7 @@ export function FeatureFlagsProvider({ children }: { children: React.ReactNode }
         pacsAndIcuWaveforms: false,
         tvQueueDisplay: false,
         quickCommandPalette: false,
+        radiologyModule: false,
       });
     }
   }, []);

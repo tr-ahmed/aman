@@ -41,6 +41,7 @@ export default function InventoryPage() {
   } = useHis();
 
   const [tab, setTab] = useState<"stock" | "batches" | "requisitions" | "po" | "movements">("stock");
+  const [storeFilter, setStoreFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [addOpen, setAddOpen] = useState(false);
   const [reqOpen, setReqOpen] = useState(false);
@@ -127,13 +128,19 @@ export default function InventoryPage() {
   const totalValue = state.medicalSupplies.reduce((sum, s) => sum + s.stockQty * s.unitCost, 0);
 
   const filteredSupplies = state.medicalSupplies.filter((s) => {
+    const loc = s.warehouseLocation || "";
+    if (storeFilter === "icu" && !loc.includes("الرعاية")) return false;
+    if (storeFilter === "or_cath" && !loc.includes("العمليات") && !loc.includes("القسطرة") && !loc.includes("المناظير")) return false;
+    if (storeFilter === "main" && (loc.includes("الرعاية") || loc.includes("العمليات") || loc.includes("القسطرة") || loc.includes("المعمل"))) return false;
+    if (storeFilter === "lab" && !loc.includes("المعمل")) return false;
     const q = search.trim().toLowerCase();
     if (!q) return true;
     return (
       s.nameAr.toLowerCase().includes(q) ||
       s.nameEn.toLowerCase().includes(q) ||
       s.sku.toLowerCase().includes(q) ||
-      s.category.includes(q)
+      s.category.includes(q) ||
+      loc.toLowerCase().includes(q)
     );
   });
 
@@ -230,6 +237,44 @@ export default function InventoryPage() {
           </button>
         ))}
       </div>
+
+      {/* Sub-Stores Switcher (Main Store + 9th-Floor ICU Store + OR/Cath Lab Store) */}
+      {tab === "stock" && (
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            { id: "all", label: `جميع المخازن (${state.medicalSupplies.length})` },
+            {
+              id: "icu",
+              label: `مخزن الرعاية — الدور التاسع (${state.medicalSupplies.filter((s) => s.warehouseLocation.includes("الرعاية")).length})`,
+            },
+            {
+              id: "or_cath",
+              label: `مخزن العمليات والقسطرة والمناظير (${state.medicalSupplies.filter((s) => s.warehouseLocation.includes("العمليات") || s.warehouseLocation.includes("القسطرة")).length})`,
+            },
+            {
+              id: "main",
+              label: `المخزن الرئيسي (${state.medicalSupplies.filter((s) => !s.warehouseLocation.includes("الرعاية") && !s.warehouseLocation.includes("العمليات") && !s.warehouseLocation.includes("القسطرة") && !s.warehouseLocation.includes("المعمل")).length})`,
+            },
+            {
+              id: "lab",
+              label: `مخزن المعمل (${state.medicalSupplies.filter((s) => s.warehouseLocation.includes("المعمل")).length})`,
+            },
+          ].map((st) => (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => setStoreFilter(st.id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                storeFilter === st.id
+                  ? "bg-teal-50 dark:bg-teal-950/60 border-teal-600 text-teal-800 dark:text-teal-300"
+                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-teal-400"
+              }`}
+            >
+              {st.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* TAB 1: STOCK */}
       {tab === "stock" && (

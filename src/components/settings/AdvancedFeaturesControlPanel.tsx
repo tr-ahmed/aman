@@ -40,6 +40,7 @@ const FEATURE_ICONS: Record<FeatureFlagKey, React.ComponentType<{ className?: st
   pacsAndIcuWaveforms: ScanLine,
   tvQueueDisplay: MonitorPlay,
   quickCommandPalette: Search,
+  radiologyModule: ScanLine,
 };
 
 export function AdvancedFeaturesControlPanel() {
