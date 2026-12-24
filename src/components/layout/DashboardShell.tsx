@@ -631,19 +631,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     !rbacStrictMode ||
     isRouteAllowedForRole(state.currentUser.role, "/patients", state.roles);
 
-  if (!authReady) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#090d16]">
-        <div className="flex flex-col items-center gap-3">
-          <HospitalLogo variant="mark" className="w-14 h-14 animate-pulse" />
-          <p className="text-xs font-bold text-slate-400">جاري التحميل...</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen flex bg-[#f8fafc] dark:bg-[#090d16] transition-colors duration-200">
+      {/* Auth Gate Overlay (keeps {children} mounted for Next.js 16 instant-navigation validation) */}
+      {!authReady && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-white dark:bg-[#090d16]">
+          <div className="flex flex-col items-center gap-3">
+            <HospitalLogo variant="mark" className="w-14 h-14 animate-pulse" />
+            <p className="text-xs font-bold text-slate-400">جاري التحميل...</p>
+          </div>
+        </div>
+      )}
       {/* Mobile Sidebar Backdrop */}
       {mobileOpen && (
         <div
