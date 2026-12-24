@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { FileCheck2, FileText, Printer, ShieldAlert } from "lucide-react";
 import type { HospitalSettings, Patient, StaffMember } from "@/types/his";
 import { Modal, btnPrimary, btnSecondary, inputCls, labelCls } from "@/components/ui/UiKit";
-import { HospitalLogo } from "@/components/brand/HospitalLogo";
+import { OfficialHospitalForm } from "@/components/print/OfficialHospitalForm";
 
 type DocKind = "medical_report" | "sick_leave" | "consent";
 
@@ -120,129 +120,113 @@ export function MedicalDocumentsModal({
           )}
         </div>
 
-        {/* Printable Official Document */}
-        <div className="print-container bg-white text-slate-900 border-2 border-slate-200 rounded-2xl p-6 space-y-5">
-          {/* Header */}
-          <div className="flex items-start justify-between gap-4 pb-4 border-b-2 border-teal-700">
-            <div className="flex items-center gap-3">
-              <HospitalLogo variant="mark" className="w-14 h-14 p-1" />
-              <div>
-                <h2 className="text-lg font-extrabold text-slate-900">{settings.nameAr}</h2>
-                <p className="text-xs font-bold text-teal-700">{settings.nameEn}</p>
-                <p className="text-[11px] text-slate-500 mt-0.5">{settings.address}</p>
+        {/* Printable Official Document (MOH / GAHAR Standardized A4 Layout) */}
+        <OfficialHospitalForm
+          settings={settings}
+          titleAr={docTitles[docKind].ar}
+          titleEn={docTitles[docKind].en}
+          formCode={
+            docKind === "medical_report"
+              ? "F-AMN-015"
+              : docKind === "sick_leave"
+              ? "F-AMN-016"
+              : "F-AMN-017"
+          }
+          patientName={patient.fullName}
+          patientMrn={patient.mrn}
+          originalCopyLabel="الأصل : للمريض / الجهة المختصة"
+          patientCopyLabel="الصورة : بملف المريض"
+          signatures={[
+            { titleEn: "Attending Physician", titleAr: "الطبيب المعالج", name: doctor?.name, showTime: true },
+            { titleEn: "Medical Director", titleAr: "المدير الطبي", showSignatureLine: true },
+            { titleEn: "Patient / Guardian", titleAr: "المريض أو ولي الأمر", showSignatureLine: true },
+          ]}
+        >
+          {/* Patient Demographics Dotted Box */}
+          <div className="border border-slate-900 p-2.5 space-y-1.5 text-[11px]" dir="ltr">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1.5">
+              <div className="flex items-baseline gap-1">
+                <span className="font-bold shrink-0">National ID:</span>
+                <span className="flex-1 border-b border-dotted border-slate-700 font-mono text-center">
+                  {patient.nationalId}
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="font-bold shrink-0">Age / Sex:</span>
+                <span className="flex-1 border-b border-dotted border-slate-700 text-center font-bold">
+                  {patient.age}Y / {patient.gender === "male" ? "Male" : "Female"}
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="font-bold shrink-0">Date:</span>
+                <span className="flex-1 border-b border-dotted border-slate-700 font-mono text-center">
+                  {date}
+                </span>
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="font-bold shrink-0">Phone:</span>
+                <span className="flex-1 border-b border-dotted border-slate-700 font-mono text-center">
+                  {patient.phone}
+                </span>
               </div>
             </div>
-            <div className="text-left text-xs text-slate-600">
-              <p className="font-extrabold text-teal-800 text-sm">{docTitles[docKind].ar}</p>
-              <p className="font-semibold text-slate-500">{docTitles[docKind].en}</p>
-              <p className="font-mono mt-1">Date: {date}</p>
-            </div>
-          </div>
-
-          {/* Patient Box */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-            <div>
-              <span className="text-slate-500 block">اسم المريض</span>
-              <strong className="text-slate-900">{patient.fullName}</strong>
-            </div>
-            <div>
-              <span className="text-slate-500 block">رقم الملف (MRN)</span>
-              <strong className="font-mono text-teal-800">{patient.mrn}</strong>
-            </div>
-            <div>
-              <span className="text-slate-500 block">الرقم القومي</span>
-              <strong className="font-mono text-slate-900">{patient.nationalId}</strong>
-            </div>
-            <div>
-              <span className="text-slate-500 block">السن / النوع</span>
-              <strong className="text-slate-900">
-                {patient.age} سنة • {patient.gender === "male" ? "ذكر" : "أنثى"}
-              </strong>
+            <div className="flex items-baseline gap-2 pt-0.5">
+              <span className="font-extrabold shrink-0">Diagnosis / ICD-10:</span>
+              <span className="flex-1 border-b border-dotted border-slate-700 font-bold">
+                {icd10Code ? `[${icd10Code}] ` : ""}
+                {diagnosisAr} {diagnosisEn ? `— ${diagnosisEn}` : ""}
+              </span>
             </div>
           </div>
 
           {/* Body per Document Kind */}
           {docKind === "medical_report" && (
-            <div className="space-y-3 text-sm leading-relaxed text-slate-800">
-              <p>
-                <strong>التشخيص الطبي:</strong>{" "}
-                <span className="font-mono font-bold text-teal-800">{icd10Code}</span> —{" "}
-                {diagnosisAr} {diagnosisEn ? `(${diagnosisEn})` : ""}
-              </p>
-              <p>{customSummary}</p>
+            <div className="border border-slate-900 p-3.5 space-y-3 text-xs leading-relaxed text-slate-900">
+              <p className="font-bold">{customSummary}</p>
               {treatmentPlan && (
                 <p>
                   <strong>التوصيات وخطة العلاج:</strong> {treatmentPlan}
                 </p>
               )}
-              <p className="text-xs text-slate-500 pt-2">
-                صدر هذا التقرير بناءً على طلب المريض لتقديمه لمن يهمه الأمر.
+              <p className="text-[11px] text-slate-700 pt-2 border-t border-dotted border-slate-400">
+                صدر هذا التقرير بناءً على طلب المريض لتقديمه لمن يهمه الأمر دون أدنى مسؤولية على المستشفى.
               </p>
             </div>
           )}
 
           {docKind === "sick_leave" && (
-            <div className="space-y-4 text-sm leading-loose text-slate-800">
+            <div className="border border-slate-900 p-3.5 space-y-3 text-xs leading-loose text-slate-900">
               <p>
                 يشهد <strong>{settings.nameAr}</strong> بأن السيد/ة{" "}
                 <strong>{patient.fullName}</strong> قد حضر/ت للعيادة بتاريخ{" "}
                 <strong className="font-mono">{date}</strong> وتم توقيع الكشف الطبي عليه/ها وتشخيص
-                الحالة كالتالي: <strong>{diagnosisAr}</strong>{" "}
-                {icd10Code ? `(${icd10Code})` : ""}.
+                الحالة: <strong>{diagnosisAr}</strong> {icd10Code ? `(${icd10Code})` : ""}.
               </p>
-              <div className="p-4 rounded-xl bg-teal-50 border border-teal-200 text-center">
-                <p className="text-xs font-bold text-teal-800">التوصية الطبية بالراحة المرضية</p>
-                <p className="text-xl font-black text-teal-950 mt-1">
+              <div className="p-3 border-[1.5px] border-slate-900 bg-slate-50 text-center">
+                <p className="text-[11px] font-bold">التوصية الطبية بالراحة المرضية (Recommended Sick Leave)</p>
+                <p className="text-base font-black mt-1">
                   إجازة مرضية لمدة ({sickDays}) {sickDays === 1 ? "يوم واحد" : sickDays === 2 ? "يومين" : "أيام"} تبدأ من تاريخ {date}
                 </p>
               </div>
-              <p className="text-xs text-slate-500">
-                مع تمنياتنا بالشفاء العاجل — هذه الشهادة معتمدة بختم المستشفى وتوقيع الطبيب المعالج.
-              </p>
             </div>
           )}
 
           {docKind === "consent" && (
-            <div className="space-y-3 text-sm leading-relaxed text-slate-800">
+            <div className="border border-slate-900 p-3.5 space-y-3 text-xs leading-relaxed text-slate-900">
               <p>
                 أقر أنا المريض / ولي الأمر الموقع أدناه بأني قد تلقيت شرحاً وافياً ومفهوماً من الطبيب
                 المعالج <strong>{doctor?.name}</strong> حول طبيعة الإجراء الطبي / الجراحي المطلوب:
               </p>
-              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 font-extrabold text-amber-950 text-center">
+              <div className="p-2.5 border-[1.5px] border-slate-900 bg-slate-50 font-black text-center text-sm">
                 {procedureTitle}
               </div>
               <p>
                 وقد تم توضيح الفوائد المتوقعة، البدائل العلاجية، والمضاعفات المحتملة، وبناءً عليه أوافق
                 بمحض إرادتي على إجراء التدخل الطبي والتخدير اللازم وفقاً للأصول الطبية المتعارف عليها.
               </p>
-              <div className="grid grid-cols-2 gap-6 pt-6 text-xs text-center">
-                <div className="border-t border-slate-400 pt-2">
-                  <p className="font-bold text-slate-800">توقيع المريض أو ولي الأمر</p>
-                  <p className="text-slate-400 mt-1">الاسم / الرقم القومي / التاريخ</p>
-                </div>
-                <div className="border-t border-slate-400 pt-2">
-                  <p className="font-bold text-slate-800">توقيع الشاهد / التمريض</p>
-                  <p className="text-slate-400 mt-1">الاسم / التوقيع</p>
-                </div>
-              </div>
             </div>
           )}
-
-          {/* Footer Signature */}
-          <div className="pt-6 mt-4 border-t border-slate-200 flex items-end justify-between text-xs text-slate-500">
-            <div>
-              <p>ترخيص وزارة الصحة: {settings.licenseNumber}</p>
-              <p>الخط الساخن: {settings.hotline} • هاتف: {settings.phone}</p>
-            </div>
-            <div className="text-center">
-              <p className="font-bold text-slate-900">{doctor?.name}</p>
-              <p className="text-[11px] text-slate-500">{doctor?.jobTitle}</p>
-              <p className="text-[11px] text-slate-400 mt-3 border-t border-slate-300 pt-1 px-6">
-                توقيع الطبيب وختم المستشفى
-              </p>
-            </div>
-          </div>
-        </div>
+        </OfficialHospitalForm>
 
         <div className="flex justify-end gap-2 no-print">
           <button type="button" onClick={onClose} className={btnSecondary}>

@@ -5,7 +5,7 @@ import { CheckSquare, Clock, FileText, Plus, Printer, Scissors, ShieldCheck } fr
 import { todayStr, useHis } from "@/store/HisContext";
 import { SmartPatientPicker } from "@/components/patients/SmartPatientPicker";
 import type { SurgeryCase } from "@/types/his";
-import { HospitalLogo } from "@/components/brand/HospitalLogo";
+import { OfficialHospitalForm } from "@/components/print/OfficialHospitalForm";
 import {
   Badge,
   Card,
@@ -368,54 +368,79 @@ export default function SurgeryPage() {
               />
             </div>
 
-            <div className="print-container bg-white text-slate-900 border-2 border-slate-200 rounded-2xl p-5 space-y-4 text-xs">
-              <div className="flex items-start justify-between border-b-2 border-teal-700 pb-3">
-                <div className="flex items-center gap-3">
-                  <HospitalLogo variant="mark" className="w-12 h-12 p-1" />
-                  <div>
-                    <h3 className="text-base font-extrabold text-slate-900">{state.settings.nameAr}</h3>
-                    <p className="text-teal-700 font-bold">Operating Rooms & Surgery Department</p>
+            <OfficialHospitalForm
+              settings={state.settings}
+              titleAr="تقرير العملية الجراحية الرسمي"
+              titleEn="OPERATIVE & POST-OP REPORT FORM"
+              formCode="F-AMN-031"
+              patientName={state.patients.find((p) => p.id === postOpCase.patientId)?.fullName}
+              patientMrn={state.patients.find((p) => p.id === postOpCase.patientId)?.mrn}
+              originalCopyLabel="الأصل : غرف العمليات (OR)"
+              patientCopyLabel="الصورة : بملف المريض"
+              signatures={[
+                {
+                  titleEn: "Lead Surgeon",
+                  titleAr: "الجراح الرئيسي",
+                  name: state.staff.find((s) => s.id === postOpCase.surgeonId)?.name,
+                  showTime: true,
+                },
+                {
+                  titleEn: "Anesthesiologist",
+                  titleAr: "استشاري التخدير",
+                  name: postOpCase.anesthesiologistName,
+                  showSignatureLine: true,
+                },
+                { titleEn: "OR Head Nurse", titleAr: "مشرفة العمليات", showTime: true },
+              ]}
+            >
+              <div className="border border-slate-900 p-2.5 space-y-1.5 text-[11px]" dir="ltr">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1.5">
+                  <div className="flex items-baseline gap-1">
+                    <span className="font-bold shrink-0">OR No.:</span>
+                    <span className="flex-1 border-b border-dotted border-slate-700 font-mono text-center font-bold">
+                      {postOpCase.surgeryNumber}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="font-bold shrink-0">Room:</span>
+                    <span className="flex-1 border-b border-dotted border-slate-700 text-center">
+                      {postOpCase.orRoom}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="font-bold shrink-0">Date:</span>
+                    <span className="flex-1 border-b border-dotted border-slate-700 font-mono text-center">
+                      {postOpCase.scheduledDate}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="font-bold shrink-0">Time:</span>
+                    <span className="flex-1 border-b border-dotted border-slate-700 font-mono text-center">
+                      {postOpCase.scheduledTime}
+                    </span>
                   </div>
                 </div>
-                <div className="text-left">
-                  <p className="text-sm font-extrabold text-teal-800">تقرير عملية جراحية</p>
-                  <p className="font-mono font-bold">{postOpCase.surgeryNumber} • {postOpCase.orRoom}</p>
+                <div className="flex items-baseline gap-2 pt-0.5">
+                  <span className="font-extrabold shrink-0">Procedure:</span>
+                  <span className="flex-1 border-b border-dotted border-slate-700 font-bold text-right" dir="rtl">
+                    {postOpCase.procedureName}
+                  </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div>
-                  <span className="text-slate-500 block">اسم المريض</span>
-                  <strong>{state.patients.find((p) => p.id === postOpCase.patientId)?.fullName}</strong>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">الجراح الرئيسي</span>
-                  <strong>{state.staff.find((s) => s.id === postOpCase.surgeonId)?.name}</strong>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">استشاري التخدير</span>
-                  <strong>{postOpCase.anesthesiologistName}</strong>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">التاريخ والوقت</span>
-                  <strong className="font-mono">{postOpCase.scheduledDate} • {postOpCase.scheduledTime}</strong>
-                </div>
+              <div className="border border-slate-900 p-3 space-y-2 text-xs leading-relaxed">
+                <p>
+                  <strong>قائمة الأمان الجراحي (WHO Safety Checklist):</strong> تم استيفاء{" "}
+                  <strong className="font-mono">
+                    {Object.values(postOpCase.preOpChecklist).filter(Boolean).length} / 6
+                  </strong>{" "}
+                  بنود سلامة قبل الجراحة.
+                </p>
+                <p>
+                  <strong>تقرير الجراح وملاحظات ما بعد العملية:</strong> {postOpNotesText}
+                </p>
               </div>
-
-              <div className="space-y-2 leading-relaxed">
-                <p><strong>الإجراء الجراحي:</strong> {postOpCase.procedureName}</p>
-                <p><strong>قائمة الأمان الجراحي (WHO Checklist):</strong> تم التحقق من {Object.values(postOpCase.preOpChecklist).filter(Boolean).length} / 6 بنود سلامة.</p>
-                <p><strong>تقرير الجراح وملاحظات ما بعد العملية:</strong> {postOpNotesText}</p>
-              </div>
-
-              <div className="pt-5 border-t border-slate-200 flex items-end justify-between text-[11px] text-slate-500">
-                <span>ترخيص: {state.settings.licenseNumber} • الخط الساخن: {state.settings.hotline}</span>
-                <div className="text-center">
-                  <p className="font-bold text-slate-900">{state.staff.find((s) => s.id === postOpCase.surgeonId)?.name}</p>
-                  <p className="border-t border-slate-300 mt-3 pt-1 px-6">توقيع الجراح الرئيسي</p>
-                </div>
-              </div>
-            </div>
+            </OfficialHospitalForm>
 
             <div className="flex flex-wrap justify-end gap-2 no-print">
               <button type="button" onClick={() => setPostOpCase(null)} className={btnSecondary}>

@@ -20,7 +20,7 @@ import { useHis } from "@/store/HisContext";
 import { useFeatureFlags } from "@/store/FeatureFlagsContext";
 import { SmartPatientPicker } from "@/components/patients/SmartPatientPicker";
 import type { Bed, DietaryOrderType, WardType } from "@/types/his";
-import { HospitalLogo } from "@/components/brand/HospitalLogo";
+import { OfficialHospitalForm } from "@/components/print/OfficialHospitalForm";
 import { scanHospitalDeteriorationRadar } from "@/utils/news2SepsisEngine";
 import { HospitalDeteriorationRadarBanner } from "@/components/clinical/News2SepsisRadarPanel";
 import {
@@ -963,72 +963,121 @@ export default function InpatientPage() {
           </div>
 
           {activeAdmission && activePatient && selectedBed && (
-            <div className="print-container bg-white text-slate-900 border-2 border-slate-200 rounded-2xl p-5 space-y-4 text-xs">
-              <div className="flex items-start justify-between border-b-2 border-teal-700 pb-3">
-                <div className="flex items-center gap-3">
-                  <HospitalLogo variant="mark" className="w-12 h-12 p-1" />
-                  <div>
-                    <h3 className="text-base font-extrabold text-slate-900">{state.settings.nameAr}</h3>
-                    <p className="text-teal-700 font-bold">{state.settings.nameEn}</p>
-                    <p className="text-[11px] text-slate-500">{state.settings.address}</p>
+            <OfficialHospitalForm
+              settings={state.settings}
+              titleAr="ملخص الخروج الطبي الرسمي"
+              titleEn="INPATIENT DISCHARGE SUMMARY"
+              formCode="F-AMN-024"
+              patientName={activePatient.fullName}
+              patientMrn={activePatient.mrn}
+              originalCopyLabel="الأصل : بملف المريض الداخلي"
+              patientCopyLabel="الصورة : تُسلّم للمريض عند الخروج"
+              signatures={[
+                {
+                  titleEn: "Attending Physician",
+                  titleAr: "الطبيب المعالج",
+                  name: activeDoctor?.name ?? state.currentUser.name,
+                  showTime: true,
+                },
+                {
+                  titleEn: "Head Nurse / Ward",
+                  titleAr: "رئيسة تمريض القسم",
+                  showSignatureLine: true,
+                },
+                {
+                  titleEn: "Medical Director",
+                  titleAr: "المدير الطبي / الختم",
+                  showTime: true,
+                },
+              ]}
+            >
+              {/* Dotted Demographics Box */}
+              <div className="border-[1.5px] border-slate-900 p-3 space-y-2 text-[11px]">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-bold whitespace-nowrap">Admission No.:</span>
+                    <span className="flex-1 border-b border-dotted border-slate-700 font-mono font-bold text-center">
+                      {activeAdmission.admissionNumber}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-bold whitespace-nowrap">Admission Date:</span>
+                    <span className="flex-1 border-b border-dotted border-slate-700 font-mono font-bold text-center">
+                      {activeAdmission.admissionDate}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-bold whitespace-nowrap">Ward / Bed:</span>
+                    <span className="flex-1 border-b border-dotted border-slate-700 font-bold text-center">
+                      {selectedBed.bedNumber} — {selectedBed.wardName}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-bold whitespace-nowrap">Sex / Age:</span>
+                    <span className="flex-1 border-b border-dotted border-slate-700 font-bold text-center">
+                      {activePatient.gender === "male" ? "Male" : "Female"}
+                    </span>
                   </div>
                 </div>
-                <div className="text-left">
-                  <p className="text-sm font-extrabold text-teal-800">ملخص الخروج الطبي</p>
-                  <p className="text-slate-500 font-semibold">Discharge Summary</p>
-                  <p className="font-mono font-bold mt-1">{activeAdmission.admissionNumber}</p>
+                <div className="flex items-baseline gap-2 pt-1">
+                  <span className="font-bold whitespace-nowrap">Admission Diagnosis / التشخيص:</span>
+                  <span className="flex-1 border-b border-dotted border-slate-700 font-bold">
+                    {activeAdmission.diagnosis}
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="font-bold whitespace-nowrap">Dietary Order / نظام التغذية:</span>
+                  <span className="flex-1 border-b border-dotted border-slate-700 font-bold">
+                    {activeAdmission.dietaryOrder ?? "وجبة عادية (Regular Diet)"}
+                  </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div>
-                  <span className="text-slate-500 block">اسم المريض</span>
-                  <strong>{activePatient.fullName}</strong>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">رقم الملف (MRN)</span>
-                  <strong className="font-mono">{activePatient.mrn}</strong>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">الجناح / السرير</span>
-                  <strong>{selectedBed.bedNumber} ({selectedBed.wardName})</strong>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">تاريخ الدخول</span>
-                  <strong className="font-mono">{activeAdmission.admissionDate}</strong>
-                </div>
+              {/* Clinical Course & Discharge Recommendations */}
+              <div className="border-[1.5px] border-slate-900 p-3 space-y-1.5 text-[11px]">
+                <p className="font-black text-xs border-b border-slate-900 pb-1">
+                  ملخص الإقامة وتوصيات الخروج والمتابعة (Hospital Course &amp; Discharge Plan)
+                </p>
+                <p className="leading-relaxed whitespace-pre-line font-medium pt-1">
+                  {dischargeSummary}
+                </p>
               </div>
 
-              <div className="space-y-2 leading-relaxed">
-                <p><strong>تشخيص الدخول:</strong> {activeAdmission.diagnosis}</p>
-                <p><strong>نظام التغذية:</strong> {activeAdmission.dietaryOrder ?? "وجبة عادية"}</p>
-                <p><strong>ملخص الإقامة وتوصيات الخروج:</strong> {dischargeSummary}</p>
-              </div>
-
+              {/* MAR Medications Table */}
               {activeAdmission.marOrders.length > 0 && (
-                <div className="border-t border-slate-200 pt-2.5">
-                  <p className="font-bold text-slate-700 mb-1.5">الأدوية المعطاة أثناء الإقامة (MAR):</p>
-                  <ul className="list-disc pr-5 space-y-0.5" dir="ltr">
-                    {activeAdmission.marOrders.map((m) => (
-                      <li key={m.id}>
-                        <strong>{m.drugName}</strong> ({m.dose}) — {m.scheduleTime}
-                      </li>
-                    ))}
-                  </ul>
+                <div>
+                  <p className="font-black text-xs mb-1.5">
+                    الأدوية والعلاجات المعطاة أثناء الإقامة (Medication Administration Record — MAR):
+                  </p>
+                  <table className="w-full text-right border-collapse border-[1.5px] border-slate-900 text-[11px]">
+                    <thead>
+                      <tr className="bg-slate-100 border-b-[1.5px] border-slate-900">
+                        <th className="py-1.5 px-2.5 border-l border-slate-900 w-10 text-center">#</th>
+                        <th className="py-1.5 px-2.5 border-l border-slate-900">اسم الدواء (Medication)</th>
+                        <th className="py-1.5 px-2.5 border-l border-slate-900">الجرعة (Dose)</th>
+                        <th className="py-1.5 px-2.5 text-center">مواعيد الإعطاء (Schedule)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activeAdmission.marOrders.map((m, idx) => (
+                        <tr key={m.id} className="border-b border-slate-400">
+                          <td className="py-1.5 px-2.5 border-l border-slate-900 font-mono text-center">
+                            {idx + 1}
+                          </td>
+                          <td className="py-1.5 px-2.5 border-l border-slate-900 font-bold" dir="ltr">
+                            {m.drugName}
+                          </td>
+                          <td className="py-1.5 px-2.5 border-l border-slate-900 font-mono" dir="ltr">
+                            {m.dose}
+                          </td>
+                          <td className="py-1.5 px-2.5 text-center font-mono">{m.scheduleTime}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
-
-              <div className="pt-5 border-t border-slate-200 flex items-end justify-between text-[11px] text-slate-500">
-                <div>
-                  <p>الخط الساخن: {state.settings.hotline}</p>
-                  <p>ترخيص: {state.settings.licenseNumber}</p>
-                </div>
-                <div className="text-center">
-                  <p className="font-bold text-slate-900">{activeDoctor?.name}</p>
-                  <p className="border-t border-slate-300 mt-3 pt-1 px-6">توقيع الطبيب المعالج وختم المستشفى</p>
-                </div>
-              </div>
-            </div>
+            </OfficialHospitalForm>
           )}
 
           <div className="flex flex-wrap justify-end gap-2 no-print">

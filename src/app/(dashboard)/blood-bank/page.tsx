@@ -14,7 +14,7 @@ import {
 import { todayStr, useHis } from "@/store/HisContext";
 import { SmartPatientPicker } from "@/components/patients/SmartPatientPicker";
 import type { BloodComponentType, BloodGroupCode, BloodRequest } from "@/types/his";
-import { HospitalLogo } from "@/components/brand/HospitalLogo";
+import { OfficialHospitalForm } from "@/components/print/OfficialHospitalForm";
 import {
   Badge,
   Card,
@@ -639,77 +639,210 @@ export default function BloodBankPage() {
         </form>
       </Modal>
 
-      {/* Printable A4 Blood Cross-Match & Compatibility Slip */}
+      {/* Printable A4 Blood Request Form (Official MOH / GAHAR Layout F-AMN-042) */}
       <Modal
         open={Boolean(printReq)}
         onClose={() => setPrintReq(null)}
-        title="بطاقة توافق وصرف كيس دم (Cross-Match Slip — A4)"
-        maxWidth="max-w-2xl"
+        title="إذن صرف دم ومشتقاته (BLOOD REQUEST FORM — A4)"
+        maxWidth="max-w-3xl"
       >
-        {printReq && (
-          <div className="space-y-4">
-            <div className="print-container bg-white text-slate-900 border-2 border-rose-300 rounded-2xl p-6 space-y-4 text-xs">
-              <div className="flex items-start justify-between border-b-2 border-rose-600 pb-3">
-                <div className="flex items-center gap-3">
-                  <HospitalLogo variant="mark" className="w-12 h-12 p-1" />
-                  <div>
-                    <h3 className="text-base font-extrabold text-slate-900">{state.settings.nameAr}</h3>
-                    <p className="text-rose-700 font-bold">Central Blood Bank & Transfusion Unit</p>
+        {printReq && (() => {
+          const pat = state.patients.find((p) => p.id === printReq.patientId);
+          const doc = state.staff.find((s) => s.id === printReq.doctorId);
+          const compList = [
+            { label: "Whole Blood", match: printReq.component.includes("Whole Blood") },
+            { label: "Packed RBCs", match: printReq.component.includes("PRBC") },
+            { label: "Filtered packed RBCs", match: false },
+            { label: "Irradiated packed RBCs", match: false },
+            { label: "Fresh Frozen Plasma (FFP)", match: printReq.component.includes("FFP") },
+            { label: "Platelet concentrate", match: printReq.component.includes("Platelets") },
+            { label: "Cryo Precipitate", match: false },
+            { label: "Irradiated Platelets", match: false },
+            { label: "Others", match: false },
+          ];
+          return (
+            <div className="space-y-4">
+              <OfficialHospitalForm
+                settings={state.settings}
+                titleAr="إذن صرف دم ومشتقاته"
+                titleEn="BLOOD REQUEST FORM"
+                formCode="F-AMN-042"
+                patientName={pat?.fullName}
+                patientMrn={pat?.mrn}
+                originalCopyLabel="الأصل : بنك الدم"
+                patientCopyLabel="الصورة : بملف المريض"
+                signatures={[
+                  { titleEn: "Ordering Physician", name: doc?.name ?? state.currentUser.name, showTime: true },
+                  { titleEn: "Request Entered By", name: state.currentUser.name, showSignatureLine: true },
+                  { titleEn: "Blood Bank Physician", showTime: true },
+                ]}
+              >
+                {/* Patient Clinical Demographics Box */}
+                <div className="border border-slate-900 p-2.5 space-y-1.5 text-[11px]" dir="ltr">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1.5">
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-bold shrink-0">Date of Birth:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 font-mono text-center">
+                        {pat?.dateOfBirth || ""}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-bold shrink-0">Sex:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 text-center font-bold">
+                        {pat?.gender === "male" ? "Male" : pat?.gender === "female" ? "Female" : ""}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-bold shrink-0">Date of Ordering:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 font-mono text-center">
+                        {printReq.createdAt.slice(0, 10)}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-bold shrink-0">Blood Group:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 font-mono font-black text-center text-rose-700">
+                        {printReq.bloodGroup}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-bold shrink-0">Age:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 text-center">
+                        {pat ? `${pat.age} Years` : ""}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-bold shrink-0">Bag No.:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 font-mono text-center font-bold">
+                        {printReq.assignedBagNumber ?? "Pending"}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-bold shrink-0">Dept.:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 text-center truncate">
+                        {printReq.departmentName}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-bold shrink-0">Ticket No.:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 font-mono text-center">
+                        {printReq.requestNumber}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-baseline gap-2 pt-0.5">
+                    <span className="font-extrabold shrink-0">Diagnosis / ICD-10:</span>
+                    <span className="flex-1 border-b border-dotted border-slate-700 font-bold text-right" dir="rtl">
+                      {printReq.notes || "حالة تستدعي نقل دم ومشتقاته"}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-extrabold shrink-0">Cause of transfusion:</span>
+                    <span className="flex-1 border-b border-dotted border-slate-700">
+                      {" "}
+                    </span>
                   </div>
                 </div>
-                <div className="text-left">
-                  <p className="text-sm font-extrabold text-rose-700">شهادة توافق وصرف دم</p>
-                  <p className="font-mono font-bold">{printReq.requestNumber}</p>
-                </div>
-              </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
-                <div>
-                  <span className="text-slate-500 block">اسم المريض</span>
-                  <strong>{state.patients.find((p) => p.id === printReq.patientId)?.fullName}</strong>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">رقم الملف (MRN)</span>
-                  <strong className="font-mono">
-                    {state.patients.find((p) => p.id === printReq.patientId)?.mrn}
-                  </strong>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">الفصيلة المطلوبة</span>
-                  <strong className="font-mono text-base text-rose-700">{printReq.bloodGroup}</strong>
-                </div>
-                <div>
-                  <span className="text-slate-500 block">رقم الكيس المطابق</span>
-                  <strong className="font-mono text-teal-800">{printReq.assignedBagNumber ?? "قيد التخصيص"}</strong>
-                </div>
-              </div>
+                {/* Two-Column Split: Components & Amount | Order Status & Clinical Justification */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1" dir="ltr">
+                  {/* Left: Components Checklist */}
+                  <div className="sm:col-span-6 sm:border-r border-slate-800 sm:pr-4 space-y-2">
+                    <div className="flex items-center justify-between pb-1 border-b border-slate-900 font-extrabold text-xs">
+                      <span>Components</span>
+                      <span>Amount</span>
+                    </div>
+                    <div className="space-y-2 pt-1">
+                      {compList.map((c) => (
+                        <div key={c.label} className="flex items-center justify-between gap-2 text-[11px]">
+                          <div className="flex items-center gap-1.5">
+                            <span className="inline-flex items-center justify-center w-3.5 h-3.5 border border-slate-900 text-[10px] font-black leading-none bg-white">
+                              {c.match ? "✓" : ""}
+                            </span>
+                            <span className={c.match ? "font-black" : "font-medium"}>= {c.label}</span>
+                          </div>
+                          <span className="w-24 border-b border-dotted border-slate-700 text-center font-mono font-extrabold">
+                            {c.match ? printReq.unitsRequested : ""}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
 
-              <div className="space-y-1.5">
-                <p><strong>القسم الطالب:</strong> {printReq.departmentName}</p>
-                <p><strong>المكون الدموي:</strong> {printReq.component} — عدد الوحدات: {printReq.unitsRequested}</p>
-                <p><strong>نتيجة فحص التوافق (Cross-Match):</strong> متوافق وخالٍ من الفيروسات (Compatible & Screened)</p>
-                {printReq.notes && <p><strong>ملاحظات:</strong> {printReq.notes}</p>}
-              </div>
+                  {/* Right: Order Status & Clinical History */}
+                  <div className="sm:col-span-6 space-y-2.5">
+                    <div className="flex items-center justify-between pb-1 border-b border-slate-900 font-extrabold text-xs">
+                      <span>Order Status</span>
+                      <span>Time of Order</span>
+                    </div>
 
-              <div className="pt-5 border-t border-slate-200 flex items-end justify-between text-[11px] text-slate-500">
-                <span>يرجى مراجعة رقم الكيس والفصيلة مع هوية المريض قبل النقل</span>
-                <div className="text-center">
-                  <p className="font-bold text-slate-900">مسؤول بنك الدم</p>
-                  <p className="border-t border-slate-300 mt-3 pt-1 px-6">التوقيع والختم</p>
+                    <div className="space-y-2">
+                      {[
+                        { key: "routine", label: "Scheduled", color: "text-teal-700" },
+                        { key: "urgent", label: "Emergency", color: "text-emerald-700" },
+                        { key: "emergency", label: "High emergency", color: "text-rose-700", sub: "(Without cross matching)" },
+                      ].map((st) => {
+                        const active = printReq.priority === st.key;
+                        return (
+                          <div key={st.key}>
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full border border-slate-900">
+                                  {active && <span className="w-2 h-2 rounded-full bg-slate-900" />}
+                                </span>
+                                <span className={`font-extrabold ${st.color}`}>{st.label}</span>
+                              </div>
+                              <span className="w-28 border-b border-dotted border-slate-700 text-center font-mono text-[10px]">
+                                {active ? printReq.createdAt : ""}
+                              </span>
+                            </div>
+                            {st.sub && <p className="text-[9px] text-slate-600 pl-5">{st.sub}</p>}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="pt-1 space-y-1">
+                      <p className="font-extrabold">Dispense type / نوع الصرف:</p>
+                      <p className="font-bold text-[10px]">Full unit / وحدة كاملة</p>
+                      <p className="text-[10px] font-bold text-rose-700 leading-snug">
+                        Neonate &lt; 4 months: red cells collected ≤ 5 days only / رضيع أقل من 4 شهور: دم لا يزيد عمره عن 5 أيام
+                      </p>
+                    </div>
+
+                    <div className="space-y-2.5 pt-1 text-[10px]">
+                      <div>
+                        <p className="font-extrabold">Justification:</p>
+                        <div className="border-b border-dotted border-slate-700 h-4" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-700">History of previous blood transfusion:</p>
+                        <div className="border-b border-dotted border-slate-700 h-4" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-700">History of previous blood transfusion reaction:</p>
+                        <div className="border-b border-dotted border-slate-700 h-4" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-slate-700">Other clinical data (pregnancy, BP, kidney, Hb):</p>
+                        <div className="border-b border-dotted border-slate-700 h-4" />
+                      </div>
+                    </div>
+                  </div>
                 </div>
+              </OfficialHospitalForm>
+
+              <div className="flex justify-end gap-2 no-print">
+                <button type="button" onClick={() => setPrintReq(null)} className={btnSecondary}>
+                  إغلاق
+                </button>
+                <button type="button" onClick={() => window.print()} className={btnPrimary}>
+                  <Printer className="w-4 h-4" />
+                  طباعة إذن صرف الدم (A4)
+                </button>
               </div>
             </div>
-            <div className="flex justify-end gap-2 no-print">
-              <button type="button" onClick={() => setPrintReq(null)} className={btnSecondary}>
-                إغلاق
-              </button>
-              <button type="button" onClick={() => window.print()} className={btnPrimary}>
-                <Printer className="w-4 h-4" />
-                طباعة بطاقة التوافق (A4)
-              </button>
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
     </div>
   );

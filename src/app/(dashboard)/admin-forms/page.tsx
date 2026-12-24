@@ -14,7 +14,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useHis } from "@/store/HisContext";
-import { HospitalLogo } from "@/components/brand/HospitalLogo";
+import { OfficialHospitalForm } from "@/components/print/OfficialHospitalForm";
 import {
   Badge,
   Card,
@@ -455,110 +455,138 @@ export default function AdminFormsPage() {
 
         {/* Right: Official A4 Printable Document Preview */}
         <div className="xl:col-span-7">
-          <div className="print-container bg-white text-slate-900 rounded-2xl border-2 border-slate-300 shadow-sm p-6 sm:p-8 space-y-5 text-xs">
-            {/* Official Letterhead */}
-            <div className="flex items-start justify-between gap-4 border-b-2 border-teal-700 pb-4">
-              <div className="flex items-center gap-3">
-                <HospitalLogo variant="mark" className="w-14 h-14" />
-                <div>
-                  <h2 className="text-lg font-black text-slate-900">{state.settings.nameAr}</h2>
-                  <p className="text-xs font-bold text-teal-700">{state.settings.nameEn}</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    {state.settings.address} • الخط الساخن: {state.settings.hotline}
-                  </p>
+          <OfficialHospitalForm
+            settings={state.settings}
+            titleAr={activeMeta.title}
+            titleEn={activeMeta.enTitle.toUpperCase()}
+            formCode={`F-AMN-${activeMeta.prefix}`}
+            patientName={partyName || "—"}
+            patientMrn={voucherNo}
+            originalCopyLabel="الأصل : الإدارة المالية / الشؤون الإدارية"
+            patientCopyLabel="الصورة : ملف القسم / المستلم"
+            signatures={[
+              {
+                titleEn: activeMeta.signatures[0] ?? "Prepared By",
+                name: state.currentUser.name,
+                showTime: true,
+              },
+              {
+                titleEn: activeMeta.signatures[1] ?? "Reviewed By",
+                showSignatureLine: true,
+              },
+              {
+                titleEn: activeMeta.signatures[2] ?? "Approved By",
+                showTime: true,
+              },
+            ]}
+          >
+            {/* Structured Dotted-Line Document Metadata Box */}
+            <div className="border-[1.5px] border-slate-900 p-3 space-y-2.5 text-[11px]">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-bold whitespace-nowrap">رقم المستند (Voucher No.):</span>
+                  <span className="flex-1 border-b border-dotted border-slate-700 font-mono font-bold text-center">
+                    {voucherNo}
+                  </span>
                 </div>
-              </div>
-              <div className="text-left space-y-0.5">
-                <span className="inline-block px-3 py-1 rounded-lg bg-teal-50 border border-teal-300 text-teal-900 font-extrabold text-xs">
-                  {activeMeta.title}
-                </span>
-                <p className="text-[11px] font-bold text-slate-500">{activeMeta.enTitle}</p>
-                <p className="font-mono text-xs font-extrabold text-slate-800">No: {voucherNo}</p>
-                <p className="font-mono text-[11px] text-slate-500">Date: {todayDate}</p>
-              </div>
-            </div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-bold whitespace-nowrap">التاريخ (Date):</span>
+                  <span className="flex-1 border-b border-dotted border-slate-700 font-mono font-bold text-center">
+                    {todayDate}
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-bold whitespace-nowrap">
+                    {kind === "cash_disbursement"
+                      ? "يُصرف للسيد / الجهة:"
+                      : kind === "cash_receipt"
+                      ? "استلمنا من السيد / الجهة:"
+                      : kind === "admin_memo"
+                      ? "السيد / الإدارة:"
+                      : "اسم الموظف / المستلم:"}
+                  </span>
+                  <span className="flex-1 border-b border-dotted border-slate-700 font-extrabold">
+                    {partyName || "—"}
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-bold whitespace-nowrap">القسم / مركز التكلفة:</span>
+                  <span className="flex-1 border-b border-dotted border-slate-700 font-bold">
+                    {departmentName}
+                  </span>
+                </div>
 
-            {/* Structured Document Body */}
-            <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div>
-                <span className="text-slate-500">
-                  {kind === "cash_disbursement"
-                    ? "يُصرف للسيد / الجهة:"
-                    : kind === "cash_receipt"
-                    ? "استلمنا من السيد / الجهة:"
-                    : kind === "admin_memo"
-                    ? "السيد / الإدارة:"
-                    : "اسم الموظف / المستلم:"}
-                </span>
-                <p className="font-extrabold text-sm text-slate-900 mt-0.5">{partyName || "—"}</p>
+                {(kind === "cash_disbursement" || kind === "cash_receipt") && (
+                  <>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="font-bold whitespace-nowrap">المبلغ بالأرقام:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 font-mono font-black text-sm text-center">
+                        {(Number(amount) || 0).toLocaleString("en-US")} {state.settings.currency}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="font-bold whitespace-nowrap">طريقة الدفع / التوريد:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 font-bold">
+                        {paymentMethod}
+                      </span>
+                    </div>
+                  </>
+                )}
+
+                {kind === "exit_permit" && (
+                  <>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="font-bold whitespace-nowrap">نوع التصريح:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 font-bold">
+                        {exitType}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="font-bold whitespace-nowrap">التوقيت المصرح به:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 font-mono font-bold text-center" dir="ltr">
+                        {exitTime} → {returnTime}
+                      </span>
+                    </div>
+                  </>
+                )}
+
+                {kind === "asset_handover" && (
+                  <>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="font-bold whitespace-nowrap">الرقم التسلسلي / كود الأصل:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 font-mono font-bold text-center" dir="ltr">
+                        {assetSerial}
+                      </span>
+                    </div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="font-bold whitespace-nowrap">الحالة عند التسليم:</span>
+                      <span className="flex-1 border-b border-dotted border-slate-700 font-bold">
+                        {assetCondition}
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
-              <div>
-                <span className="text-slate-500">القسم / مركز التكلفة:</span>
-                <p className="font-extrabold text-sm text-slate-900 mt-0.5">{departmentName}</p>
-              </div>
-
-              {(kind === "cash_disbursement" || kind === "cash_receipt") && (
-                <>
-                  <div>
-                    <span className="text-slate-500">المبلغ بالأرقام:</span>
-                    <p className="font-mono font-black text-base text-teal-800 mt-0.5">
-                      {(Number(amount) || 0).toLocaleString("en-US")} {state.settings.currency}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">طريقة الدفع / التوريد:</span>
-                    <p className="font-bold text-slate-900 mt-0.5">{paymentMethod}</p>
-                  </div>
-                </>
-              )}
-
-              {kind === "exit_permit" && (
-                <>
-                  <div>
-                    <span className="text-slate-500">نوع التصريح:</span>
-                    <p className="font-bold text-slate-900 mt-0.5">{exitType}</p>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">التوقيت المصرح به:</span>
-                    <p className="font-mono font-bold text-teal-800 mt-0.5" dir="ltr">
-                      {exitTime} → {returnTime}
-                    </p>
-                  </div>
-                </>
-              )}
-
-              {kind === "asset_handover" && (
-                <>
-                  <div>
-                    <span className="text-slate-500">الرقم التسلسلي / كود الأصل:</span>
-                    <p className="font-mono font-bold text-slate-900 mt-0.5" dir="ltr">{assetSerial}</p>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">الحالة عند التسليم:</span>
-                    <p className="font-bold text-emerald-700 mt-0.5">{assetCondition}</p>
-                  </div>
-                </>
-              )}
             </div>
 
             {/* Line Items Table for Store Release / Asset Handover */}
             {(kind === "store_release" || kind === "asset_handover") && (
-              <table className="w-full text-right border border-slate-300 rounded-lg overflow-hidden">
-                <thead className="bg-slate-100 border-b border-slate-300 text-slate-700">
-                  <tr>
-                    <th className="py-2 px-3 w-10">#</th>
-                    <th className="py-2 px-3">وصف الصنف / العهدة</th>
-                    <th className="py-2 px-3 text-center w-20">الكمية</th>
-                    <th className="py-2 px-3 text-center w-24">الوحدة</th>
+              <table className="w-full text-right border-collapse border-[1.5px] border-slate-900 text-[11px]">
+                <thead>
+                  <tr className="bg-slate-100 border-b-[1.5px] border-slate-900">
+                    <th className="py-1.5 px-2.5 border-l border-slate-900 w-10 text-center">#</th>
+                    <th className="py-1.5 px-2.5 border-l border-slate-900">وصف الصنف / العهدة (Description)</th>
+                    <th className="py-1.5 px-2.5 border-l border-slate-900 text-center w-20">الكمية (Qty)</th>
+                    <th className="py-1.5 px-2.5 text-center w-24">الوحدة (Unit)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody>
                   {items.map((it, idx) => (
-                    <tr key={it.id}>
-                      <td className="py-2 px-3 font-mono text-slate-500">{idx + 1}</td>
-                      <td className="py-2 px-3 font-bold text-slate-900">{it.description || "—"}</td>
-                      <td className="py-2 px-3 text-center font-mono font-bold">{it.quantity}</td>
-                      <td className="py-2 px-3 text-center">{it.unit}</td>
+                    <tr key={it.id} className="border-b border-slate-400">
+                      <td className="py-1.5 px-2.5 border-l border-slate-900 font-mono text-center">{idx + 1}</td>
+                      <td className="py-1.5 px-2.5 border-l border-slate-900 font-bold">{it.description || "—"}</td>
+                      <td className="py-1.5 px-2.5 border-l border-slate-900 text-center font-mono font-bold">{it.quantity}</td>
+                      <td className="py-1.5 px-2.5 text-center">{it.unit}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -566,42 +594,29 @@ export default function AdminFormsPage() {
             )}
 
             {/* Reason or Memo Body */}
-            <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-1.5">
+            <div className="border-[1.5px] border-slate-900 p-3.5 space-y-2 text-[11px]">
               {kind === "admin_memo" ? (
                 <>
-                  <p className="font-extrabold text-sm text-teal-900">الموضوع: {memoSubject}</p>
-                  <p className="text-xs text-slate-800 leading-7 whitespace-pre-line">{memoBody}</p>
+                  <p className="font-black text-xs border-b border-slate-900 pb-1">
+                    الموضوع (Subject): {memoSubject}
+                  </p>
+                  <p className="leading-7 whitespace-pre-line font-medium">{memoBody}</p>
                 </>
               ) : (
                 <>
-                  <p className="font-bold text-slate-500">وذلك عن / البيان والتفاصيل:</p>
-                  <p className="text-sm font-bold text-slate-900 leading-relaxed">{reason || "—"}</p>
+                  <p className="font-black text-xs border-b border-slate-900 pb-1">
+                    وذلك عن / البيان والتفاصيل (Description &amp; Justification):
+                  </p>
+                  <p className="text-xs font-bold leading-relaxed pt-1">{reason || "—"}</p>
                   {kind === "asset_handover" && (
-                    <p className="text-[11px] text-slate-600 pt-2 border-t border-slate-100">
-                      أقر أنا الموقع أدناه باستلام العهدة الموضحة بعاليه بحالة سليمة وأتعهد بالمحافظة عليها واستخدامها لأغراض العمل فقط وردها عند الطلب.
+                    <p className="text-[10.5px] pt-2 border-t border-dotted border-slate-700 font-semibold">
+                      إقرار استلام عهدة: أقر أنا الموقع أدناه باستلام العهدة الموضحة بعاليه بحالة سليمة وأتعهد بالمحافظة عليها واستخدامها لأغراض العمل فقط وردها عند الطلب.
                     </p>
                   )}
                 </>
               )}
             </div>
-
-            {/* Official 3-Column Signatures */}
-            <div className="grid grid-cols-3 gap-6 pt-8 text-center text-[11px] text-slate-700">
-              {activeMeta.signatures.map((sig) => (
-                <div key={sig}>
-                  <p className="font-extrabold text-slate-900">{sig}</p>
-                  <p className="mt-8 border-t border-slate-400 pt-1 text-slate-500">التوقيع / الختم</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-400">
-              <span>حرر بواسطة: {state.currentUser.name}</span>
-              <span className="font-mono">
-                ترخيص: {state.settings.licenseNumber} • ضريبي: {state.settings.taxNumber}
-              </span>
-            </div>
-          </div>
+          </OfficialHospitalForm>
         </div>
       </div>
 
