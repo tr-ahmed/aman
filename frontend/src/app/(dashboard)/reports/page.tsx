@@ -634,29 +634,26 @@ export default function ReportsPage() {
     <div className="report-print-root space-y-6">
       <style>{`@media print { @page { size: A4 ${printOrientation}; margin: 0; } }`}</style>
 
-      {/* Balanced 3-Column Compact Official Print Header (Logo & Report Title Centered + Info Left/Right) */}
+      {/* Balanced 3-Column Compact Official Print Header (Logo + Hospital Name Centered) */}
       <div className="print-only pb-2.5 mb-3 border-b-2 border-slate-900">
         <div className="grid grid-cols-12 items-center gap-3">
-          {/* Right: Hospital Identity */}
-          <div className="col-span-4 text-right space-y-0.5">
-            <h2 className="text-base font-black text-slate-950 leading-tight">
-              {state.settings.nameAr}
-            </h2>
-            <p className="text-[11px] font-bold text-slate-700">{state.settings.nameEn}</p>
-            <p className="text-[10px] text-slate-600 leading-tight">{state.settings.address}</p>
-            <p className="text-[10px] font-bold text-slate-700">
-              الخط الساخن: {state.settings.hotline} • ترخيص: {state.settings.licenseNumber}
-            </p>
+          {/* Right: Authority & Contact Details */}
+          <div className="col-span-4 text-right space-y-0.5 text-[10px]">
+            <p className="font-extrabold text-slate-900">إدارة النظم والإحصاء الطبي</p>
+            <p className="text-slate-700 leading-tight">{state.settings.address}</p>
+            <p className="font-bold text-slate-700">الخط الساخن: {state.settings.hotline}</p>
+            <p className="font-mono text-slate-600">ترخيص: {state.settings.licenseNumber}</p>
           </div>
 
-          {/* Center: Hospital Logo + Report Title */}
-          <div className="col-span-4 flex flex-col items-center justify-center text-center space-y-1">
+          {/* Center: Hospital Logo + Hospital Name */}
+          <div className="col-span-4 flex flex-col items-center justify-center text-center space-y-0.5">
             <HospitalLogo variant="mark" className="w-12 h-12 p-0 shadow-none border-0" />
-            <div className="px-4 py-1 rounded-md border-[1.5px] border-slate-900 bg-slate-50 w-full">
-              <h3 className="text-xs font-black text-slate-950 leading-snug">
-                {activeTabMeta.label}
-              </h3>
-            </div>
+            <h2 className="text-sm font-black text-slate-950 leading-tight">
+              {state.settings.nameAr}
+            </h2>
+            <p className="text-[10px] font-bold text-slate-600 leading-tight">
+              {state.settings.nameEn}
+            </p>
           </div>
 
           {/* Left: Structured Report Metadata Box */}
