@@ -185,6 +185,44 @@ body {
     break-inside: avoid;
     page-break-inside: avoid;
   }
+
+  /* Statistical & Ledger Reports — Full Visibility, Zero Clipping */
+  .report-print-root {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 4mm !important;
+  }
+
+  .report-print-root .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  .report-print-root table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 10px !important;
+  }
+
+  .report-print-root thead {
+    display: table-header-group !important;
+    background: #f1f5f9 !important;
+  }
+
+  .report-print-root th,
+  .report-print-root td {
+    border: 1px solid #94a3b8 !important;
+    padding: 4px 6px !important;
+    color: #0f172a !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+
+  .report-print-root tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
 }
 
 .print-only {

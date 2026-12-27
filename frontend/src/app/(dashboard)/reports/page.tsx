@@ -621,24 +621,49 @@ export default function ReportsPage() {
     notify("success", `تم تصدير "${activeTabMeta.shortLabel}" بصيغة Excel (CSV) بنجاح`);
   };
 
+  // Auto-detect Landscape orientation for wide multi-column statistical & ledger reports
+  const isAutoLandscape =
+    activeTab === "ledgers" ||
+    activeTab === "financial" ||
+    activeTab === "pharmacy" ||
+    activeTab === "operations" ||
+    activeTab === "clinical";
+  const printOrientation: "landscape" | "portrait" = isAutoLandscape ? "landscape" : "portrait";
+
   return (
-    <div className="space-y-6">
-      {/* Official A4 Print Header */}
-      <div className="print-only pb-4 mb-4 border-b-2 border-teal-700">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <HospitalLogo variant="mark" className="w-14 h-14 p-1" />
-            <div>
-              <h2 className="text-xl font-extrabold text-slate-900">{state.settings.nameAr}</h2>
-              <p className="text-xs font-bold text-teal-700">{state.settings.nameEn}</p>
-              <p className="text-[11px] text-slate-500">ترخيص وزارة الصحة: {state.settings.licenseNumber}</p>
-            </div>
-          </div>
-          <div className="text-left text-xs text-slate-600 space-y-0.5">
-            <p className="font-extrabold text-sm text-slate-900">{activeTabMeta.label}</p>
-            <p>الفترة: {periodLabel} • القسم: {selectedDeptObj?.nameAr ?? "جميع الأقسام"}</p>
-            <p>تاريخ الإصدار: <span className="font-mono">{reportDateStr}</span></p>
-          </div>
+    <div className="report-print-root space-y-6">
+      <style>{`@media print { @page { size: A4 ${printOrientation}; margin: 0; } }`}</style>
+
+      {/* Official Centered Print Header (Logo Top Center + Hospital Name + Report Title Center) */}
+      <div className="print-only pb-3 mb-4 border-b-2 border-slate-900 text-center space-y-2">
+        <div className="flex flex-col items-center justify-center">
+          <HospitalLogo variant="mark" className="w-16 h-16 p-0.5 mb-1 shadow-none border-0" />
+          <h2 className="text-xl font-black text-slate-950 leading-tight">
+            {state.settings.nameAr}
+          </h2>
+          <p className="text-xs font-bold text-slate-700">{state.settings.nameEn}</p>
+          <p className="text-[10.5px] text-slate-600 mt-0.5">
+            {state.settings.address} • الخط الساخن: {state.settings.hotline} • ترخيص:{" "}
+            {state.settings.licenseNumber}
+          </p>
+        </div>
+
+        <div className="inline-block px-6 py-1.5 rounded-md border-[1.5px] border-slate-900 bg-slate-50">
+          <h3 className="text-base font-black text-slate-950">{activeTabMeta.label}</h3>
+        </div>
+
+        <div className="flex items-center justify-center flex-wrap gap-x-6 gap-y-1 text-[11px] font-bold text-slate-700 pt-1">
+          <span>الفترة: {periodLabel}</span>
+          <span>•</span>
+          <span>القسم: {selectedDeptObj?.nameAr ?? "جميع الأقسام"}</span>
+          <span>•</span>
+          <span>
+            تاريخ الطباعة: <span className="font-mono">{reportDateStr}</span>
+          </span>
+          <span>•</span>
+          <span>
+            التنسيق: A4 {printOrientation === "landscape" ? "أفقي تلقائي" : "رأسي"}
+          </span>
         </div>
       </div>
 
@@ -652,7 +677,7 @@ export default function ReportsPage() {
             </button>
             <button type="button" onClick={() => window.print()} className={btnPrimary}>
               <Printer className="w-4 h-4" />
-              طباعة التقرير (A4)
+              طباعة التقرير ({printOrientation === "landscape" ? "A4 أفقي تلقائي" : "A4 رأسي"})
             </button>
           </>
         }

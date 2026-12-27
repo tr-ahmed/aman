@@ -377,7 +377,7 @@ export function TimeBoundReportsPanel({
             </button>
             <button type="button" onClick={() => window.print()} className={btnPrimary}>
               <Printer className="w-4 h-4" />
-              طباعة الكشف (A4)
+              طباعة الكشف (A4 أفقي تلقائي)
             </button>
           </div>
         }
