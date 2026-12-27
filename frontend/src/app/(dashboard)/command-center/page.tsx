@@ -269,12 +269,21 @@ export default function HospitalCommandCenterPage() {
             ? "bg-amber-50/70 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800"
             : "bg-slate-100/80 dark:bg-slate-800/70 border-slate-300 dark:border-slate-700";
 
+    const isCriticalUnit = bed.wardType === "icu" || bed.wardType === "nicu";
+    const bedImgSrc = isCriticalUnit ? "/beds/bed-icu.png" : "/beds/bed-standard.png";
+    const imgFilter =
+      bed.status === "maintenance"
+        ? "grayscale opacity-70"
+        : bed.status === "cleaning"
+        ? "saturate-75"
+        : "";
+
     return (
       <button
         key={bed.id}
         type="button"
         onClick={() => setSelectedBedId(bed.id)}
-        className={`relative p-3 rounded-2xl border-2 text-right transition-all hover:-translate-y-0.5 cursor-pointer ${tileStyle} ${
+        className={`group relative p-3 rounded-2xl border-2 text-right transition-all hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${tileStyle} ${
           isSelected ? "ring-2 ring-teal-500 ring-offset-2 dark:ring-offset-slate-900" : ""
         }`}
       >
@@ -309,7 +318,18 @@ export default function HospitalCommandCenterPage() {
             </span>
           )}
         </div>
-        <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate mt-1">
+
+        {/* Transparent Realistic Bed Cutout */}
+        <div className="h-16 my-1.5 flex items-center justify-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={bedImgSrc}
+            alt={bed.wardName}
+            className={`max-h-full max-w-full object-contain drop-shadow-[0_6px_8px_rgba(15,23,42,0.16)] transition-transform duration-300 group-hover:scale-105 ${imgFilter}`}
+          />
+        </div>
+
+        <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200 truncate">
           {pat ? pat.fullName : bed.wardName}
         </p>
         {adm?.icuMetrics ? (

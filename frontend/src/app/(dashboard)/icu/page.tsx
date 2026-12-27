@@ -195,10 +195,18 @@ export default function IcuPage() {
 
               {/* Monitor Metrics Grid */}
               <div className="p-5 space-y-4">
-                <p className="text-xs text-slate-600 dark:text-slate-300">
-                  {adm.diagnosis} •{" "}
-                  <span className="font-bold text-teal-700 dark:text-teal-300">{doc?.name}</span>
-                </p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 flex-1">
+                    {adm.diagnosis} •{" "}
+                    <span className="font-bold text-teal-700 dark:text-teal-300">{doc?.name}</span>
+                  </p>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/beds/bed-icu.png"
+                    alt={bed?.wardName ?? "سرير العناية المركزة"}
+                    className="h-14 w-24 object-contain shrink-0 drop-shadow-[0_6px_8px_rgba(15,23,42,0.16)]"
+                  />
+                </div>
 
                 <div className="grid grid-cols-3 gap-3" dir="ltr">
                   <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-slate-950/80 border border-emerald-200/80 dark:border-slate-800">
@@ -272,32 +280,52 @@ export default function IcuPage() {
 
       {/* Available ICU & NICU Beds */}
       <Card title="الأسرة والحضّانات المتاحة حالياً (ICU / NICU)">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           {icuBeds
             .filter((b) => b.status !== "occupied")
             .map((bed) => (
               <div
                 key={bed.id}
-                className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/50 dark:bg-emerald-950/30 flex items-center justify-between gap-2"
+                className="group p-3.5 rounded-2xl border-2 border-emerald-200 dark:border-emerald-800/80 bg-gradient-to-b from-emerald-50/60 via-white to-white dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900 space-y-2.5 transition hover:border-emerald-400 hover:shadow-sm"
               >
-                <div>
-                  <p className="font-mono font-extrabold text-sm text-slate-900 dark:text-slate-100">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-black text-xs px-2 py-0.5 rounded-lg bg-slate-900 text-white">
                     {bed.bedNumber}
-                  </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300">{bed.wardName}</p>
+                  </span>
+                  {bed.status === "available" ? (
+                    <Badge variant="emerald">متاح</Badge>
+                  ) : (
+                    <Badge variant="amber">تحت التعقيم</Badge>
+                  )}
                 </div>
-                {bed.status === "available" ? (
-                  <button
-                    type="button"
-                    onClick={() => setAdmitBed(bed)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    استقبال حالة
-                  </button>
-                ) : (
-                  <Badge variant="amber">تحت التعقيم</Badge>
-                )}
+
+                {/* Transparent ICU Bed Cutout */}
+                <div className="h-24 flex items-center justify-center py-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/beds/bed-icu.png"
+                    alt={bed.wardName}
+                    className={`max-h-full max-w-full object-contain drop-shadow-[0_8px_10px_rgba(15,23,42,0.16)] transition-transform duration-300 group-hover:scale-105 ${
+                      bed.status === "cleaning" ? "saturate-75" : ""
+                    }`}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                  <p className="text-xs font-bold text-slate-600 dark:text-slate-300 truncate">
+                    {bed.wardName}
+                  </p>
+                  {bed.status === "available" && (
+                    <button
+                      type="button"
+                      onClick={() => setAdmitBed(bed)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      استقبال حالة
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
         </div>

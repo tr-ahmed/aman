@@ -447,8 +447,17 @@ export default function InpatientPage() {
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
-                            <BedDouble className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                          <div className="flex items-center gap-2">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={
+                                bed.wardType === "icu" || bed.wardType === "nicu"
+                                  ? "/beds/bed-icu.png"
+                                  : "/beds/bed-standard.png"
+                              }
+                              alt={bed.wardName}
+                              className="h-9 w-14 object-contain shrink-0 drop-shadow-[0_3px_5px_rgba(15,23,42,0.14)]"
+                            />
                             <span className="font-mono font-extrabold text-sm text-slate-900 dark:text-slate-100">
                               {bed.bedNumber}
                             </span>

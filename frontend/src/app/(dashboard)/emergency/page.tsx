@@ -340,9 +340,16 @@ export default function EmergencyPage() {
                     </h3>
                   </div>
 
-                  <select
-                    value={er.status}
-                    onChange={(e) => {
+                  <div className="flex items-center gap-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={er.triageLevel <= 2 ? "/beds/bed-icu.png" : "/beds/bed-standard.png"}
+                      alt={er.bedNumber}
+                      className="h-12 w-20 object-contain shrink-0 drop-shadow-[0_4px_6px_rgba(15,23,42,0.14)]"
+                    />
+                    <select
+                      value={er.status}
+                      onChange={(e) => {
                       const next = e.target.value as EmergencyCase["status"];
                       if (next === "discharged") {
                         requestErDischarge(er);
@@ -360,6 +367,7 @@ export default function EmergencyPage() {
                     <option value="admitted">تحويل للتنويم الداخلي</option>
                     <option value="discharged">خروج مستقر</option>
                   </select>
+                  </div>
                 </div>
 
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs">
