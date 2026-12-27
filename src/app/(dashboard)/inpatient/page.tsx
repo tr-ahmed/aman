@@ -336,12 +336,12 @@ export default function InpatientPage() {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        {/* Floor-by-Floor Visual Bed Map (3D Isometric / 2D Grid) */}
+        {/* Floor-by-Floor Visual Bed Map */}
         <Card
           title={
             bedMapMode === "3d"
-              ? "خريطة الأسرة التفاعلية ثلاثية الأبعاد (3D Architectural Bed Map)"
-              : "خريطة الأسرة حسب الأدوار (2D Grid)"
+              ? "خريطة الأسرة التفاعلية الحديثة (Visual Bed Map)"
+              : "خريطة الأسرة المدمجة (Compact View)"
           }
           className="xl:col-span-6"
           action={
@@ -356,7 +356,7 @@ export default function InpatientPage() {
                 }`}
               >
                 <Box className="w-3.5 h-3.5" />
-                عرض 3D
+                عرض مصوّر
               </button>
               <button
                 type="button"
@@ -368,7 +368,7 @@ export default function InpatientPage() {
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
-                شبكة 2D
+                مدمج
               </button>
             </div>
           }
