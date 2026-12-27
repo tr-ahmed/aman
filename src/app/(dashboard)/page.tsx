@@ -607,36 +607,37 @@ export default function RoleAwareDashboardPage() {
           }
           className="lg:col-span-8"
         >
-          <div
-            className="w-full"
-            style={{ height: Math.max(260, visibleClinicStats.length * 32) }}
-            dir="ltr"
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={visibleClinicStats}
-                layout="vertical"
-                margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
-                <XAxis type="number" tick={{ fontSize: 11, fill: tickColor }} allowDecimals={false} />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={150}
-                  tick={{ fontSize: 11, fill: tickColor, fontWeight: 600 }}
-                  interval={0}
-                />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Bar
-                  dataKey="visits"
-                  name="عدد الزيارات"
-                  fill="#14b8a6"
-                  radius={[0, 8, 8, 0]}
-                  barSize={18}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="w-full overflow-x-auto pb-1" dir="ltr">
+            <div
+              className="h-72"
+              style={{
+                minWidth: showAllClinics ? `${visibleClinicStats.length * 88}px` : "100%",
+              }}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={visibleClinicStats}
+                  margin={{ top: 10, right: 16, left: 0, bottom: 18 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
+                  <XAxis
+                    dataKey="name"
+                    interval={0}
+                    tick={{ fontSize: 11, fill: tickColor, fontWeight: 600 }}
+                    tickMargin={8}
+                  />
+                  <YAxis tick={{ fontSize: 12, fill: tickColor }} allowDecimals={false} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Bar
+                    dataKey="visits"
+                    name="عدد الزيارات"
+                    fill="#14b8a6"
+                    radius={[8, 8, 0, 0]}
+                    barSize={34}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </Card>
 
