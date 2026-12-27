@@ -323,10 +323,6 @@ export default function ReceptionPage() {
         title="الاستقبال وحجز المواعيد والطابور"
         actions={
           <>
-            <button type="button" onClick={() => setRegisterOpen(true)} className={btnPrimary}>
-              <UserPlus className="w-4 h-4" />
-              تسجيل مريض جديد
-            </button>
             {flags.zeroAppPatientPortal && (
               <button
                 type="button"
@@ -347,78 +343,15 @@ export default function ReceptionPage() {
         }
       />
 
-      {/* Smart 3-Stage Reception Intake Stepper */}
-      <div className="no-print grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        {[
-          {
-            step: 1,
-            title: "التحقق الذكي من الهوية",
-            desc: "فحص الرقم القومي / الموبايل / الاسم لمنع التكرار",
-            active: intakeMode === "verify",
-            done: intakeMode === "verified" || intakeMode === "register",
-          },
-          {
-            step: 2,
-            title: intakeMode === "register" ? "تسجيل ملف جديد (ذكي)" : "اعتماد ملف المريض",
-            desc:
-              intakeMode === "register"
-                ? "استخراج تلقائي للبيانات من الرقم القومي"
-                : selectedPatient
-                ? `${selectedPatient.fullName} (${selectedPatient.mrn})`
-                : "اختيار ملف قائم أو إنشاء جديد",
-            active: intakeMode === "register",
-            done: intakeMode === "verified" && Boolean(selectedPatient),
-          },
-          {
-            step: 3,
-            title: "حجز الكشف وإصدار الدور",
-            desc: "تحديد العيادة والطبيب وتذكرة الطابور",
-            active: intakeMode === "verified" && Boolean(selectedPatient),
-            done: false,
-          },
-        ].map((item) => (
-          <div
-            key={item.step}
-            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl border transition ${
-              item.active
-                ? "border-teal-600 bg-teal-50/80 dark:bg-teal-950/40"
-                : item.done
-                ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20"
-                : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
-            }`}
-          >
-            <div
-              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
-                item.done
-                  ? "bg-emerald-600 text-white"
-                  : item.active
-                  ? "bg-teal-600 text-white"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-500"
-              }`}
-            >
-              {item.done ? <CheckCircle2 className="w-4 h-4" /> : item.step}
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-extrabold text-slate-900 dark:text-slate-100 truncate">
-                {item.title}
-              </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                {item.desc}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
-
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 no-print">
-        {/* Left: Smart Patient Verification & Inline Intake Gate */}
+        {/* Right: Step 1 — Smart Patient Verification & Inline Intake */}
         <Card
           title={
             intakeMode === "verified"
-              ? "1. تم التحقق من ملف المريض ✓"
+              ? "1. المريض المُتحقَّق منه ✓"
               : intakeMode === "register"
-              ? "1. تسجيل مريض جديد (ملء ذكي)"
-              : "1. بوابة التحقق الذكي من المريض"
+              ? "1. تسجيل مريض جديد"
+              : "1. التحقق من المريض"
           }
           action={
             intakeMode !== "verify" ? (
@@ -430,16 +363,16 @@ export default function ReceptionPage() {
                 }}
                 className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
               >
-                فحص مريض آخر
+                تغيير المريض
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => startInlineSmartRegister(true)}
-                className="inline-flex items-center gap-1 text-xs font-extrabold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 transition cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                تسجيل مباشر
+                مريض جديد
               </button>
             )
           }
@@ -901,10 +834,10 @@ export default function ReceptionPage() {
               {!searchQuery.trim() && (
                 <div className="space-y-1.5">
                   <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">
-                    أحدث المرضى المسجلين ({state.patients.length} ملف بالنظام) — اضغط للاعتماد الفوري:
+                    المرضى المسجلون ({state.patients.length})
                   </p>
-                  <div className="space-y-2 max-h-72 overflow-y-auto pl-1">
-                    {state.patients.slice(0, 6).map((p) => {
+                  <div className="space-y-1.5 max-h-80 overflow-y-auto pl-1">
+                    {state.patients.slice(0, 8).map((p) => {
                       const ins = state.insuranceCompanies.find(
                         (c) => c.id === p.insuranceCompanyId
                       );
@@ -913,29 +846,29 @@ export default function ReceptionPage() {
                           key={p.id}
                           type="button"
                           onClick={() => selectVerifiedPatient(p)}
-                          className="w-full text-right p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-teal-500 bg-white dark:bg-slate-900 transition cursor-pointer"
+                          className="w-full text-right p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-teal-500 hover:bg-teal-50/30 dark:hover:bg-teal-950/20 bg-white dark:bg-slate-900 transition cursor-pointer"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                            <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 truncate">
                               {p.fullName}
                             </p>
-                            <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
                               {p.mrn}
                             </span>
                           </div>
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-slate-500 dark:text-slate-400">
-                            <span className="font-mono" dir="ltr">{p.phone}</span>
-                            <span>•</span>
-                            <span>{p.age} سنة</span>
-                            <span>•</span>
-                            <span>فصيلة {p.bloodGroup}</span>
-                          </div>
-                          {ins && (
-                            <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 dark:text-teal-300 bg-teal-50/60 dark:bg-teal-950/60 px-2 py-0.5 rounded-md border border-teal-200 dark:border-teal-800">
-                              <ShieldCheck className="w-3 h-3" />
-                              {ins.name} (تغطية {p.insuranceCoveragePercent}%)
+                          <div className="flex flex-wrap items-center justify-between gap-2 mt-1">
+                            <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                              <span className="font-mono" dir="ltr">{p.phone}</span>
+                              <span>•</span>
+                              <span>{p.age} سنة</span>
                             </div>
-                          )}
+                            {ins && (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-1.5 py-0.5 rounded-md border border-teal-200 dark:border-teal-800">
+                                <ShieldCheck className="w-3 h-3" />
+                                {ins.name} ({p.insuranceCoveragePercent}%)
+                              </span>
+                            )}
+                          </div>
                         </button>
                       );
                     })}
@@ -946,13 +879,17 @@ export default function ReceptionPage() {
           )}
         </Card>
 
-        {/* Right: Book Appointment & Issue Queue */}
+        {/* Left: Step 2 — Book Appointment & Issue Queue */}
         <Card
-          title="2. حجز كشف وإصدار رقم الدور"
-          subtitle={
-            selectedPatient
-              ? `المريض المختار: ${selectedPatient.fullName} (${selectedPatient.mrn})`
-              : "اختر مريضاً من القائمة أولاً"
+          title="2. حجز الكشف وإصدار رقم الدور"
+          action={
+            selectedPatient ? (
+              <Badge variant="emerald">
+                ✓ {selectedPatient.fullName} ({selectedPatient.mrn})
+              </Badge>
+            ) : (
+              <Badge variant="amber">اختر المريض أولاً</Badge>
+            )
           }
           className="xl:col-span-7"
         >
@@ -1078,9 +1015,7 @@ export default function ReceptionPage() {
                 className={`${btnPrimary} disabled:opacity-50 disabled:cursor-not-allowed`}
               >
                 <CalendarPlus className="w-4 h-4" />
-                {selectedPatient
-                  ? "تأكيد الحجز وإصدار تذكرة الدور"
-                  : "يرجى التحقق من المريض في المرحلة 1 أولاً"}
+                تأكيد الحجز وإصدار تذكرة الدور
               </button>
             </div>
           </form>
