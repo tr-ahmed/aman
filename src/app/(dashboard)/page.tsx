@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -57,6 +57,7 @@ const STATUS_META: Record<
 export default function RoleAwareDashboardPage() {
   const { state } = useHis();
   const { isDark } = useTheme();
+  const [showAllClinics, setShowAllClinics] = useState(false);
   const role = state.currentUser.role;
 
   const gridStroke = isDark ? "#1e293b" : "#e2e8f0";
@@ -499,7 +500,12 @@ export default function RoleAwareDashboardPage() {
   const clinicStats = state.departments
     .filter((d) => d.type === "clinic")
     .map((d) => ({
-      name: d.nameAr.replace("عيادة ", "").replace("مركز طب وجراحة ", ""),
+      name: d.nameAr
+        .replace("عيادة ", "")
+        .replace("وحدة ", "")
+        .replace("مركز طب وجراحة ", "")
+        .replace(/\s*\([^)]*\)/g, "")
+        .trim(),
       visits:
         state.appointments.filter((a) => a.departmentId === d.id).length +
         (d.code === "IM"
@@ -513,7 +519,10 @@ export default function RoleAwareDashboardPage() {
                 : d.code === "DN"
                   ? 10
                   : 7),
-    }));
+    }))
+    .sort((a, b) => b.visits - a.visits);
+
+  const visibleClinicStats = showAllClinics ? clinicStats : clinicStats.slice(0, 8);
 
   const bedStatusData = [
     { name: "مشغول", value: occupiedBeds, color: "#0d9488" },
@@ -585,16 +594,47 @@ export default function RoleAwareDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card
           title="توزيع زيارات العيادات الخارجية حسب التخصص"
+          action={
+            clinicStats.length > 8 ? (
+              <button
+                type="button"
+                onClick={() => setShowAllClinics((prev) => !prev)}
+                className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
+              >
+                {showAllClinics ? "عرض أعلى 8 تخصصات" : `عرض الكل (${clinicStats.length})`}
+              </button>
+            ) : undefined
+          }
           className="lg:col-span-8"
         >
-          <div className="h-64 w-full" dir="ltr">
+          <div
+            className="w-full"
+            style={{ height: Math.max(260, visibleClinicStats.length * 32) }}
+            dir="ltr"
+          >
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={clinicStats} margin={{ top: 10, right: 16, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
-                <XAxis dataKey="name" interval={0} tick={{ fontSize: 11, fill: tickColor }} />
-                <YAxis tick={{ fontSize: 12, fill: tickColor }} />
+              <BarChart
+                data={visibleClinicStats}
+                layout="vertical"
+                margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} horizontal={false} />
+                <XAxis type="number" tick={{ fontSize: 11, fill: tickColor }} allowDecimals={false} />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={150}
+                  tick={{ fontSize: 11, fill: tickColor, fontWeight: 600 }}
+                  interval={0}
+                />
                 <Tooltip contentStyle={tooltipStyle} />
-                <Bar dataKey="visits" name="عدد الزيارات" fill="#14b8a6" radius={[8, 8, 0, 0]} barSize={36} />
+                <Bar
+                  dataKey="visits"
+                  name="عدد الزيارات"
+                  fill="#14b8a6"
+                  radius={[0, 8, 8, 0]}
+                  barSize={18}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
