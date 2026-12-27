@@ -18,8 +18,11 @@ export function OfficialHospitalForm({
   titleEn,
   formCode,
   issueNo = "4/3",
+  orientation = "portrait",
   patientName,
   patientMrn,
+  stickerPrimaryLabel = "اسم المريض رباعي:",
+  stickerSecondaryLabel = "الرقم الطبي الموحد:",
   originalCopyLabel = "الأصل : القسم المختص",
   patientCopyLabel = "الصورة : بملف المريض",
   signatures,
@@ -30,8 +33,11 @@ export function OfficialHospitalForm({
   titleEn: string;
   formCode: string;
   issueNo?: string;
+  orientation?: "portrait" | "landscape";
   patientName?: string;
   patientMrn?: string;
+  stickerPrimaryLabel?: string;
+  stickerSecondaryLabel?: string;
   originalCopyLabel?: string;
   patientCopyLabel?: string;
   signatures?: [OfficialFormSignature, OfficialFormSignature, OfficialFormSignature];
@@ -47,8 +53,12 @@ export function OfficialHospitalForm({
   return (
     <div
       dir="rtl"
-      className="print-container bg-white text-slate-950 border-[1.5px] border-slate-900 p-4 sm:p-5 text-[11px] leading-snug font-sans select-text"
+      data-orientation={orientation}
+      className={`print-container bg-white text-slate-950 border-[1.5px] border-slate-900 ${
+        orientation === "landscape" ? "p-3.5 sm:p-4 text-[10.5px]" : "p-4 sm:p-5 text-[11px]"
+      } leading-snug font-sans select-text`}
     >
+      <style>{`@media print { @page { size: A4 ${orientation}; margin: 0; } }`}</style>
       {/* 1. Official 3-Column MOH / GAHAR Hospital Header */}
       <div className="grid grid-cols-12 items-center gap-2 pb-2.5 border-b-[1.5px] border-slate-900">
         {/* Right: Authority & Hospital Name */}
@@ -71,7 +81,7 @@ export function OfficialHospitalForm({
           <div className="border border-slate-900 rounded-sm p-2 space-y-1 bg-white">
             <div className="flex items-center justify-between gap-2 border-b border-dotted border-slate-400 pb-0.5">
               <span className="text-[10px] font-bold text-slate-600 shrink-0">
-                اسم المريض رباعي:
+                {stickerPrimaryLabel}
               </span>
               <span className="font-extrabold text-[11px] text-slate-950 truncate">
                 {patientName || "........................................"}
@@ -79,7 +89,7 @@ export function OfficialHospitalForm({
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-bold text-slate-600 shrink-0">
-                الرقم الطبي الموحد:
+                {stickerSecondaryLabel}
               </span>
               <span className="font-mono font-extrabold text-[11px] text-slate-950" dir="ltr">
                 {patientMrn || "........................"}
