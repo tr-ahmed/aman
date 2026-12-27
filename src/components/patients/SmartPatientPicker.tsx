@@ -392,24 +392,21 @@ export function SmartPatientPicker({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="space-y-2.5">
             <div>
-              <label className={labelCls}>الرقم القومي (14 رقم — يملأ البيانات تلقائياً)</label>
+              <label className={labelCls}>الرقم القومي (14 رقم — فحص تلقائي واستخراج البيانات)</label>
               <input
                 value={qForm.nationalId}
                 onChange={(e) => handleNationalIdChange(e.target.value)}
                 placeholder="29505122201234"
                 maxLength={14}
-                className={`${inputCls} text-xs font-mono`}
+                className={`${inputCls} text-xs font-mono ${
+                  qNidDuplicate ? "border-rose-500 ring-2 ring-rose-500/20" : ""
+                }`}
                 dir="ltr"
               />
               {qNidParsed?.error && (
                 <p className="text-[10px] font-bold text-rose-600 mt-0.5">{qNidParsed.error}</p>
-              )}
-              {qNidDuplicate && (
-                <p className="text-[10px] font-bold text-amber-700 mt-0.5">
-                  تنبيه: الرقم مسجل للمريض ({qNidDuplicate.fullName}) — سيتم اختياره تلقائياً عند الحفظ
-                </p>
               )}
               {qNidParsed?.isValid && !qNidDuplicate && (
                 <p className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
@@ -418,67 +415,106 @@ export function SmartPatientPicker({
               )}
             </div>
 
-            <div>
-              <label className={labelCls}>اسم المريض الرباعي (عربي) *</label>
-              <input
-                value={qForm.fullName}
-                onChange={(e) =>
-                  setQForm((prev) => ({
-                    ...prev,
-                    fullName: e.target.value,
-                    fullNameEn: transliterateArabicNameToEnglish(e.target.value),
-                  }))
-                }
-                placeholder="مثال: أحمد محمود عبد الله"
-                className={`${inputCls} text-xs`}
-              />
-            </div>
-
-            <div>
-              <label className={labelCls}>رقم الموبايل</label>
-              <input
-                value={qForm.phone}
-                onChange={(e) => setQForm({ ...qForm, phone: e.target.value })}
-                placeholder="010xxxxxxxx"
-                className={`${inputCls} text-xs font-mono`}
-                dir="ltr"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className={labelCls}>السن</label>
-                <input
-                  type="number"
-                  min={0}
-                  max={120}
-                  value={qForm.age}
-                  onChange={(e) => setQForm({ ...qForm, age: Number(e.target.value) })}
-                  className={`${inputCls} text-xs font-mono`}
-                />
+            {qNidDuplicate ? (
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-400 dark:border-rose-700 space-y-2 text-xs">
+                <p className="font-black text-rose-900 dark:text-rose-200">
+                  ممنوع التكرار — هذا الرقم القومي مسجل بالفعل للمريض: {qNidDuplicate.fullName} (
+                  <span className="font-mono">{qNidDuplicate.mrn}</span>)
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChange(qNidDuplicate.id);
+                      setQuickAddOpen(false);
+                      setQuery("");
+                    }}
+                    className="flex-1 py-1.5 px-3 rounded-lg bg-emerald-600 text-white font-extrabold hover:bg-emerald-700 cursor-pointer"
+                  >
+                    اعتماد الملف الموجود فوراً
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQForm((prev) => ({ ...prev, nationalId: "" }))}
+                    className={`${btnSecondary} py-1.5 text-xs`}
+                  >
+                    تصحيح الرقم
+                  </button>
+                </div>
               </div>
-              <div>
-                <label className={labelCls}>النوع</label>
-                <select
-                  value={qForm.gender}
-                  onChange={(e) => setQForm({ ...qForm, gender: e.target.value as "male" | "female" })}
-                  className={`${inputCls} text-xs`}
-                >
-                  <option value="male">ذكر</option>
-                  <option value="female">أنثى</option>
-                </select>
-              </div>
-            </div>
-          </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className={labelCls}>اسم المريض الرباعي (عربي) *</label>
+                    <input
+                      value={qForm.fullName}
+                      onChange={(e) =>
+                        setQForm((prev) => ({
+                          ...prev,
+                          fullName: e.target.value,
+                          fullNameEn: transliterateArabicNameToEnglish(e.target.value),
+                        }))
+                      }
+                      placeholder="مثال: أحمد محمود عبد الله"
+                      className={`${inputCls} text-xs`}
+                    />
+                  </div>
 
-          <div className="flex justify-end gap-2 pt-1">
-            <button type="button" onClick={() => setQuickAddOpen(false)} className={btnSecondary}>
-              إلغاء
-            </button>
-            <button type="button" onClick={handleQuickSave} className={btnPrimary}>
-              <CheckCircle2 className="w-4 h-4" />
-              حفظ واختيار المريض فوراً
-            </button>
+                  <div>
+                    <label className={labelCls}>رقم الموبايل</label>
+                    <input
+                      value={qForm.phone}
+                      onChange={(e) => setQForm({ ...qForm, phone: e.target.value })}
+                      placeholder="010xxxxxxxx"
+                      className={`${inputCls} text-xs font-mono`}
+                      dir="ltr"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 sm:col-span-2">
+                    <div>
+                      <label className={labelCls}>السن</label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={120}
+                        value={qForm.age}
+                        onChange={(e) => setQForm({ ...qForm, age: Number(e.target.value) })}
+                        className={`${inputCls} text-xs font-mono`}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>النوع</label>
+                      <select
+                        value={qForm.gender}
+                        onChange={(e) =>
+                          setQForm({ ...qForm, gender: e.target.value as "male" | "female" })
+                        }
+                        className={`${inputCls} text-xs`}
+                      >
+                        <option value="male">ذكر</option>
+                        <option value="female">أنثى</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setQuickAddOpen(false)}
+                    className={btnSecondary}
+                  >
+                    إلغاء
+                  </button>
+                  <button type="button" onClick={handleQuickSave} className={btnPrimary}>
+                    <CheckCircle2 className="w-4 h-4" />
+                    حفظ واختيار المريض فوراً
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

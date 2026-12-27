@@ -473,43 +473,12 @@ export default function ReceptionPage() {
               </div>
             </div>
           ) : intakeMode === "register" ? (
-            /* MODE B: Inline Smart Quick-Registration with Live Duplicate Guard */
+            /* MODE B: Inline Smart Quick-Registration with Mandatory Duplicate Lock */
             <form onSubmit={handleRegisterSubmit} className="space-y-3">
-              <div className="p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800 text-[11px] text-teal-900 dark:text-teal-200 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-teal-600 shrink-0" />
-                <span>أدخل الرقم القومي (14 رقم) ليتم ملء العمر والنوع والمحافظة تلقائياً.</span>
-              </div>
-
-              {/* Live Duplicate Guard inside Registration */}
-              {(duplicateNidPat || duplicatePhonePat) && (
-                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border-2 border-amber-400 dark:border-amber-700 space-y-2 text-xs">
-                  <div className="flex items-start gap-2 text-amber-900 dark:text-amber-200 font-extrabold">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                    <div>
-                      <p>تنبيه: هذا المريض مسجل مسبقاً في النظام!</p>
-                      <p className="font-semibold text-[11px] mt-0.5">
-                        {(duplicateNidPat ?? duplicatePhonePat)?.fullName} —{" "}
-                        <span className="font-mono">{(duplicateNidPat ?? duplicatePhonePat)?.mrn}</span>
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const existing = duplicateNidPat ?? duplicatePhonePat;
-                      if (existing) selectVerifiedPatient(existing);
-                    }}
-                    className="w-full py-1.5 px-3 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 cursor-pointer"
-                  >
-                    استخدام الملف الموجود بدلاً من إنشاء ملف مكرر
-                  </button>
-                </div>
-              )}
-
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    الرقم القومي (14 رقم)
+                    الرقم القومي (14 رقم — فحص تلقائي واستخراج البيانات)
                   </label>
                   <span className="font-mono text-[10px] font-bold text-slate-500">
                     {newPat.nationalId.length}/14
@@ -521,9 +490,11 @@ export default function ReceptionPage() {
                   maxLength={14}
                   dir="ltr"
                   placeholder="29504122201531"
-                  className={`${inputCls} font-mono text-xs`}
+                  className={`${inputCls} font-mono text-xs ${
+                    duplicateNidPat ? "border-rose-500 ring-2 ring-rose-500/20" : ""
+                  }`}
                 />
-                {nidInfo.isValid && (
+                {nidInfo.isValid && !duplicateNidPat && (
                   <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mt-1">
                     ✓ {nidInfo.gender === "male" ? "ذكر" : "أنثى"} • {nidInfo.age} سنة • محافظة{" "}
                     {nidInfo.governorate}
@@ -531,130 +502,188 @@ export default function ReceptionPage() {
                 )}
               </div>
 
-              <div>
-                <label className={labelCls}>الاسم الرباعي بالعربية *</label>
-                <input
-                  required
-                  value={newPat.fullName}
-                  onChange={(e) => handleArabicNameChange(e.target.value)}
-                  placeholder="مثال: أحمد محمود عبد الرحمن"
-                  className={`${inputCls} text-xs`}
-                />
-                {newPat.fullNameEn && (
-                  <p className="text-[10px] text-slate-400 font-mono mt-0.5" dir="ltr">
-                    EN: {newPat.fullNameEn}
-                  </p>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className={labelCls}>رقم الموبايل *</label>
-                  <input
-                    required
-                    value={newPat.phone}
-                    onChange={(e) =>
-                      setNewPat((prev) => ({
-                        ...prev,
-                        phone: validateEgyptianPhone(e.target.value).cleaned,
-                      }))
-                    }
-                    maxLength={11}
-                    dir="ltr"
-                    placeholder="01012345678"
-                    className={`${inputCls} font-mono text-xs`}
-                  />
-                  {phoneInfo.isValid && phoneInfo.carrier && (
-                    <p className="text-[10px] font-bold text-emerald-600 mt-0.5">
-                      ✓ {phoneInfo.carrier}
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <label className={labelCls}>العمر / النوع</label>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <input
-                      type="number"
-                      min={0}
-                      max={120}
-                      value={newPat.age}
-                      onChange={(e) =>
-                        setNewPat((prev) => ({ ...prev, age: Number(e.target.value) }))
-                      }
-                      className={`${inputCls} font-mono text-xs text-center`}
-                    />
-                    <select
-                      value={newPat.gender}
-                      onChange={(e) =>
-                        setNewPat((prev) => ({
-                          ...prev,
-                          gender: e.target.value as "male" | "female",
-                        }))
-                      }
-                      className={`${inputCls} text-xs`}
+              {/* MANDATORY HARD BLOCK when National ID already exists */}
+              {duplicateNidPat ? (
+                <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-400 dark:border-rose-700 space-y-3 text-xs">
+                  <div className="flex items-start gap-2.5 text-rose-900 dark:text-rose-200">
+                    <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+                    <div className="space-y-0.5">
+                      <p className="font-black text-sm">
+                        ممنوع التكرار — هذا الرقم القومي مسجل بالفعل!
+                      </p>
+                      <p className="font-bold text-slate-800 dark:text-slate-200">
+                        {duplicateNidPat.fullName} —{" "}
+                        <span className="font-mono text-teal-700 dark:text-teal-400">
+                          {duplicateNidPat.mrn}
+                        </span>
+                      </p>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                        الموبايل: <span className="font-mono" dir="ltr">{duplicateNidPat.phone}</span> •{" "}
+                        لا يمكن فتح ملف جديد بنفس الرقم القومي، يجب المتابعة بالملف الموجود.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => selectVerifiedPatient(duplicateNidPat)}
+                      className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 text-white font-extrabold hover:bg-emerald-700 inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <option value="male">ذكر</option>
-                      <option value="female">أنثى</option>
-                    </select>
+                      <UserCheck className="w-4 h-4" />
+                      فتح واعتماد الملف الموجود والمتابعة للحجز
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setNewPat((prev) => ({ ...prev, nationalId: "" }))}
+                      className={`${btnSecondary} text-xs py-2`}
+                    >
+                      تصحيح الرقم
+                    </button>
                   </div>
                 </div>
-              </div>
+              ) : (
+                <>
+                  {/* Phone duplicate advisory (parents/kids may share phone) */}
+                  {duplicatePhonePat && (
+                    <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 flex items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-amber-900 dark:text-amber-200">
+                        رقم الموبايل مسجل باسم: <strong>{duplicatePhonePat.fullName}</strong> (
+                        {duplicatePhonePat.mrn})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => selectVerifiedPatient(duplicatePhonePat)}
+                        className="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 cursor-pointer shrink-0"
+                      >
+                        فتح ملفه
+                      </button>
+                    </div>
+                  )}
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className={labelCls}>العنوان / المحافظة</label>
-                  <input
-                    value={newPat.address}
-                    onChange={(e) => setNewPat((prev) => ({ ...prev, address: e.target.value }))}
-                    placeholder="محافظة بني سويف"
-                    className={`${inputCls} text-xs`}
-                  />
-                </div>
-                <div>
-                  <label className={labelCls}>التأمين الطبي (اختياري)</label>
-                  <select
-                    value={newPat.insuranceCompanyId}
-                    onChange={(e) =>
-                      setNewPat((prev) => ({ ...prev, insuranceCompanyId: e.target.value }))
-                    }
-                    className={`${inputCls} text-xs`}
-                  >
-                    <option value="">نقدي (بدون تأمين)</option>
-                    {state.insuranceCompanies.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} ({c.defaultCoveragePercent}%)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
+                  <div>
+                    <label className={labelCls}>الاسم الرباعي بالعربية *</label>
+                    <input
+                      required
+                      value={newPat.fullName}
+                      onChange={(e) => handleArabicNameChange(e.target.value)}
+                      placeholder="مثال: أحمد محمود عبد الرحمن"
+                      className={`${inputCls} text-xs`}
+                    />
+                    {newPat.fullNameEn && (
+                      <p className="text-[10px] text-slate-400 font-mono mt-0.5" dir="ltr">
+                        EN: {newPat.fullNameEn}
+                      </p>
+                    )}
+                  </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setRegisterOpen(true)}
-                  className="text-[11px] font-bold text-slate-500 hover:text-teal-700 hover:underline cursor-pointer"
-                >
-                  إضافة حساسية / أمراض مزمنة (النموذج الكامل)
-                </button>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIntakeMode("verify")}
-                    className={`${btnSecondary} text-xs py-1.5`}
-                  >
-                    رجوع
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={Boolean(duplicateNidPat)}
-                    className={`${btnPrimary} text-xs py-1.5 disabled:opacity-50`}
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    حفظ والمتابعة للحجز
-                  </button>
-                </div>
-              </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className={labelCls}>رقم الموبايل *</label>
+                      <input
+                        required
+                        value={newPat.phone}
+                        onChange={(e) =>
+                          setNewPat((prev) => ({
+                            ...prev,
+                            phone: validateEgyptianPhone(e.target.value).cleaned,
+                          }))
+                        }
+                        maxLength={11}
+                        dir="ltr"
+                        placeholder="01012345678"
+                        className={`${inputCls} font-mono text-xs`}
+                      />
+                      {phoneInfo.isValid && phoneInfo.carrier && (
+                        <p className="text-[10px] font-bold text-emerald-600 mt-0.5">
+                          ✓ {phoneInfo.carrier}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <label className={labelCls}>العمر / النوع</label>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <input
+                          type="number"
+                          min={0}
+                          max={120}
+                          value={newPat.age}
+                          onChange={(e) =>
+                            setNewPat((prev) => ({ ...prev, age: Number(e.target.value) }))
+                          }
+                          className={`${inputCls} font-mono text-xs text-center`}
+                        />
+                        <select
+                          value={newPat.gender}
+                          onChange={(e) =>
+                            setNewPat((prev) => ({
+                              ...prev,
+                              gender: e.target.value as "male" | "female",
+                            }))
+                          }
+                          className={`${inputCls} text-xs`}
+                        >
+                          <option value="male">ذكر</option>
+                          <option value="female">أنثى</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className={labelCls}>العنوان / المحافظة</label>
+                      <input
+                        value={newPat.address}
+                        onChange={(e) =>
+                          setNewPat((prev) => ({ ...prev, address: e.target.value }))
+                        }
+                        placeholder="محافظة بني سويف"
+                        className={`${inputCls} text-xs`}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>التأمين الطبي (اختياري)</label>
+                      <select
+                        value={newPat.insuranceCompanyId}
+                        onChange={(e) =>
+                          setNewPat((prev) => ({ ...prev, insuranceCompanyId: e.target.value }))
+                        }
+                        className={`${inputCls} text-xs`}
+                      >
+                        <option value="">نقدي (بدون تأمين)</option>
+                        {state.insuranceCompanies.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name} ({c.defaultCoveragePercent}%)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setRegisterOpen(true)}
+                      className="text-[11px] font-bold text-slate-500 hover:text-teal-700 hover:underline cursor-pointer"
+                    >
+                      إضافة حساسية / أمراض مزمنة (النموذج الكامل)
+                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIntakeMode("verify")}
+                        className={`${btnSecondary} text-xs py-1.5`}
+                      >
+                        رجوع
+                      </button>
+                      <button type="submit" className={`${btnPrimary} text-xs py-1.5`}>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        حفظ والمتابعة للحجز
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
             </form>
           ) : (
             /* MODE A: Smart Verification & Duplicate Prevention Gate */
