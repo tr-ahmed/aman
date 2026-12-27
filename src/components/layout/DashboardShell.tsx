@@ -32,6 +32,7 @@ import {
   PanelRightOpen,
   Pill,
   Radio,
+  RotateCcw,
   ScanLine,
   Scissors,
   Search,
@@ -438,6 +439,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     toasts,
     dismissToast,
     switchUserByRole,
+    resetDemoData,
     logout,
   } = useHis();
   const { isDark, toggleTheme } = useTheme();
@@ -758,7 +760,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         {/* Bottom Production Status Footer */}
         <div
           className={`border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-950/50 shrink-0 ${
-            sidebarCollapsed ? "lg:p-2 p-3" : "p-3"
+            sidebarCollapsed ? "lg:p-2 p-3 space-y-2" : "p-3 space-y-2"
           }`}
         >
           <div
@@ -780,6 +782,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               HIS v2.0
             </span>
           </div>
+
+          {API_CONFIG.useMock && (
+            <button
+              type="button"
+              onClick={resetDemoData}
+              title="إعادة تهيئة البيانات"
+              className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600 transition cursor-pointer ${
+                sidebarCollapsed ? "lg:px-0 px-3" : "px-3"
+              }`}
+            >
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+              <span className={sidebarCollapsed ? "lg:hidden" : ""}>
+                إعادة تهيئة البيانات
+              </span>
+            </button>
+          )}
         </div>
       </aside>
 
