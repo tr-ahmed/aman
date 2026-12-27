@@ -216,25 +216,79 @@ export interface Icd10Entry {
   en: string;
   ar: string;
   category: string;
+  keywords?: string[];
 }
 
 export const ICD10_CATALOG: Icd10Entry[] = [
-  { code: "I10", en: "Essential (primary) hypertension", ar: "ارتفاع ضغط الدم الأساسي", category: "قلب وباطنة" },
-  { code: "E11.9", en: "Type 2 diabetes mellitus without complications", ar: "السكري من النوع الثاني", category: "باطنة وغدد" },
-  { code: "J06.9", en: "Acute upper respiratory infection", ar: "عدوى حادة بالجهاز التنفسي العلوي", category: "باطنة وأطفال" },
-  { code: "J18.9", en: "Pneumonia, unspecified organism", ar: "التهاب رئوي حاد", category: "صدر وباطنة" },
-  { code: "K21.9", en: "Gastro-esophageal reflux disease (GERD)", ar: "ارتجاع المريء", category: "جهاز هضمي" },
-  { code: "K29.7", en: "Gastritis, unspecified", ar: "التهاب المعدة", category: "جهاز هضمي" },
-  { code: "M54.5", en: "Low back pain", ar: "آلام أسفل الظهر", category: "عظام" },
-  { code: "M17.9", en: "Osteoarthritis of knee", ar: "خشونة مفصل الركبة", category: "عظام" },
-  { code: "I20.9", en: "Angina pectoris, unspecified", ar: "ذبحة صدرية", category: "قلب" },
-  { code: "J45.9", en: "Asthma, unspecified", ar: "ربو شعبي", category: "صدر وأطفال" },
-  { code: "N39.0", en: "Urinary tract infection", ar: "التهاب المسالك البولية", category: "باطنة ومسالك" },
-  { code: "K02.9", en: "Dental caries, unspecified", ar: "تسوس الأسنان", category: "أسنان" },
-  { code: "K04.0", en: "Pulpitis", ar: "التهاب عصب السن", category: "أسنان" },
-  { code: "H66.9", en: "Otitis media, unspecified", ar: "التهاب الأذن الوسطى", category: "أنف وأذن" },
-  { code: "R51", en: "Headache / Migraine", ar: "صداع نصفي / توتري", category: "باطنة ومخ وأعصاب" },
-  { code: "K35.8", en: "Acute appendicitis", ar: "التهاب الزائدة الدودية الحاد", category: "جراحة وطوارئ" },
+  // القلب والقسطرة
+  { code: "I10", en: "Essential (primary) hypertension", ar: "ارتفاع ضغط الدم الأساسي", category: "قلب وقسطرة", keywords: ["ضغط", "صداع", "hypertension", "bp"] },
+  { code: "I20.9", en: "Angina pectoris, unspecified", ar: "ذبحة صدرية مستقرة", category: "قلب وقسطرة", keywords: ["صدر", "نهجان", "ذبحة", "قلب", "chest pain", "angina"] },
+  { code: "I21.9", en: "Acute myocardial infarction, unspecified", ar: "احتشاء حاد بعضلة القلب (جلطة)", category: "قلب وقسطرة", keywords: ["جلطة", "صدر", "قسطرة", "mi", "acs"] },
+  { code: "I25.1", en: "Atherosclerotic heart disease of native coronary artery", ar: "قصور الشرايين التاجية", category: "قلب وقسطرة", keywords: ["تاجي", "قسطرة", "قلب", "cad", "coronary"] },
+  { code: "I48.91", en: "Unspecified atrial fibrillation", ar: "رفرفة / رجفان أذيني بالقلب", category: "قلب وقسطرة", keywords: ["خفقان", "ضربات", "رفرفة", "afib", "palpitation"] },
+  { code: "I50.9", en: "Heart failure, unspecified", ar: "ضعف / قصور عضلة القلب", category: "قلب وقسطرة", keywords: ["تورم", "نهجان", "عضلة", "hf"] },
+  { code: "R00.2", en: "Palpitations", ar: "خفقان وتسارع ضربات القلب", category: "قلب وقسطرة", keywords: ["خفقان", "ضربات", "نبض"] },
+  { code: "R07.9", en: "Chest pain, unspecified", ar: "ألم بالصدر غير محدد", category: "قلب وقسطرة", keywords: ["ألم بالصدر", "الم بالصدر", "صدر", "chest"] },
+
+  // باطنة وغدد وسكر
+  { code: "E11.9", en: "Type 2 diabetes mellitus without complications", ar: "السكري من النوع الثاني", category: "باطنة وغدد", keywords: ["سكر", "تراكمي", "عطش", "diabetes", "dm"] },
+  { code: "E11.65", en: "Type 2 diabetes mellitus with hyperglycemia", ar: "السكري النوع الثاني مع ارتفاع سكر الدم", category: "باطنة وغدد", keywords: ["ارتفاع سكر", "سكر عالي", "hyperglycemia"] },
+  { code: "E03.9", en: "Hypothyroidism, unspecified", ar: "قصور نشاط الغدة الدرقية", category: "باطنة وغدد", keywords: ["غدة", "درقية", "خمول", "tsh", "thyroid"] },
+  { code: "E05.90", en: "Thyrotoxicosis, unspecified", ar: "فرط نشاط الغدة الدرقية", category: "باطنة وغدد", keywords: ["غدة", "نشاط", "نحافة", "خفقان"] },
+  { code: "E78.5", en: "Hyperlipidemia, unspecified", ar: "ارتفاع الكوليسترول والدهون الثلاثية", category: "باطنة وغدد", keywords: ["كوليسترول", "دهون", "lipid"] },
+  { code: "D50.9", en: "Iron deficiency anemia, unspecified", ar: "أنيميا نقص الحديد", category: "باطنة وغدد", keywords: ["أنيميا", "انيميا", "دوخة", "إرهاق", "هيموجلوبين", "anemia"] },
+  { code: "E55.9", en: "Vitamin D deficiency, unspecified", ar: "نقص فيتامين د", category: "باطنة وغدد", keywords: ["فيتامين", "عظام", "إرهاق", "vit d"] },
+  { code: "N39.0", en: "Urinary tract infection, site not specified", ar: "التهاب المسالك البولية", category: "باطنة وغدد", keywords: ["حرقان", "بول", "مسالك", "uti"] },
+
+  // الجهاز الهضمي والمناظير
+  { code: "K21.9", en: "Gastro-esophageal reflux disease (GERD)", ar: "ارتجاع المريء", category: "جهاز هضمي ومناظير", keywords: ["ارتجاع", "حموضة", "حرقة", "معدة", "gerd"] },
+  { code: "K29.7", en: "Gastritis, unspecified", ar: "التهاب جدار المعدة", category: "جهاز هضمي ومناظير", keywords: ["معدة", "فم المعدة", "غثيان", "منظار", "gastritis"] },
+  { code: "K25.9", en: "Gastric ulcer, unspecified", ar: "قرحة المعدة", category: "جهاز هضمي ومناظير", keywords: ["قرحة", "معدة", "منظار", "ulcer"] },
+  { code: "K58.9", en: "Irritable bowel syndrome without diarrhea", ar: "القولون العصبي", category: "جهاز هضمي ومناظير", keywords: ["قولون", "انتفاخ", "مغص", "ibs"] },
+  { code: "K80.20", en: "Calculus of gallbladder without cholecystitis", ar: "حصوات المرارة", category: "جهاز هضمي ومناظير", keywords: ["مرارة", "حصوة", "بطن", "gallstone"] },
+  { code: "A09", en: "Infectious gastroenteritis and colitis", ar: "نزلة معوية حادة", category: "جهاز هضمي ومناظير", keywords: ["إسهال", "اسهال", "قيء", "مغص", "نزلة معوية"] },
+
+  // الصدر والجهاز التنفسي
+  { code: "J06.9", en: "Acute upper respiratory infection", ar: "عدوى حادة بالجهاز التنفسي العلوي", category: "صدر وتنفس", keywords: ["برد", "زكام", "حلق", "كحة", "حرارة", "urti"] },
+  { code: "J18.9", en: "Pneumonia, unspecified organism", ar: "التهاب رئوي حاد", category: "صدر وتنفس", keywords: ["التهاب رئوي", "سعال", "بلغم", "حرارة", "pneumonia"] },
+  { code: "J20.9", en: "Acute bronchitis, unspecified", ar: "التهاب شعبي حاد", category: "صدر وتنفس", keywords: ["كحة", "شعب", "بلغم", "bronchitis"] },
+  { code: "J45.909", en: "Unspecified asthma, uncomplicated", ar: "ربو شعبي / حساسية صدر", category: "صدر وتنفس", keywords: ["ربو", "تزييق", "ضيق تنفس", "حساسية صدر", "asthma"] },
+  { code: "J44.9", en: "Chronic obstructive pulmonary disease (COPD)", ar: "السدة الرئوية المزمنة", category: "صدر وتنفس", keywords: ["تدخين", "سدة", "ضيق تنفس", "copd"] },
+
+  // العظام والمفاصل
+  { code: "M54.5", en: "Low back pain", ar: "آلام أسفل الظهر", category: "عظام ومفاصل", keywords: ["ظهر", "فقرات", "غضروف", "back pain"] },
+  { code: "M54.2", en: "Cervicalgia (Neck pain)", ar: "آلام الرقبة والفقرات العنقية", category: "عظام ومفاصل", keywords: ["رقبة", "عنقية", "تنميل"] },
+  { code: "M17.9", en: "Osteoarthritis of knee, unspecified", ar: "خشونة مفصل الركبة", category: "عظام ومفاصل", keywords: ["ركبة", "خشونة", "مفاصل", "knee"] },
+  { code: "M25.51", en: "Pain in shoulder", ar: "آلام مفصل الكتف", category: "عظام ومفاصل", keywords: ["كتف", "ذراع", "ألم بالمفاصل"] },
+  { code: "M79.1", en: "Myalgia (Muscle pain)", ar: "آلام وإجهاد العضلات", category: "عظام ومفاصل", keywords: ["عضلات", "شد عضلي", "تكسير"] },
+
+  // الأسنان
+  { code: "K02.9", en: "Dental caries, unspecified", ar: "تسوس الأسنان", category: "أسنان", keywords: ["تسوس", "ضرس", "سن", "أسنان", "dental"] },
+  { code: "K04.0", en: "Pulpitis", ar: "التهاب عصب السن / الضرس", category: "أسنان", keywords: ["عصب", "حشو عصب", "ألم ضرس", "pulpitis"] },
+  { code: "K04.7", en: "Periapical abscess without sinus", ar: "خراج باللثة / جذور الأسنان", category: "أسنان", keywords: ["خراج", "تورم", "لثة", "ضرس"] },
+  { code: "K05.1", en: "Chronic gingivitis", ar: "التهاب اللثة المزمن", category: "أسنان", keywords: ["لثة", "نزيف", "جير"] },
+
+  // المخ والأعصاب
+  { code: "R51", en: "Headache", ar: "صداع توتري / عام", category: "مخ وأعصاب", keywords: ["صداع", "رأس", "headache"] },
+  { code: "G43.909", en: "Migraine, unspecified", ar: "صداع نصفي (شقيقة)", category: "مخ وأعصاب", keywords: ["نصفي", "شقيقة", "صداع", "migraine"] },
+  { code: "G56.0", en: "Carpal tunnel syndrome", ar: "اختناق العصب الأوسط باليد", category: "مخ وأعصاب", keywords: ["تنميل", "يد", "عصب"] },
+  { code: "R42", en: "Dizziness and giddiness", ar: "دوخة ودوار", category: "مخ وأعصاب", keywords: ["دوخة", "دوار", "عدم اتزان"] },
+
+  // أنف وأذن وحنجرة
+  { code: "H66.9", en: "Otitis media, unspecified", ar: "التهاب الأذن الوسطى", category: "أنف وأذن", keywords: ["أذن", "اذن", "سمع", "otitis"] },
+  { code: "J01.90", en: "Acute sinusitis, unspecified", ar: "التهاب الجيوب الأنفية الحاد", category: "أنف وأذن", keywords: ["جيوب", "أنف", "صداع", "sinusitis"] },
+  { code: "J03.90", en: "Acute tonsillitis, unspecified", ar: "التهاب اللوزتين الحاد", category: "أنف وأذن", keywords: ["لوز", "حلق", "بلع", "حرارة"] },
+
+  // جراحة ومسالك وأوعية ونساء وجلدية
+  { code: "K35.80", en: "Unspecified acute appendicitis", ar: "التهاب الزائدة الدودية الحاد", category: "جراحة ومسالك", keywords: ["زائدة", "بطن", "جراحة"] },
+  { code: "K40.90", en: "Unilateral inguinal hernia", ar: "فتق إربي", category: "جراحة ومسالك", keywords: ["فتق", "جراحة"] },
+  { code: "N20.0", en: "Calculus of kidney", ar: "حصوات الكلى (مغص كلوي)", category: "جراحة ومسالك", keywords: ["كلى", "كلوي", "جنب", "حصوة"] },
+  { code: "N40.0", en: "Benign prostatic hyperplasia", ar: "تضخم البروستاتا الحميد", category: "جراحة ومسالك", keywords: ["بروستاتا", "بول", "مسالك"] },
+  { code: "I83.90", en: "Varicose veins of lower extremities", ar: "دوالي الساقين", category: "جراحة ومسالك", keywords: ["دوالي", "أوعية", "ساق"] },
+  { code: "O26.90", en: "Pregnancy related condition (Antenatal care)", ar: "متابعة حمل", category: "نساء وجلدية", keywords: ["حمل", "متابعة حمل", "نساء", "سونار"] },
+  { code: "N92.0", en: "Excessive and frequent menstruation", ar: "اضطرابات الدورة الشهرية", category: "نساء وجلدية", keywords: ["دورة", "نزيف", "نساء"] },
+  { code: "L20.9", en: "Atopic dermatitis (Eczema)", ar: "إكزيما وحساسية الجلد", category: "نساء وجلدية", keywords: ["جلد", "حساسية", "هرش", "حكة", "إكزيما"] },
+  { code: "L70.0", en: "Acne vulgaris", ar: "حب الشباب", category: "نساء وجلدية", keywords: ["حبوب", "بشرة", "جلدية"] },
 ];
 
 export interface LabCatalogTest {

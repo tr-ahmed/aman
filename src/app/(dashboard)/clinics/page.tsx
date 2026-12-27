@@ -4,6 +4,8 @@ import React, { useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardPlus,
   FileText,
   FlaskConical,
@@ -14,17 +16,22 @@ import {
   Printer,
   RotateCcw,
   ScanLine,
+  Search,
+  ShieldCheck,
   Smile,
   Sparkles,
   Stethoscope,
   Trash2,
+  X,
 } from "lucide-react";
 import { todayStr, useHis } from "@/store/HisContext";
 import { useFeatureFlags } from "@/store/FeatureFlagsContext";
 import {
   DOSAGE_TEMPLATES,
   ICD10_CATALOG,
+  type Icd10Entry,
 } from "@/data/catalogs";
+import { normalizeArabicText } from "@/utils/egyptianSmartInput";
 import { evaluatePrescriptionSafety } from "@/utils/clinicalSafetyEngine";
 import { ClinicalSafetyGuardPanel } from "@/components/clinical/ClinicalSafetyGuardPanel";
 import type { Appointment, DentalToothRecord, MedicalEncounter, PrescriptionItem } from "@/types/his";
@@ -99,9 +106,12 @@ export default function ClinicsEmrPage() {
     "Alert, oriented, chest clear to auscultation bilaterally, S1 S2 normal, soft abdomen."
   );
   const [icdQuery, setIcdQuery] = useState("");
+  const [icdCategory, setIcdCategory] = useState<string>("all");
   const [icd10Code, setIcd10Code] = useState("I10");
   const [diagnosisEn, setDiagnosisEn] = useState("Essential (primary) hypertension");
   const [diagnosisAr, setDiagnosisAr] = useState("ارتفاع ضغط الدم الأساسي");
+  const [secondaryDiagnoses, setSecondaryDiagnoses] = useState<Icd10Entry[]>([]);
+  const [showBodyMap, setShowBodyMap] = useState(false);
   const [treatmentPlan, setTreatmentPlan] = useState("الالتزام بالعلاج اليومي وتقليل الملح والمتابعة بعد أسبوعين.");
   const [followUpDate, setFollowUpDate] = useState("2027-01-04");
   const [disposition, setDisposition] = useState<MedicalEncounter["disposition"]>("discharge");
@@ -156,6 +166,7 @@ export default function ClinicsEmrPage() {
     setPrescriptions([]);
     setSelectedLabCodes([]);
     setSelectedRadStudies([]);
+    setSecondaryDiagnoses([]);
     setDisposition("discharge");
     setIsPregnantOrLactating(false);
     setOverrideAcknowledged(false);
@@ -214,6 +225,19 @@ export default function ClinicsEmrPage() {
       selectedRadStudies.includes(r.studyName)
     );
 
+    const secondaryCodeSuffix =
+      secondaryDiagnoses.length > 0
+        ? ` + ${secondaryDiagnoses.map((s) => s.code).join(", ")}`
+        : "";
+    const secondaryArSuffix =
+      secondaryDiagnoses.length > 0
+        ? ` | تشخيصات مصاحبة: ${secondaryDiagnoses.map((s) => `${s.ar} (${s.code})`).join("، ")}`
+        : "";
+    const secondaryEnSuffix =
+      secondaryDiagnoses.length > 0
+        ? ` | Secondary: ${secondaryDiagnoses.map((s) => `${s.en} (${s.code})`).join(", ")}`
+        : "";
+
     saveEncounter({
       appointmentId: activeApt.id,
       patientId: activePatient.id,
@@ -222,9 +246,9 @@ export default function ClinicsEmrPage() {
       chiefComplaint,
       historyOfPresentIllness: hpi,
       physicalExam,
-      icd10Code,
-      diagnosisEn,
-      diagnosisAr,
+      icd10Code: `${icd10Code}${secondaryCodeSuffix}`,
+      diagnosisEn: `${diagnosisEn}${secondaryEnSuffix}`,
+      diagnosisAr: `${diagnosisAr}${secondaryArSuffix}`,
       treatmentPlan,
       prescriptions,
       followUpDate,
@@ -235,6 +259,7 @@ export default function ClinicsEmrPage() {
     });
     setSelectedLabCodes([]);
     setSelectedRadStudies([]);
+    setSecondaryDiagnoses([]);
   };
 
   const patientEncounters = useMemo(
@@ -274,7 +299,7 @@ export default function ClinicsEmrPage() {
     ]
   );
 
-  const applyClinicalTemplate = (key: "htn" | "gerd" | "urti" | "dm") => {
+  const applyClinicalTemplate = (key: "htn" | "angina" | "gerd" | "urti" | "dm" | "lbp") => {
     const findDrug = (kw: string) =>
       state.drugs.find((d) => d.brandName.toLowerCase().includes(kw.toLowerCase()));
     const makeRx = (kw: string, dsg: string, freq: string, dur: string, instr: string) => {
@@ -295,14 +320,30 @@ export default function ClinicsEmrPage() {
 
     if (key === "htn") {
       setChiefComplaint("متابعة ضغط الدم المرتفع وصداع خفيف صباحاً");
+      setPhysicalExam("Alert, oriented, S1 S2 normal, no murmurs, chest clear bilaterally.");
       setIcd10Code("I10");
       setDiagnosisEn("Essential (primary) hypertension");
       setDiagnosisAr("ارتفاع ضغط الدم الأساسي");
       setTreatmentPlan("تقليل الملح، قياس الضغط يومياً، الالتزام بالعلاج والمتابعة بعد أسبوعين.");
       setPrescriptions([makeRx("Concor", "1 Tablet", "OD (Once daily)", "30 Days", "Morning after breakfast")].filter(Boolean) as PrescriptionItem[]);
       setSelectedLabCodes(["CREAT", "LIPID-LDL"]);
+    } else if (key === "angina") {
+      setChiefComplaint("ألم ضاغط بالصدر مع المجهود ونهجان خفيف");
+      setPhysicalExam("CVS: S1 S2 normal, regular rhythm, no peripheral edema. ECG ordered.");
+      setIcd10Code("I20.9");
+      setDiagnosisEn("Angina pectoris, unspecified");
+      setDiagnosisAr("ذبحة صدرية مستقرة");
+      setTreatmentPlan("تجنب المجهود الشاق، عمل رسم قلب وتحليل Troponin I ودهون، وتقييم القسطرة عند اللزوم.");
+      setPrescriptions(
+        [
+          makeRx("Concor", "1 Tablet", "OD (Once daily)", "30 Days", "After breakfast"),
+          makeRx("Plavix", "1 Tablet", "OD (Once daily)", "30 Days", "After lunch"),
+        ].filter(Boolean) as PrescriptionItem[]
+      );
+      setSelectedLabCodes(["TROP-I", "LIPID-LDL", "CREAT"]);
     } else if (key === "gerd") {
       setChiefComplaint("حرقة بالمعدة وارتجاع مريء خاصة بعد الأكل وليلاً");
+      setPhysicalExam("Abdomen soft, lax, mild epigastric tenderness, no rebound.");
       setIcd10Code("K21.9");
       setDiagnosisEn("Gastro-esophageal reflux disease (GERD)");
       setDiagnosisAr("ارتجاع المريء والتهاب جدار المعدة");
@@ -315,6 +356,7 @@ export default function ClinicsEmrPage() {
       );
     } else if (key === "urti") {
       setChiefComplaint("التهاب بالحلق وكحة وارتفاع خفيف بالحرارة منذ يومين");
+      setPhysicalExam("Pharynx mildly congested, tonsils grade 1, chest clear to auscultation.");
       setIcd10Code("J06.9");
       setDiagnosisEn("Acute upper respiratory infection");
       setDiagnosisAr("عدوى حادة بالجهاز التنفسي العلوي");
@@ -327,12 +369,25 @@ export default function ClinicsEmrPage() {
       );
     } else if (key === "dm") {
       setChiefComplaint("متابعة دورية للسكري من النوع الثاني ومراجعة التراكمي");
+      setPhysicalExam("Alert, feet intact with normal peripheral pulses, no neuropathy signs.");
       setIcd10Code("E11.9");
       setDiagnosisEn("Type 2 diabetes mellitus without complications");
       setDiagnosisAr("السكري من النوع الثاني");
       setTreatmentPlan("نظام غذائي متوازن، مشي 30 دقيقة يومياً، ومتابعة تحليل HbA1c.");
       setPrescriptions([makeRx("Glucophage", "1 Tablet", "OD (Once daily)", "30 Days", "With dinner")].filter(Boolean) as PrescriptionItem[]);
       setSelectedLabCodes(["HBA1C", "FBS", "CREAT"]);
+    } else if (key === "lbp") {
+      setChiefComplaint("آلام أسفل الظهر تزداد مع الجلوس والمجهود");
+      setPhysicalExam("Paraspinal muscle spasm L4-L5, SLR negative bilaterally, intact motor power.");
+      setIcd10Code("M54.5");
+      setDiagnosisEn("Low back pain");
+      setDiagnosisAr("آلام أسفل الظهر");
+      setTreatmentPlan("راحة نسبية، كمادات دافئة، وتجنب حمل الأوزان الثقيلة مع جلسات علاج طبيعي.");
+      setPrescriptions(
+        [makeRx("Panadol", "1 Tablet", "TID (Every 8h)", "7 Days", "After meals")].filter(
+          Boolean
+        ) as PrescriptionItem[]
+      );
     }
   };
 
@@ -363,15 +418,74 @@ export default function ClinicsEmrPage() {
     ? state.radiologyOrders.filter((r) => r.patientId === activePatient.id)
     : [];
 
-  const filteredIcd = ICD10_CATALOG.filter((item) => {
-    const q = icdQuery.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      item.code.toLowerCase().includes(q) ||
-      item.en.toLowerCase().includes(q) ||
-      item.ar.includes(q)
+  const icdCategories = useMemo(
+    () => ["all", ...Array.from(new Set(ICD10_CATALOG.map((item) => item.category)))],
+    []
+  );
+
+  // AI Smart Symptom & Vitals -> ICD-10 Auto-Suggester
+  const aiSuggestedIcd = useMemo(() => {
+    const textNorm = normalizeArabicText(`${chiefComplaint} ${hpi} ${physicalExam}`);
+    const scored: { entry: Icd10Entry; score: number; reason: string }[] = [];
+
+    for (const entry of ICD10_CATALOG) {
+      let score = 0;
+      let reason = "";
+      const kws = entry.keywords ?? [];
+      for (const kw of kws) {
+        const kwNorm = normalizeArabicText(kw);
+        if (kwNorm.length >= 2 && textNorm.includes(kwNorm)) {
+          score += 10;
+          reason = `تطابق مع الشكوى ("${kw}")`;
+        }
+      }
+      if (latestVitals) {
+        if (entry.code === "I10" && latestVitals.bpSystolic >= 140) {
+          score += 12;
+          reason = `ضغط مرتفع (${latestVitals.bpSystolic}/${latestVitals.bpDiastolic})`;
+        }
+        if (entry.code === "E11.65" && (latestVitals.bloodSugar ?? 0) >= 200) {
+          score += 12;
+          reason = `سكر مرتفع (${latestVitals.bloodSugar} mg/dL)`;
+        }
+        if (entry.code === "J06.9" && latestVitals.temperature >= 38) {
+          score += 8;
+          reason = `حرارة مرتفعة (${latestVitals.temperature}°C)`;
+        }
+      }
+      if (score > 0) {
+        scored.push({ entry, score, reason });
+      }
+    }
+
+    return scored.sort((a, b) => b.score - a.score).slice(0, 4);
+  }, [chiefComplaint, hpi, physicalExam, latestVitals]);
+
+  const isOfficialIcdValid = useMemo(
+    () => ICD10_CATALOG.some((item) => item.code.toLowerCase() === icd10Code.trim().toLowerCase()),
+    [icd10Code]
+  );
+
+  const filteredIcd = useMemo(() => {
+    const qNorm = normalizeArabicText(icdQuery);
+    return ICD10_CATALOG.filter((item) => {
+      if (icdCategory !== "all" && item.category !== icdCategory) return false;
+      if (!qNorm) return true;
+      const hay = normalizeArabicText(
+        `${item.code} ${item.en} ${item.ar} ${item.category} ${(item.keywords ?? []).join(" ")}`
+      );
+      return hay.includes(qNorm);
+    }).slice(0, 12);
+  }, [icdQuery, icdCategory]);
+
+  const toggleSecondaryIcd = (entry: Icd10Entry) => {
+    if (entry.code === icd10Code) return;
+    setSecondaryDiagnoses((prev) =>
+      prev.some((x) => x.code === entry.code)
+        ? prev.filter((x) => x.code !== entry.code)
+        : [...prev, entry]
     );
-  }).slice(0, 6);
+  };
 
   const filteredDrugs = state.drugs.filter((d) => {
     const q = drugQuery.trim().toLowerCase();
@@ -642,21 +756,27 @@ export default function ClinicsEmrPage() {
                 >
                   <div className="space-y-4">
                     {/* 1-Click Smart Clinical Templates */}
-                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-2">
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-1.5">
                       <span className="text-xs font-extrabold text-teal-700 dark:text-teal-400 inline-flex items-center gap-1 ml-1">
                         <Sparkles className="w-3.5 h-3.5" />
-                        قوالب كشف سريعة (ضغطة واحدة):
+                        قوالب كشف ذكية (SOAP + ICD-10 + روشتة):
                       </span>
                       {[
-                        { id: "htn", label: "متابعة ضغط (HTN)" },
-                        { id: "dm", label: "متابعة سكري (T2DM)" },
-                        { id: "gerd", label: "ارتجاع مريء (GERD)" },
-                        { id: "urti", label: "نزلة برد / عدوى تنفسية" },
+                        { id: "htn", label: "ضغط (I10)" },
+                        { id: "angina", label: "قلب / ذبحة (I20.9)" },
+                        { id: "dm", label: "سكري (E11.9)" },
+                        { id: "gerd", label: "ارتجاع مريء (K21.9)" },
+                        { id: "urti", label: "عدوى تنفسية (J06.9)" },
+                        { id: "lbp", label: "آلام الظهر (M54.5)" },
                       ].map((tpl) => (
                         <button
                           key={tpl.id}
                           type="button"
-                          onClick={() => applyClinicalTemplate(tpl.id as "htn" | "gerd" | "urti" | "dm")}
+                          onClick={() =>
+                            applyClinicalTemplate(
+                              tpl.id as "htn" | "angina" | "gerd" | "urti" | "dm" | "lbp"
+                            )
+                          }
                           className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-teal-500 hover:text-teal-700 transition cursor-pointer"
                         >
                           ⚡ {tpl.label}
@@ -664,53 +784,295 @@ export default function ClinicsEmrPage() {
                       ))}
                     </div>
 
+                    {/* Smart Chief Complaint + Quick Symptom Chips + HPI */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <div className="flex items-center justify-between mb-1.5">
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between">
                           <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
                             الشكوى الرئيسية (Chief Complaint)
                           </label>
-                          <VoiceDictationButton
-                            lang="ar-EG"
-                            label="إملاء عربي"
-                            onTranscript={(t) =>
-                              setChiefComplaint((prev) => (prev ? `${prev} ${t}` : t))
-                            }
-                          />
+                          {flags.voiceDictation && (
+                            <VoiceDictationButton
+                              lang="ar-EG"
+                              label="إملاء عربي"
+                              onTranscript={(t) =>
+                                setChiefComplaint((prev) => (prev ? `${prev} ${t}` : t))
+                              }
+                            />
+                          )}
                         </div>
                         <textarea
                           rows={2}
                           value={chiefComplaint}
                           onChange={(e) => setChiefComplaint(e.target.value)}
+                          placeholder="اكتب الشكوى ليقترح النظام أكواد ICD-10 تلقائياً..."
                           className={inputCls}
                         />
+                        <div className="flex flex-wrap gap-1">
+                          {[
+                            "ألم بالصدر",
+                            "ضيق تنفس",
+                            "صداع",
+                            "دوخة",
+                            "حموضة وارتجاع",
+                            "ارتفاع حرارة",
+                            "كحة",
+                            "ألم أسفل الظهر",
+                          ].map((sym) => (
+                            <button
+                              key={sym}
+                              type="button"
+                              onClick={() =>
+                                setChiefComplaint((prev) =>
+                                  prev.includes(sym) ? prev : prev ? `${prev}، ${sym}` : sym
+                                )
+                              }
+                              className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-950/50 text-[10.5px] font-bold text-slate-600 dark:text-slate-300 hover:text-teal-700 transition cursor-pointer"
+                            >
+                              + {sym}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                      <div>
+
+                      <div className="space-y-1.5">
                         <label className={labelCls}>تاريخ المرض الحالي (HPI)</label>
                         <textarea
-                          rows={2}
+                          rows={3}
                           value={hpi}
                           onChange={(e) => setHpi(e.target.value)}
-                          placeholder="بداية الأعراض، المدة، العوامل المؤثرة..."
+                          placeholder="بداية الأعراض، المدة، العوامل المؤثرة، العلاجات السابقة..."
                           className={inputCls}
                         />
                       </div>
                     </div>
 
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                          الفحص الإكلينيكي (Physical Examination — English / Arabic)
-                        </label>
-                        {flags.voiceDictation && (
-                          <VoiceDictationButton
-                            lang="en-US"
-                            label="Voice (EN)"
-                            onTranscript={(t) =>
-                              setPhysicalExam((prev) => (prev ? `${prev} ${t}` : t))
-                            }
+                    {/* Smart ICD-10 Coding Engine (Primary + Secondary + AI Auto-Suggestions) */}
+                    <div className="p-4 rounded-2xl bg-teal-50/60 dark:bg-teal-950/25 border-2 border-teal-200 dark:border-teal-800/70 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs sm:text-sm font-black text-teal-950 dark:text-teal-200">
+                            التشخيص الدولي المعتمد (ICD-10-CM Smart Coder)
+                          </span>
+                          {isOfficialIcdValid && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10.5px] font-extrabold">
+                              <ShieldCheck className="w-3 h-3" />
+                              معتمد للتأمين والمطالبات
+                            </span>
+                          )}
+                        </div>
+                        <div className="relative w-full sm:w-72">
+                          <Search className="w-3.5 h-3.5 text-teal-600 absolute right-2.5 top-1/2 -translate-y-1/2" />
+                          <input
+                            type="text"
+                            value={icdQuery}
+                            onChange={(e) => setIcdQuery(e.target.value)}
+                            placeholder="بحث بالكود أو التشخيص عربي/إنجليزي (52 كود)..."
+                            className="w-full rounded-xl border border-teal-300 dark:border-teal-800 bg-white dark:bg-slate-900 pr-8 pl-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-teal-500"
                           />
-                        )}
+                        </div>
+                      </div>
+
+                      {/* AI Auto-Suggested ICD-10 from Chief Complaint & Vitals */}
+                      {aiSuggestedIcd.length > 0 && (
+                        <div className="p-2.5 rounded-xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200 dark:border-indigo-800 space-y-1.5">
+                          <p className="text-[11px] font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                            اقتراحات ذكية لـ ICD-10 بناءً على الشكوى والعلامات الحيوية:
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {aiSuggestedIcd.map(({ entry, reason }) => (
+                              <div
+                                key={entry.code}
+                                className="inline-flex items-center rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 overflow-hidden text-[11px]"
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setIcd10Code(entry.code);
+                                    setDiagnosisEn(entry.en);
+                                    setDiagnosisAr(entry.ar);
+                                  }}
+                                  title={reason}
+                                  className="px-2 py-1 font-bold text-slate-800 dark:text-slate-100 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition cursor-pointer"
+                                >
+                                  <span className="font-mono font-black text-indigo-700 dark:text-indigo-400 ml-1">
+                                    {entry.code}
+                                  </span>
+                                  {entry.ar}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSecondaryIcd(entry)}
+                                  title="إضافة كتشخيص ثانوي مصاحب"
+                                  className="px-1.5 py-1 border-r border-indigo-200 dark:border-indigo-800 text-[10px] font-extrabold text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 cursor-pointer"
+                                >
+                                  + ثانوي
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Specialty Filter Chips */}
+                      <div className="flex flex-wrap gap-1">
+                        {icdCategories.map((cat) => (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setIcdCategory(cat)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                              icdCategory === cat
+                                ? "bg-teal-700 text-white"
+                                : "bg-white/90 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-teal-400"
+                            }`}
+                          >
+                            {cat === "all" ? `كل التخصصات (${ICD10_CATALOG.length})` : cat}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Filtered ICD-10 Results with Primary / +Secondary Actions */}
+                      <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pl-1">
+                        {filteredIcd.map((item) => {
+                          const isPrimary = icd10Code === item.code;
+                          const isSecondary = secondaryDiagnoses.some((s) => s.code === item.code);
+                          return (
+                            <div
+                              key={item.code}
+                              className={`inline-flex items-center rounded-lg border text-xs overflow-hidden transition ${
+                                isPrimary
+                                  ? "bg-teal-700 text-white border-teal-700"
+                                  : isSecondary
+                                  ? "bg-sky-50 dark:bg-sky-950/50 border-sky-400 text-sky-900 dark:text-sky-200"
+                                  : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-400"
+                              }`}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setIcd10Code(item.code);
+                                  setDiagnosisEn(item.en);
+                                  setDiagnosisAr(item.ar);
+                                }}
+                                className="px-2.5 py-1 font-bold cursor-pointer"
+                              >
+                                <span className="font-mono ml-1">{item.code}</span> {item.ar}
+                              </button>
+                              {!isPrimary && (
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSecondaryIcd(item)}
+                                  title="إضافة/إزالة كتشخيص ثانوي مصاحب"
+                                  className="px-1.5 py-1 border-r border-slate-200 dark:border-slate-700 text-[10px] font-extrabold hover:bg-teal-50 dark:hover:bg-teal-950/50 cursor-pointer"
+                                >
+                                  {isSecondary ? "✓ ثانوي" : "+"}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Primary Selected ICD-10 Inputs */}
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-1">
+                        <div>
+                          <label className={labelCls}>كود ICD-10 الرئيسي</label>
+                          <input
+                            value={icd10Code}
+                            onChange={(e) => setIcd10Code(e.target.value)}
+                            className={`${inputCls} font-mono font-black text-teal-800 dark:text-teal-300`}
+                            dir="ltr"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className={labelCls}>التشخيص بالعربية</label>
+                          <input
+                            value={diagnosisAr}
+                            onChange={(e) => setDiagnosisAr(e.target.value)}
+                            className={inputCls}
+                          />
+                        </div>
+                        <div>
+                          <label className={labelCls}>Diagnosis (EN)</label>
+                          <input
+                            value={diagnosisEn}
+                            onChange={(e) => setDiagnosisEn(e.target.value)}
+                            className={`${inputCls} text-xs`}
+                            dir="ltr"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Secondary Comorbidity Diagnoses Bar */}
+                      {secondaryDiagnoses.length > 0 && (
+                        <div className="pt-2 border-t border-teal-200/80 dark:border-teal-800/70 flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] font-extrabold text-slate-600 dark:text-slate-300">
+                            تشخيصات ثانوية / مصاحبة (Secondary ICD-10):
+                          </span>
+                          {secondaryDiagnoses.map((sec) => (
+                            <span
+                              key={sec.code}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-sky-300 dark:border-sky-800 text-[11px] font-bold text-slate-800 dark:text-slate-200"
+                            >
+                              <span className="font-mono text-sky-700 dark:text-sky-400">
+                                {sec.code}
+                              </span>
+                              {sec.ar}
+                              <button
+                                type="button"
+                                onClick={() => toggleSecondaryIcd(sec)}
+                                className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Physical Exam with 1-Click Normal Presets & Collapsible 3D Body Map */}
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                          الفحص الإكلينيكي (Physical Examination)
+                        </label>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {[
+                            {
+                              label: "فحص طبيعي كامل",
+                              text: "Alert, oriented x3. Chest clear bilaterally, S1 S2 normal without murmurs. Abdomen soft, lax, non-tender. No peripheral edema.",
+                            },
+                            {
+                              label: "قلب وصدر طبيعي",
+                              text: "CVS: Normal S1 S2, regular rhythm, no murmurs. Chest: Equal air entry bilaterally, no wheezes or crepitations.",
+                            },
+                            {
+                              label: "بطن طبيعية",
+                              text: "Abdomen soft, lax, non-tender, no organomegaly, normal bowel sounds.",
+                            },
+                          ].map((preset) => (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              onClick={() => setPhysicalExam(preset.text)}
+                              className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-950/50 text-[10.5px] font-bold text-slate-600 dark:text-slate-300 hover:text-teal-700 transition cursor-pointer"
+                            >
+                              ✓ {preset.label}
+                            </button>
+                          ))}
+                          {flags.voiceDictation && (
+                            <VoiceDictationButton
+                              lang="en-US"
+                              label="Voice (EN)"
+                              onTranscript={(t) =>
+                                setPhysicalExam((prev) => (prev ? `${prev} ${t}` : t))
+                              }
+                            />
+                          )}
+                        </div>
                       </div>
                       <textarea
                         rows={2}
@@ -719,78 +1081,37 @@ export default function ClinicsEmrPage() {
                         className={inputCls}
                         dir="ltr"
                       />
-                    </div>
 
-                    {/* 3D Interactive Anatomical Body Pain Map */}
-                    {flags.anatomyBodyMap && (
-                      <BodyPainMap
-                        selectedZones={selectedBodyZones}
-                        onToggleZone={handleToggleBodyZone}
-                      />
-                    )}
-
-                    {/* ICD-10 Picker */}
-                    <div className="p-4 rounded-xl bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-800/70 space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label className="text-xs font-extrabold text-teal-900 dark:text-teal-300">
-                          التشخيص الدولي (ICD-10 Diagnosis Picker)
-                        </label>
-                        <input
-                          type="text"
-                          value={icdQuery}
-                          onChange={(e) => setIcdQuery(e.target.value)}
-                          placeholder="ابحث بالكود أو الاسم (مثال: I10, Diabetes, GERD, ضغط)..."
-                          className="rounded-lg border border-teal-200 dark:border-teal-800 bg-white dark:bg-slate-900 px-3 py-1 text-xs text-slate-900 dark:text-slate-100 w-72 focus:outline-none focus:border-teal-500"
-                        />
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {filteredIcd.map((item) => (
+                      {flags.anatomyBodyMap && (
+                        <div className="pt-1">
                           <button
-                            key={item.code}
                             type="button"
-                            onClick={() => {
-                              setIcd10Code(item.code);
-                              setDiagnosisEn(item.en);
-                              setDiagnosisAr(item.ar);
-                            }}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
-                              icd10Code === item.code
-                                ? "bg-teal-700 text-white border-teal-700"
-                                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-teal-400"
-                            }`}
+                            onClick={() => setShowBodyMap((v) => !v)}
+                            className="inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer"
                           >
-                            <span className="font-mono ml-1">{item.code}</span> {item.ar}
+                            {showBodyMap ? (
+                              <ChevronUp className="w-4 h-4" />
+                            ) : (
+                              <ChevronDown className="w-4 h-4" />
+                            )}
+                            {showBodyMap
+                              ? "إخفاء خريطة الجسم التشريحية 3D"
+                              : `فتح خريطة الجسم التشريحية 3D لتحديد موضع الألم${
+                                  selectedBodyZones.length > 0
+                                    ? ` (${selectedBodyZones.length} مواضع محددة)`
+                                    : ""
+                                }`}
                           </button>
-                        ))}
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                          <label className={labelCls}>كود ICD-10</label>
-                          <input
-                            value={icd10Code}
-                            onChange={(e) => setIcd10Code(e.target.value)}
-                            className={`${inputCls} font-mono font-bold`}
-                            dir="ltr"
-                          />
+                          {showBodyMap && (
+                            <div className="mt-2.5">
+                              <BodyPainMap
+                                selectedZones={selectedBodyZones}
+                                onToggleZone={handleToggleBodyZone}
+                              />
+                            </div>
+                          )}
                         </div>
-                        <div>
-                          <label className={labelCls}>Diagnosis (English)</label>
-                          <input
-                            value={diagnosisEn}
-                            onChange={(e) => setDiagnosisEn(e.target.value)}
-                            className={inputCls}
-                            dir="ltr"
-                          />
-                        </div>
-                        <div>
-                          <label className={labelCls}>التشخيص بالعربية</label>
-                          <input
-                            value={diagnosisAr}
-                            onChange={(e) => setDiagnosisAr(e.target.value)}
-                            className={inputCls}
-                          />
-                        </div>
-                      </div>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
