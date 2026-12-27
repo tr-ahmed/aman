@@ -56,36 +56,41 @@ export function IsometricBedMap3D({
       pillCls: string;
       dotCls: string;
       borderCls: string;
+      stageBg: string;
       imgFilter: string;
     }
   > = {
     available: {
       label: "متاح للتنويم",
-      pillCls: "bg-emerald-600/95 text-white",
-      dotCls: "bg-emerald-300",
+      pillCls: "bg-emerald-600 text-white",
+      dotCls: "bg-emerald-200",
       borderCls: "border-emerald-200 dark:border-emerald-900/70 hover:border-emerald-400",
+      stageBg: "from-emerald-50/70 via-white to-emerald-50/30 dark:from-emerald-950/30 dark:via-slate-900 dark:to-slate-900",
       imgFilter: "",
     },
     occupied: {
       label: "مشغول",
-      pillCls: "bg-teal-700/95 text-white",
-      dotCls: "bg-teal-300 animate-pulse",
+      pillCls: "bg-teal-700 text-white",
+      dotCls: "bg-teal-200 animate-pulse",
       borderCls: "border-teal-300 dark:border-teal-800 hover:border-teal-500",
+      stageBg: "from-teal-50/80 via-white to-sky-50/30 dark:from-teal-950/35 dark:via-slate-900 dark:to-slate-900",
       imgFilter: "",
     },
     cleaning: {
       label: "تحت التعقيم",
-      pillCls: "bg-amber-500/95 text-white",
-      dotCls: "bg-amber-200",
+      pillCls: "bg-amber-500 text-white",
+      dotCls: "bg-amber-100",
       borderCls: "border-amber-200 dark:border-amber-900/70 hover:border-amber-400",
-      imgFilter: "saturate-75 brightness-95",
+      stageBg: "from-amber-50/70 via-white to-amber-50/20 dark:from-amber-950/25 dark:via-slate-900 dark:to-slate-900",
+      imgFilter: "saturate-75",
     },
     maintenance: {
       label: "صيانة",
-      pillCls: "bg-slate-700/95 text-white",
-      dotCls: "bg-slate-300",
+      pillCls: "bg-slate-600 text-white",
+      dotCls: "bg-slate-200",
       borderCls: "border-slate-200 dark:border-slate-700 hover:border-slate-400",
-      imgFilter: "grayscale opacity-80",
+      stageBg: "from-slate-100/80 via-white to-slate-50 dark:from-slate-800/50 dark:via-slate-900 dark:to-slate-900",
+      imgFilter: "grayscale opacity-75",
     },
   };
 
@@ -193,8 +198,8 @@ export function IsometricBedMap3D({
                   const isSelected = bed.id === selectedBedId;
                   const isCriticalUnit = bed.wardType === "icu" || bed.wardType === "nicu";
                   const imageSrc = isCriticalUnit
-                    ? "/beds/bed-icu.jpg"
-                    : "/beds/bed-standard.jpg";
+                    ? "/beds/bed-icu.png"
+                    : "/beds/bed-standard.png";
 
                   return (
                     <div
@@ -208,63 +213,68 @@ export function IsometricBedMap3D({
                           : "shadow-xs"
                       }`}
                     >
-                      {/* Clean Modern Hospital Room Photo Header */}
-                      <div className="relative h-28 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={imageSrc}
-                          alt={bed.wardName}
-                          className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${st.imgFilter}`}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/15 to-transparent" />
-
-                        {/* Top-Right: Bed Code & Ward Tier */}
-                        <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-                          <span className="font-mono text-xs font-black px-2.5 py-0.5 rounded-lg bg-slate-950/85 text-white backdrop-blur-xs">
-                            {bed.bedNumber}
-                          </span>
-                          {bed.wardType === "vip" && (
-                            <span className="inline-flex items-center gap-0.5 text-[10px] font-black px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950">
-                              <Crown className="w-3 h-3" />
-                              VIP
+                      {/* Clean Transparent Photorealistic Bed Cutout Stage */}
+                      <div
+                        className={`relative px-3 pt-2.5 pb-2 bg-gradient-to-b ${st.stageBg} border-b border-slate-100 dark:border-slate-800`}
+                      >
+                        {/* Top Bar: Bed Number + Tier + Status */}
+                        <div className="flex items-center justify-between gap-1.5 mb-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-xs font-black px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-slate-800 text-white">
+                              {bed.bedNumber}
                             </span>
-                          )}
-                          {isCriticalUnit && (
-                            <span className="text-[10px] font-black px-2 py-0.5 rounded-lg bg-rose-600 text-white">
-                              {bed.wardType.toUpperCase()}
-                            </span>
-                          )}
-                        </div>
+                            {bed.wardType === "vip" && (
+                              <span className="inline-flex items-center gap-0.5 text-[10px] font-black px-1.5 py-0.5 rounded-md bg-amber-400 text-slate-950">
+                                <Crown className="w-3 h-3" />
+                                VIP
+                              </span>
+                            )}
+                            {isCriticalUnit && (
+                              <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-rose-600 text-white">
+                                {bed.wardType.toUpperCase()}
+                              </span>
+                            )}
+                          </div>
 
-                        {/* Top-Left: Status Pill + Delete button */}
-                        <div className="absolute top-2.5 left-2.5 flex items-center gap-1">
-                          <span
-                            className={`inline-flex items-center gap-1.5 text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full backdrop-blur-xs ${st.pillCls}`}
-                          >
-                            <span className={`w-1.5 h-1.5 rounded-full ${st.dotCls}`} />
-                            {st.label}
-                          </span>
-                          {bed.status !== "occupied" && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onDeleteBed(bed.id);
-                              }}
-                              title="حذف السرير"
-                              className="p-1 rounded-full bg-slate-950/60 text-white/80 hover:bg-rose-600 hover:text-white transition cursor-pointer"
+                          <div className="flex items-center gap-1">
+                            <span
+                              className={`inline-flex items-center gap-1.5 text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full ${st.pillCls}`}
                             >
-                              <Trash2 className="w-3 h-3" />
-                            </button>
-                          )}
+                              <span className={`w-1.5 h-1.5 rounded-full ${st.dotCls}`} />
+                              {st.label}
+                            </span>
+                            {bed.status !== "occupied" && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onDeleteBed(bed.id);
+                                }}
+                                title="حذف السرير"
+                                className="p-1 rounded-full text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 transition cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </div>
 
-                        {/* Bottom Overlay: Room & Daily Rate */}
-                        <div className="absolute bottom-2 inset-x-2.5 flex items-center justify-between gap-2 text-white text-[11px]">
-                          <span className="font-bold truncate drop-shadow-xs">
+                        {/* Transparent Cutout Bed Visual */}
+                        <div className="h-28 flex items-center justify-center py-1">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={imageSrc}
+                            alt={bed.wardName}
+                            className={`max-h-full max-w-full object-contain drop-shadow-[0_10px_14px_rgba(15,23,42,0.18)] transition-transform duration-300 group-hover:scale-105 ${st.imgFilter}`}
+                          />
+                        </div>
+
+                        {/* Room & Daily Rate Strip */}
+                        <div className="flex items-center justify-between gap-2 text-[11px] pt-1">
+                          <span className="font-bold text-slate-600 dark:text-slate-300 truncate">
                             غرفة {bed.roomNumber} • {bed.wardName}
                           </span>
-                          <span className="font-mono font-extrabold bg-slate-950/60 px-2 py-0.5 rounded-md shrink-0">
+                          <span className="font-mono font-extrabold text-teal-700 dark:text-teal-400 shrink-0">
                             {bed.dailyRate.toLocaleString("en-US")} {currency}
                           </span>
                         </div>
