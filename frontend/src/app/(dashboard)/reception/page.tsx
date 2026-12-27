@@ -1474,20 +1474,21 @@ export default function ReceptionPage() {
       >
         {receiptApt && receiptPatient && (
           <div className="space-y-4">
-            <div className="print-container border-2 border-dashed border-slate-300 rounded-2xl p-5 bg-white text-slate-900 text-center space-y-3">
+            <style>{`@media print { @page { size: 80mm auto; margin: 0; } }`}</style>
+            <div className="thermal-ticket mx-auto w-[300px] max-w-full border-2 border-dashed border-slate-400 rounded-xl p-4 bg-white text-slate-950 text-center space-y-2.5">
               <div className="flex flex-col items-center">
-                <HospitalLogo variant="full" className="w-28 h-22 mb-1.5 shadow-none border-0 p-0" />
-                <p className="text-base font-extrabold text-slate-900">{state.settings.nameAr}</p>
-                <p className="text-[11px] text-slate-500">{state.settings.address}</p>
-                <p className="text-[11px] text-slate-500">الخط الساخن: {state.settings.hotline}</p>
+                <HospitalLogo variant="mark" className="w-12 h-12 mb-1 shadow-none border-0 p-0" />
+                <p className="text-sm font-black text-slate-950 leading-tight">{state.settings.nameAr}</p>
+                <p className="text-[10px] text-slate-600 leading-tight mt-0.5">{state.settings.address}</p>
+                <p className="text-[10px] font-bold text-slate-700">الخط الساخن: {state.settings.hotline}</p>
               </div>
-              <div className="py-3 bg-teal-50 rounded-xl border border-teal-200">
-                <p className="text-xs font-bold text-teal-700">رقم الدور (Queue Ticket)</p>
-                <p className="text-4xl font-black font-mono text-teal-900 mt-1">
+              <div className="py-2 bg-slate-50 rounded-lg border-2 border-slate-900">
+                <p className="text-[10px] font-extrabold text-slate-700">رقم الدور (Queue Ticket)</p>
+                <p className="text-3xl font-black font-mono text-slate-950 mt-0.5">
                   {receiptApt.queueNumber}
                 </p>
               </div>
-              <div className="text-right text-xs space-y-1.5 border-t border-slate-200 pt-3">
+              <div className="text-right text-[11px] space-y-1 border-t border-dashed border-slate-400 pt-2">
                 <div className="flex justify-between">
                   <span className="text-slate-500">اسم المريض:</span>
                   <span className="font-bold text-slate-900">{receiptPatient.fullName}</span>
