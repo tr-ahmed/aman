@@ -4,15 +4,17 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  ChevronDown,
   Eye,
   EyeOff,
   Loader2,
   Moon,
   Sun,
+  Users,
 } from "lucide-react";
 import { useHis } from "@/store/HisContext";
 import { useTheme } from "@/store/ThemeContext";
-import { ROLE_EMAILS, ROLE_HOME_ROUTE, ROLE_LABELS } from "@/data/catalogs";
+import { DEMO_USERS, ROLE_EMAILS, ROLE_HOME_ROUTE, ROLE_LABELS } from "@/data/catalogs";
 import { API_CONFIG, setAuthToken } from "@/services/httpClient";
 import { hisApi } from "@/services/hisApi";
 import type { UserRole } from "@/types/his";
@@ -23,11 +25,20 @@ export default function LoginPage() {
   const { isDark, toggleTheme } = useTheme();
   const router = useRouter();
 
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [selectedRole, setSelectedRole] = useState<UserRole>("admin");
+  const [username, setUsername] = useState(API_CONFIG.useMock ? ROLE_EMAILS.admin : "");
+  const [password, setPassword] = useState(API_CONFIG.useMock ? "123456" : "");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showAccountsDrawer, setShowAccountsDrawer] = useState(false);
+
+  const handleSelectQuickAccount = (role: UserRole) => {
+    setSelectedRole(role);
+    setUsername(ROLE_EMAILS[role]);
+    setPassword("123456");
+    setErrorMsg(null);
+  };
 
   const markAuthenticated = () => {
     try {
@@ -283,8 +294,8 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              {/* Primary Login Button */}
-              <div className="pt-2">
+              {/* Primary Login Button + Optional Quick Accounts Drawer (only before backend is connected) */}
+              <div className="pt-2 space-y-2.5">
                 <button
                   type="submit"
                   disabled={loading}
@@ -299,8 +310,57 @@ export default function LoginPage() {
                     <span>تسجيل الدخول</span>
                   )}
                 </button>
+
+                {API_CONFIG.useMock && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAccountsDrawer((v) => !v)}
+                    className="w-full h-10 rounded-full border border-[#50907C]/35 dark:border-[#50907C]/40 bg-white dark:bg-[#0f1715] hover:bg-[#eff7f4] dark:hover:bg-[#172621] text-[#2c4f44] dark:text-slate-200 font-semibold text-xs transition flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Users className="w-4 h-4 text-[#50907C] dark:text-[#74bda5]" />
+                    <span>اختيار حساب من قائمة الأقسام ({ROLE_LABELS[selectedRole]})</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#50907C]/70 transition-transform duration-200 ${
+                        showAccountsDrawer ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                )}
               </div>
             </form>
+
+            {/* Quick Staff Accounts List (auto-hidden when NEXT_PUBLIC_USE_MOCK=false) */}
+            {API_CONFIG.useMock && showAccountsDrawer && (
+              <div className="mt-3 p-2.5 rounded-2xl bg-[#f4f9f7] dark:bg-[#0a100e] border border-[#50907C]/20 dark:border-[#50907C]/25 grid grid-cols-2 gap-1.5 text-right">
+                {DEMO_USERS.map((u) => {
+                  const active = selectedRole === u.role;
+                  return (
+                    <button
+                      key={u.id}
+                      type="button"
+                      onClick={() => {
+                        handleSelectQuickAccount(u.role);
+                        setShowAccountsDrawer(false);
+                      }}
+                      className={`px-3 py-2 rounded-xl text-right transition cursor-pointer ${
+                        active
+                          ? "bg-[#3f7664] text-white shadow-xs"
+                          : "bg-white dark:bg-[#131f1c] hover:bg-[#e5f2ed] dark:hover:bg-[#1c2e29] text-slate-700 dark:text-slate-200"
+                      }`}
+                    >
+                      <p className="text-[11px] font-bold truncate">{ROLE_LABELS[u.role]}</p>
+                      <p
+                        className={`text-[10px] truncate ${
+                          active ? "text-[#d6eee6]" : "text-slate-400"
+                        }`}
+                      >
+                        {u.name}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Bottom Support Line with Logo Crimson Hotline Accent */}
             <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
