@@ -634,36 +634,52 @@ export default function ReportsPage() {
     <div className="report-print-root space-y-6">
       <style>{`@media print { @page { size: A4 ${printOrientation}; margin: 0; } }`}</style>
 
-      {/* Official Centered Print Header (Logo Top Center + Hospital Name + Report Title Center) */}
-      <div className="print-only pb-3 mb-4 border-b-2 border-slate-900 text-center space-y-2">
-        <div className="flex flex-col items-center justify-center">
-          <HospitalLogo variant="mark" className="w-16 h-16 p-0.5 mb-1 shadow-none border-0" />
-          <h2 className="text-xl font-black text-slate-950 leading-tight">
-            {state.settings.nameAr}
-          </h2>
-          <p className="text-xs font-bold text-slate-700">{state.settings.nameEn}</p>
-          <p className="text-[10.5px] text-slate-600 mt-0.5">
-            {state.settings.address} • الخط الساخن: {state.settings.hotline} • ترخيص:{" "}
-            {state.settings.licenseNumber}
-          </p>
-        </div>
+      {/* Balanced 3-Column Compact Official Print Header (Logo & Report Title Centered + Info Left/Right) */}
+      <div className="print-only pb-2.5 mb-3 border-b-2 border-slate-900">
+        <div className="grid grid-cols-12 items-center gap-3">
+          {/* Right: Hospital Identity */}
+          <div className="col-span-4 text-right space-y-0.5">
+            <h2 className="text-base font-black text-slate-950 leading-tight">
+              {state.settings.nameAr}
+            </h2>
+            <p className="text-[11px] font-bold text-slate-700">{state.settings.nameEn}</p>
+            <p className="text-[10px] text-slate-600 leading-tight">{state.settings.address}</p>
+            <p className="text-[10px] font-bold text-slate-700">
+              الخط الساخن: {state.settings.hotline} • ترخيص: {state.settings.licenseNumber}
+            </p>
+          </div>
 
-        <div className="inline-block px-6 py-1.5 rounded-md border-[1.5px] border-slate-900 bg-slate-50">
-          <h3 className="text-base font-black text-slate-950">{activeTabMeta.label}</h3>
-        </div>
+          {/* Center: Hospital Logo + Report Title */}
+          <div className="col-span-4 flex flex-col items-center justify-center text-center space-y-1">
+            <HospitalLogo variant="mark" className="w-12 h-12 p-0 shadow-none border-0" />
+            <div className="px-4 py-1 rounded-md border-[1.5px] border-slate-900 bg-slate-50 w-full">
+              <h3 className="text-xs font-black text-slate-950 leading-snug">
+                {activeTabMeta.label}
+              </h3>
+            </div>
+          </div>
 
-        <div className="flex items-center justify-center flex-wrap gap-x-6 gap-y-1 text-[11px] font-bold text-slate-700 pt-1">
-          <span>الفترة: {periodLabel}</span>
-          <span>•</span>
-          <span>القسم: {selectedDeptObj?.nameAr ?? "جميع الأقسام"}</span>
-          <span>•</span>
-          <span>
-            تاريخ الطباعة: <span className="font-mono">{reportDateStr}</span>
-          </span>
-          <span>•</span>
-          <span>
-            التنسيق: A4 {printOrientation === "landscape" ? "أفقي تلقائي" : "رأسي"}
-          </span>
+          {/* Left: Structured Report Metadata Box */}
+          <div className="col-span-4">
+            <div className="border border-slate-900 rounded-sm p-2 text-[10px] space-y-1 bg-white">
+              <div className="flex items-center justify-between gap-2 border-b border-dotted border-slate-400 pb-0.5">
+                <span className="font-bold text-slate-600">الفترة الزمنية:</span>
+                <span className="font-extrabold text-slate-950">{periodLabel}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-b border-dotted border-slate-400 pb-0.5">
+                <span className="font-bold text-slate-600">القسم / النطاق:</span>
+                <span className="font-extrabold text-slate-950">
+                  {selectedDeptObj?.nameAr ?? "جميع الأقسام"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-slate-600">تاريخ الطباعة:</span>
+                <span className="font-mono font-extrabold text-slate-950" dir="ltr">
+                  {reportDateStr}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
