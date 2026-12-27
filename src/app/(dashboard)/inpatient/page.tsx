@@ -4,10 +4,12 @@ import React, { useMemo, useState } from "react";
 import {
   ArrowLeftRight,
   BedDouble,
+  Box,
   Building2,
   CheckCircle2,
   ClipboardCheck,
   FileText,
+  LayoutGrid,
   LogOut,
   Pill,
   Plus,
@@ -19,6 +21,7 @@ import {
 import { useHis } from "@/store/HisContext";
 import { useFeatureFlags } from "@/store/FeatureFlagsContext";
 import { SmartPatientPicker } from "@/components/patients/SmartPatientPicker";
+import { IsometricBedMap3D } from "@/components/inpatient/IsometricBedMap3D";
 import type { Bed, DietaryOrderType, WardType } from "@/types/his";
 import { OfficialHospitalForm } from "@/components/print/OfficialHospitalForm";
 import { scanHospitalDeteriorationRadar } from "@/utils/news2SepsisEngine";
@@ -67,6 +70,7 @@ export default function InpatientPage() {
   const [wardFilter, setWardFilter] = useState<"all" | WardType>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | Bed["status"]>("all");
   const [bedSearch, setBedSearch] = useState("");
+  const [bedMapMode, setBedMapMode] = useState<"3d" | "2d">("3d");
   const [selectedBedId, setSelectedBedId] = useState<string>(
     state.beds.find((b) => b.status === "occupied")?.id ?? state.beds[0]?.id ?? ""
   );
@@ -332,12 +336,63 @@ export default function InpatientPage() {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        {/* Floor-by-Floor Visual Bed Map */}
+        {/* Floor-by-Floor Visual Bed Map (3D Isometric / 2D Grid) */}
         <Card
-          title="خريطة الأسرة التفاعلية حسب الأدوار (Floor-by-Floor Bed Map)"
+          title={
+            bedMapMode === "3d"
+              ? "خريطة الأسرة التفاعلية ثلاثية الأبعاد (3D Architectural Bed Map)"
+              : "خريطة الأسرة حسب الأدوار (2D Grid)"
+          }
           className="xl:col-span-6"
+          action={
+            <div className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-0.5">
+              <button
+                type="button"
+                onClick={() => setBedMapMode("3d")}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer ${
+                  bedMapMode === "3d"
+                    ? "bg-teal-600 text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-300"
+                }`}
+              >
+                <Box className="w-3.5 h-3.5" />
+                عرض 3D
+              </button>
+              <button
+                type="button"
+                onClick={() => setBedMapMode("2d")}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition cursor-pointer ${
+                  bedMapMode === "2d"
+                    ? "bg-teal-600 text-white shadow-xs"
+                    : "text-slate-600 dark:text-slate-300"
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                شبكة 2D
+              </button>
+            </div>
+          }
         >
-          <div className="space-y-5">
+          {bedMapMode === "3d" ? (
+            bedsByFloor.length > 0 ? (
+              <IsometricBedMap3D
+                floors={bedsByFloor}
+                admissions={state.admissions}
+                patients={state.patients}
+                currency={state.settings.currency}
+                selectedBedId={selectedBedId}
+                onSelectBed={setSelectedBedId}
+                onAdmitBed={openAdmitModal}
+                onMarkAvailable={(bedId) => updateBedStatus(bedId, "available")}
+                onDeleteBed={deleteBed}
+              />
+            ) : (
+              <p className="py-8 text-center text-xs text-slate-400">
+                لا توجد أسرة مطابقة لمعايير التصفية الحالية
+              </p>
+            )
+          ) : (
+            <div className="space-y-5">
             {bedsByFloor.map((floorGroup) => (
               <div key={floorGroup.floor} className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200 dark:border-slate-800">
@@ -478,6 +533,7 @@ export default function InpatientPage() {
               </p>
             )}
           </div>
+          )}
         </Card>
 
         {/* Active Inpatient Chart: MAR & Progress Notes */}
