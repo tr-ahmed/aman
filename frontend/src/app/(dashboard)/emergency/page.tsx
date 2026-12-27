@@ -343,7 +343,15 @@ export default function EmergencyPage() {
                   <div className="flex items-center gap-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={er.triageLevel <= 2 ? "/beds/bed-icu.png" : "/beds/bed-standard.png"}
+                      src={
+                        er.status === "discharged"
+                          ? er.triageLevel <= 2
+                            ? "/beds/bed-icu.png"
+                            : "/beds/bed-standard.png"
+                          : er.triageLevel <= 2
+                          ? "/beds/bed-icu-occupied.png"
+                          : "/beds/bed-standard-occupied.png"
+                      }
                       alt={er.bedNumber}
                       className="h-12 w-20 object-contain shrink-0 drop-shadow-[0_4px_6px_rgba(15,23,42,0.14)]"
                     />

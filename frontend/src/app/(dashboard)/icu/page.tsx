@@ -202,8 +202,8 @@ export default function IcuPage() {
                   </p>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/beds/bed-icu.png"
-                    alt={bed?.wardName ?? "سرير العناية المركزة"}
+                    src="/beds/bed-icu-occupied.png"
+                    alt={bed?.wardName ?? "سرير العناية المركزة — مشغول"}
                     className="h-14 w-24 object-contain shrink-0 drop-shadow-[0_6px_8px_rgba(15,23,42,0.16)]"
                   />
                 </div>

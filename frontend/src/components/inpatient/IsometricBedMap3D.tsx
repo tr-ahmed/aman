@@ -197,8 +197,13 @@ export function IsometricBedMap3D({
                     : 0;
                   const isSelected = bed.id === selectedBedId;
                   const isCriticalUnit = bed.wardType === "icu" || bed.wardType === "nicu";
+                  const isOccupied = bed.status === "occupied";
                   const imageSrc = isCriticalUnit
-                    ? "/beds/bed-icu.png"
+                    ? isOccupied
+                      ? "/beds/bed-icu-occupied.png"
+                      : "/beds/bed-icu.png"
+                    : isOccupied
+                    ? "/beds/bed-standard-occupied.png"
                     : "/beds/bed-standard.png";
 
                   return (

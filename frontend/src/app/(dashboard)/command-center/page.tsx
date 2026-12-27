@@ -270,7 +270,14 @@ export default function HospitalCommandCenterPage() {
             : "bg-slate-100/80 dark:bg-slate-800/70 border-slate-300 dark:border-slate-700";
 
     const isCriticalUnit = bed.wardType === "icu" || bed.wardType === "nicu";
-    const bedImgSrc = isCriticalUnit ? "/beds/bed-icu.png" : "/beds/bed-standard.png";
+    const isOccupied = bed.status === "occupied";
+    const bedImgSrc = isCriticalUnit
+      ? isOccupied
+        ? "/beds/bed-icu-occupied.png"
+        : "/beds/bed-icu.png"
+      : isOccupied
+      ? "/beds/bed-standard-occupied.png"
+      : "/beds/bed-standard.png";
     const imgFilter =
       bed.status === "maintenance"
         ? "grayscale opacity-70"

@@ -452,7 +452,11 @@ export default function InpatientPage() {
                             <img
                               src={
                                 bed.wardType === "icu" || bed.wardType === "nicu"
-                                  ? "/beds/bed-icu.png"
+                                  ? bed.status === "occupied"
+                                    ? "/beds/bed-icu-occupied.png"
+                                    : "/beds/bed-icu.png"
+                                  : bed.status === "occupied"
+                                  ? "/beds/bed-standard-occupied.png"
                                   : "/beds/bed-standard.png"
                               }
                               alt={bed.wardName}
