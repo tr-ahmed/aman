@@ -199,6 +199,16 @@ body {
     overflow: visible !important;
   }
 
+  .report-print-root h3 {
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+  }
+
+  .report-print-root h3 + p {
+    font-size: 10px !important;
+    margin-top: 1px !important;
+  }
+
   .report-print-root table {
     width: 100% !important;
     border-collapse: collapse !important;
