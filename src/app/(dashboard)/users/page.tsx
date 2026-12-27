@@ -226,7 +226,7 @@ export default function UsersAndRolesPage() {
           <>
             <button type="button" onClick={toggleRbacStrictMode} className={btnSecondary}>
               <Lock className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              {rbacStrictMode ? "تقييد الصلاحيات: مفعّل ✓" : "تقييد الصلاحيات: مفتوح (ديمو)"}
+              {rbacStrictMode ? "تقييد الصلاحيات: مفعّل ✓" : "تقييد الصلاحيات: مفتوح"}
             </button>
             {tab === "users" ? (
               <button type="button" onClick={openAddUser} className={btnPrimary}>

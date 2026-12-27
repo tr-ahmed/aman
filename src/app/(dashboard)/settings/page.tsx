@@ -389,7 +389,7 @@ export default function SettingsPage() {
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
                   <p className="text-slate-500 dark:text-slate-400">وضع التشغيل الحالي:</p>
                   <Badge variant={API_CONFIG.useMock ? "amber" : "emerald"}>
-                    {API_CONFIG.useMock ? "وضع الديمو التفاعلي (Local Mock)" : "متصل بـ .NET Web API"}
+                    {API_CONFIG.useMock ? "التخزين المحلي (بانتظار ربط الخادم)" : "متصل بـ .NET Web API"}
                   </Badge>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
@@ -732,7 +732,7 @@ export default function SettingsPage() {
           action={
             <button type="button" onClick={toggleRbacStrictMode} className={btnSecondary}>
               <Shield className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-              {rbacStrictMode ? "تقييد الصلاحيات: مفعّل ✓" : "تقييد الصلاحيات: مفتوح (ديمو)"}
+              {rbacStrictMode ? "تقييد الصلاحيات: مفعّل ✓" : "تقييد الصلاحيات: مفتوح"}
             </button>
           }
         >

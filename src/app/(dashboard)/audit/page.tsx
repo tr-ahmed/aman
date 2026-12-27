@@ -353,7 +353,7 @@ export default function AuditPage() {
       status: API_CONFIG.useMock ? "warn" : "pass",
       score: API_CONFIG.useMock ? 80 : 100,
       summary: API_CONFIG.useMock
-        ? `يعمل بوضع العرض التفاعلي (Local Demo Mode) • سجل التدقيق يسجل حتى 300 حدث لحظياً.`
+        ? `وضع التخزين المحلي (بانتظار ربط الخادم) • سجل التدقيق يسجل حتى 300 حدث لحظياً.`
         : `متصل بالخادم الفعلي: ${API_CONFIG.baseUrl}`,
       recommendation: API_CONFIG.useMock
         ? "عند الانتقال للإنتاج اضبط NEXT_PUBLIC_USE_MOCK=false وربط قاعدة البيانات."

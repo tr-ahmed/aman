@@ -271,7 +271,7 @@ export function OfflineSyncIndicator({
                   ) : (
                     <>
                       <WifiOff className="w-4 h-4" />
-                      <span>اختبار وضع انقطاع الإنترنت (Demo Offline)</span>
+                      <span>اختبار وضع عدم الاتصال بالشبكة</span>
                     </>
                   )}
                 </button>

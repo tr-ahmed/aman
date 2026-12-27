@@ -67,8 +67,20 @@ async function request<T>(
   const payload = (await res.json().catch(() => null)) as ApiResponse<T> | null;
 
   if (!res.ok) {
+    if (res.status === 401 && typeof window !== "undefined") {
+      setAuthToken(null);
+      try {
+        window.sessionStorage.removeItem("aman_his_auth");
+        window.localStorage.removeItem("aman_his_auth");
+      } catch {
+        // ignore
+      }
+      if (!window.location.pathname.startsWith("/login")) {
+        window.dispatchEvent(new CustomEvent("aman-his-unauthorized"));
+      }
+    }
     throw new HttpApiError(
-      payload?.message ?? `ASP.NET API Error (${res.status})`,
+      payload?.message ?? `API Error (${res.status})`,
       res.status,
       payload?.errors
     );

@@ -4,17 +4,15 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
-  ChevronDown,
   Eye,
   EyeOff,
   Loader2,
   Moon,
   Sun,
-  Users,
 } from "lucide-react";
 import { useHis } from "@/store/HisContext";
 import { useTheme } from "@/store/ThemeContext";
-import { DEMO_USERS, ROLE_EMAILS, ROLE_HOME_ROUTE, ROLE_LABELS } from "@/data/catalogs";
+import { ROLE_EMAILS, ROLE_HOME_ROUTE, ROLE_LABELS } from "@/data/catalogs";
 import { API_CONFIG, setAuthToken } from "@/services/httpClient";
 import { hisApi } from "@/services/hisApi";
 import type { UserRole } from "@/types/his";
@@ -25,13 +23,11 @@ export default function LoginPage() {
   const { isDark, toggleTheme } = useTheme();
   const router = useRouter();
 
-  const [selectedRole, setSelectedRole] = useState<UserRole>("admin");
-  const [username, setUsername] = useState(ROLE_EMAILS.admin);
-  const [password, setPassword] = useState("••••••••••");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [showRolesDrawer, setShowRolesDrawer] = useState(false);
 
   const markAuthenticated = () => {
     try {
@@ -40,12 +36,6 @@ export default function LoginPage() {
     } catch {
       // ignore
     }
-  };
-
-  const handleSelectRole = (role: UserRole) => {
-    setSelectedRole(role);
-    setUsername(ROLE_EMAILS[role]);
-    setErrorMsg(null);
   };
 
   const handleForgotPassword = () => {
@@ -92,14 +82,53 @@ export default function LoginPage() {
       return;
     }
 
+    const cleanUser = username.trim().toLowerCase();
+    if (!cleanUser || !password.trim()) {
+      setErrorMsg("يرجى إدخال اسم المستخدم وكلمة المرور.");
+      return;
+    }
+
+    // Resolve matching account from systemUsers or ROLE_EMAILS until live backend is connected
+    const matchedSysUser = state.systemUsers.find(
+      (u) =>
+        u.email.toLowerCase() === cleanUser ||
+        u.username.toLowerCase() === cleanUser
+    );
+    const matchedRoleEntry = (Object.entries(ROLE_EMAILS) as [UserRole, string][]).find(
+      ([r, email]) => email.toLowerCase() === cleanUser || r === cleanUser
+    );
+
+    if (!matchedSysUser && !matchedRoleEntry) {
+      setErrorMsg("حساب المستخدم غير مسجل — تأكد من البريد الإلكتروني أو اسم المستخدم.");
+      return;
+    }
+
+    if (matchedSysUser && !matchedSysUser.isActive) {
+      setErrorMsg("هذا الحساب موقوف حالياً — يرجى مراجعة مدير النظام.");
+      return;
+    }
+
+    const resolvedRole: UserRole =
+      (matchedSysUser?.roleId as UserRole) ?? matchedRoleEntry?.[0] ?? "admin";
+
     markAuthenticated();
-    switchUserByRole(selectedRole);
+    if (matchedSysUser) {
+      setCurrentUser({
+        id: matchedSysUser.id,
+        name: matchedSysUser.fullName,
+        title: matchedSysUser.title,
+        role: resolvedRole,
+        departmentId: matchedSysUser.departmentId,
+      });
+    } else {
+      switchUserByRole(resolvedRole);
+    }
     notify(
       "success",
-      "مرحباً بك في نظام إدارة المستشفى",
-      `${state.settings.nameAr} — ${ROLE_LABELS[selectedRole]}`
+      `مرحباً بك في ${state.settings.nameAr}`,
+      ROLE_LABELS[resolvedRole]
     );
-    router.push(ROLE_HOME_ROUTE[selectedRole]);
+    router.push(ROLE_HOME_ROUTE[resolvedRole] ?? "/");
   };
 
   return (
@@ -254,8 +283,8 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              {/* Primary Logo-Green Pill Button + Secondary Outlined Pill Button */}
-              <div className="pt-2 space-y-2.5">
+              {/* Primary Login Button */}
+              <div className="pt-2">
                 <button
                   type="submit"
                   disabled={loading}
@@ -264,67 +293,14 @@ export default function LoginPage() {
                   {loading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>جاري التحقق...</span>
+                      <span>جاري التحقق من البيانات...</span>
                     </>
                   ) : (
-                    <span>
-                      {API_CONFIG.useMock
-                        ? `تسجيل الدخول — ${ROLE_LABELS[selectedRole]}`
-                        : "تسجيل الدخول"}
-                    </span>
+                    <span>تسجيل الدخول</span>
                   )}
                 </button>
-
-                {API_CONFIG.useMock && (
-                  <button
-                    type="button"
-                    onClick={() => setShowRolesDrawer((v) => !v)}
-                    className="w-full h-11 rounded-full border border-[#50907C]/35 dark:border-[#50907C]/40 bg-white dark:bg-[#0f1715] hover:bg-[#eff7f4] dark:hover:bg-[#172621] text-[#2c4f44] dark:text-slate-200 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Users className="w-4 h-4 text-[#50907C] dark:text-[#74bda5]" />
-                    <span>تبديل الدور: {ROLE_LABELS[selectedRole]}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#50907C]/70 transition-transform duration-200 ${
-                        showRolesDrawer ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                )}
               </div>
             </form>
-
-            {/* Expandable Compact Role Picker */}
-            {API_CONFIG.useMock && showRolesDrawer && (
-              <div className="mt-3 p-2.5 rounded-2xl bg-[#f4f9f7] dark:bg-[#0a100e] border border-[#50907C]/20 dark:border-[#50907C]/25 grid grid-cols-2 gap-1.5 text-right">
-                {DEMO_USERS.map((u) => {
-                  const active = selectedRole === u.role;
-                  return (
-                    <button
-                      key={u.id}
-                      type="button"
-                      onClick={() => {
-                        handleSelectRole(u.role);
-                        setShowRolesDrawer(false);
-                      }}
-                      className={`px-3 py-2 rounded-xl text-right transition cursor-pointer ${
-                        active
-                          ? "bg-[#3f7664] text-white shadow-xs"
-                          : "bg-white dark:bg-[#131f1c] hover:bg-[#e5f2ed] dark:hover:bg-[#1c2e29] text-slate-700 dark:text-slate-200"
-                      }`}
-                    >
-                      <p className="text-[11px] font-bold truncate">{ROLE_LABELS[u.role]}</p>
-                      <p
-                        className={`text-[10px] truncate ${
-                          active ? "text-[#d6eee6]" : "text-slate-400"
-                        }`}
-                      >
-                        {u.name}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
 
             {/* Bottom Support Line with Logo Crimson Hotline Accent */}
             <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">

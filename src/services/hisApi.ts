@@ -251,6 +251,35 @@ export const hisApi = {
       httpClient.patch<RoleDefinition>(`/roles/${id}/routes`, { allowedRoutes }),
     delete: (id: string) => httpClient.delete<void>(`/roles/${id}`),
   },
+  accounting: {
+    listJournalEntries: (params?: ApiQueryParams) =>
+      httpClient.get<unknown[]>("/accounting/journal-entries", params),
+    createJournalEntry: (dto: {
+      date: string;
+      description: string;
+      department: string;
+      lines: Array<{ accountCode: string; accountName: string; debit: number; credit: number; note?: string }>;
+    }) => httpClient.post<unknown>("/accounting/journal-entries", dto),
+    listReceivables: () => httpClient.get<unknown>("/accounting/receivables"),
+  },
+  maintenance: {
+    listTickets: (params?: ApiQueryParams) => httpClient.get<unknown[]>("/maintenance/tickets", params),
+    createTicket: (dto: {
+      location: string;
+      category: string;
+      title: string;
+      description: string;
+      priority: string;
+      assignedTo: string;
+    }) => httpClient.post<unknown>("/maintenance/tickets", dto),
+    updateTicketStatus: (id: string, status: string) =>
+      httpClient.patch<unknown>(`/maintenance/tickets/${id}/status`, { status }),
+  },
+  adminForms: {
+    listVouchers: (params?: ApiQueryParams) => httpClient.get<unknown[]>("/admin-forms/vouchers", params),
+    createVoucher: (dto: Record<string, unknown>) =>
+      httpClient.post<unknown>("/admin-forms/vouchers", dto),
+  },
   reports: {
     ledger: (
       type: "invoices" | "appointments" | "admissions" | "surgeries" | "diagnostics" | "pharmacy" | "patients",

@@ -32,13 +32,11 @@ import {
   PanelRightOpen,
   Pill,
   Radio,
-  RotateCcw,
   ScanLine,
   Scissors,
   Search,
   Settings,
   Shield,
-  ShieldOff,
   Siren,
   Stethoscope,
   Sun,
@@ -51,11 +49,11 @@ import { useHis } from "@/store/HisContext";
 import { useTheme } from "@/store/ThemeContext";
 import { useFeatureFlags } from "@/store/FeatureFlagsContext";
 import {
-  DEMO_USERS,
   ROLE_HOME_ROUTE,
   ROLE_LABELS,
   canRoleAccessRoute,
 } from "@/data/catalogs";
+import { API_CONFIG } from "@/services/httpClient";
 import type { UserRole } from "@/types/his";
 import { HospitalLogo } from "@/components/brand/HospitalLogo";
 import { CommandPalette } from "@/components/layout/CommandPalette";
@@ -393,12 +391,10 @@ function MobileBottomNav({
 function RouteGuard({
   role,
   rbacStrictMode,
-  onUnlockAll,
   children,
 }: {
   role: UserRole;
   rbacStrictMode: boolean;
-  onUnlockAll: () => void;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -414,12 +410,12 @@ function RouteGuard({
       </div>
       <div>
         <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-50">
-          هذا القسم خارج صلاحيات دورك الحالي
+          صلاحية محدودة — هذا القسم غير مصرح لدورك الحالي
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-          أنت تتصفح النظام الآن بصلاحية{" "}
-          <strong className="text-teal-700 dark:text-teal-400">{ROLE_LABELS[role]}</strong>. يمكنك
-          العودة لمساحة عملك أو تفعيل وضع التصفح الحر للديمو من القائمة الجانبية.
+          حسابك الحالي مسجل بصلاحية{" "}
+          <strong className="text-teal-700 dark:text-teal-400">{ROLE_LABELS[role]}</strong>. يرجى
+          العودة لمساحة عملك أو التواصل مع مدير النظام لتعديل الصلاحيات.
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
@@ -429,14 +425,6 @@ function RouteGuard({
         >
           العودة لقسم {ROLE_LABELS[role]}
         </Link>
-        <button
-          type="button"
-          onClick={onUnlockAll}
-          className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer"
-        >
-          <ShieldOff className="w-4 h-4 text-amber-500" />
-          فتح جميع الأقسام (وضع الديمو)
-        </button>
       </div>
     </div>
   );
@@ -446,12 +434,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const {
     state,
     rbacStrictMode,
-    toggleRbacStrictMode,
-    setRbacStrictMode,
     toasts,
     dismissToast,
-    switchUserByRole,
-    resetDemoData,
     logout,
   } = useHis();
   const { isDark, toggleTheme } = useTheme();
@@ -515,6 +499,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       setAuthReady(true);
     });
   }, [router]);
+
+  useEffect(() => {
+    const onUnauthorized = () => {
+      logout();
+      router.replace("/login");
+    };
+    window.addEventListener("aman-his-unauthorized", onUnauthorized);
+    return () => window.removeEventListener("aman-his-unauthorized", onUnauthorized);
+  }, [logout, router]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -760,74 +753,31 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           />
         </Suspense>
 
-        {/* Bottom Demo & RBAC Control */}
+        {/* Bottom Production Status Footer */}
         <div
           className={`border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-950/50 shrink-0 ${
-            sidebarCollapsed ? "lg:p-2 p-3 space-y-2" : "p-3 space-y-2"
+            sidebarCollapsed ? "lg:p-2 p-3" : "p-3"
           }`}
         >
           <div
             className={`flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1.5 ${
-              sidebarCollapsed ? "lg:hidden" : ""
+              sidebarCollapsed ? "lg:justify-center" : ""
             }`}
           >
             <span className="flex items-center gap-1.5 font-bold">
-              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-              وضع الديمو التفاعلي
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <span className={sidebarCollapsed ? "lg:hidden" : ""}>
+                {API_CONFIG.useMock ? "جاهز لربط الخادم" : "متصل بالخادم"}
+              </span>
             </span>
-            <span className="font-mono text-[10px] text-teal-700/70 dark:text-teal-400/70 font-bold">
+            <span
+              className={`font-mono text-[10px] text-teal-700/70 dark:text-teal-400/70 font-bold ${
+                sidebarCollapsed ? "lg:hidden" : ""
+              }`}
+            >
               HIS v2.0
             </span>
           </div>
-
-          {state.currentUser.role !== "admin" && (
-            <button
-              type="button"
-              onClick={toggleRbacStrictMode}
-              title={
-                rbacStrictMode
-                  ? "صلاحيات الدور فقط (اضغط لفتح الكل)"
-                  : "عرض جميع الأقسام (اضغط للتقييد)"
-              }
-              className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-full border text-xs font-bold transition cursor-pointer ${
-                sidebarCollapsed ? "lg:px-0 px-3" : "px-3"
-              } ${
-                rbacStrictMode
-                  ? "border-teal-200 dark:border-teal-800 bg-teal-50/80 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300"
-                  : "border-amber-200 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300"
-              }`}
-            >
-              {rbacStrictMode ? (
-                <>
-                  <Shield className="w-3.5 h-3.5 shrink-0" />
-                  <span className={sidebarCollapsed ? "lg:hidden" : ""}>
-                    صلاحيات الدور فقط
-                  </span>
-                </>
-              ) : (
-                <>
-                  <ShieldOff className="w-3.5 h-3.5 shrink-0" />
-                  <span className={sidebarCollapsed ? "lg:hidden" : ""}>
-                    عرض جميع الأقسام
-                  </span>
-                </>
-              )}
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={resetDemoData}
-            title="إعادة ضبط بيانات الديمو"
-            className={`w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600 transition cursor-pointer ${
-              sidebarCollapsed ? "lg:px-0 px-3" : "px-3"
-            }`}
-          >
-            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-            <span className={sidebarCollapsed ? "lg:hidden" : ""}>
-              إعادة ضبط بيانات الديمو
-            </span>
-          </button>
         </div>
       </aside>
 
@@ -1017,7 +967,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               {quickAction.label}
             </Link>
 
-            {/* Demo Role Switcher */}
+            {/* Authenticated User Profile Menu */}
             <div className="relative">
               <button
                 type="button"
@@ -1044,60 +994,49 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     className="fixed inset-0 z-40"
                     onClick={() => setRoleMenuOpen(false)}
                   />
-                  <div className="fixed sm:absolute left-4 sm:left-0 right-4 sm:right-auto top-[84px] sm:top-auto sm:mt-2.5 sm:w-80 bg-white dark:bg-slate-900 rounded-3xl border border-teal-100 dark:border-slate-700 shadow-2xl py-2 z-50">
-                    <div className="px-4 py-2.5 border-b border-slate-100 dark:border-slate-800">
-                      <p className="text-xs font-extrabold text-slate-900 dark:text-slate-100">
-                        تبديل الدور السريع (10 أدوار وظيفية)
+                  <div className="fixed sm:absolute left-4 sm:left-0 right-4 sm:right-auto top-[84px] sm:top-auto sm:mt-2.5 sm:w-72 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl py-2 z-50">
+                    <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 space-y-1">
+                      <p className="text-sm font-extrabold text-slate-900 dark:text-slate-100 truncate">
+                        {state.currentUser.name}
                       </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        ينقلك مباشرة لمساحة عمل القسم بصلاحياته الكاملة
+                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                        {state.currentUser.title}
                       </p>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                        <Shield className="w-3 h-3" />
+                        {ROLE_LABELS[state.currentUser.role]}
+                      </span>
                     </div>
-                    <div className="max-h-80 overflow-y-auto py-1">
-                      {DEMO_USERS.map((u) => {
-                        const active = u.role === state.currentUser.role;
-                        return (
-                          <button
-                            key={u.id}
-                            type="button"
-                            onClick={() => {
-                              switchUserByRole(u.role);
-                              setRoleMenuOpen(false);
-                              router.push(ROLE_HOME_ROUTE[u.role]);
-                            }}
-                            className={`w-full px-4 py-2 text-right flex items-center justify-between gap-2 hover:bg-teal-50/60 dark:hover:bg-slate-800/80 transition cursor-pointer ${
-                              active ? "bg-teal-50/90 dark:bg-teal-950/60" : ""
-                            }`}
-                          >
-                            <div className="min-w-0">
-                              <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
-                                {u.name}
-                              </p>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                {u.title}
-                              </p>
-                            </div>
-                            <span
-                              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
-                                active
-                                  ? "bg-gradient-to-l from-[#14b8a6] to-[#0f766e] text-white"
-                                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
-                              }`}
-                            >
-                              {ROLE_LABELS[u.role]}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div className="border-t border-slate-100 dark:border-slate-800 pt-1.5 px-2.5">
+
+                    {state.currentUser.role === "admin" && (
+                      <div className="p-1.5 border-b border-slate-100 dark:border-slate-800 space-y-0.5">
+                        <Link
+                          href="/users"
+                          onClick={() => setRoleMenuOpen(false)}
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                        >
+                          <Users className="w-3.5 h-3.5 text-teal-600" />
+                          إدارة المستخدمين والصلاحيات
+                        </Link>
+                        <Link
+                          href="/settings"
+                          onClick={() => setRoleMenuOpen(false)}
+                          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                        >
+                          <Settings className="w-3.5 h-3.5 text-teal-600" />
+                          إعدادات المستشفى والربط البرمجي
+                        </Link>
+                      </div>
+                    )}
+
+                    <div className="p-1.5">
                       <Link
                         href="/login"
                         onClick={() => {
                           logout();
                           setRoleMenuOpen(false);
                         }}
-                        className="flex items-center justify-center gap-1.5 w-full py-2 rounded-full text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
+                        className="flex items-center justify-center gap-1.5 w-full py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         تسجيل الخروج
@@ -1129,7 +1068,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <RouteGuard
               role={state.currentUser.role}
               rbacStrictMode={rbacStrictMode}
-              onUnlockAll={() => setRbacStrictMode(false)}
             >
               {children}
             </RouteGuard>

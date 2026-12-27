@@ -620,7 +620,7 @@ export function HisProvider({ children }: { children: React.ReactNode }) {
       window.localStorage.removeItem(STORAGE_KEY);
     }
     setState(SEED_HIS_STATE);
-    notify("success", "تمت إعادة ضبط بيانات الديمو بنجاح", "جميع الأقسام عادت للبيانات الافتراضية.");
+    notify("success", "تمت إعادة تهيئة البيانات الافتراضية بنجاح", "جميع الأقسام عادت للحالة الأساسية.");
   }, [notify]);
 
   const registerPatient: HisContextValue["registerPatient"] = useCallback(
@@ -3590,7 +3590,7 @@ export function HisProvider({ children }: { children: React.ReactNode }) {
   const syncWithBackend = useCallback(async () => {
     if (API_CONFIG.useMock) {
       setApiSyncStatus("mock");
-      notify("info", "النظام يعمل حالياً بوضع الديمو المحلي", "لتفعيل الربط مع ASP.NET Core اضبط NEXT_PUBLIC_USE_MOCK=false");
+      notify("info", "التخزين المحلي مفعّل حالياً", "لتفعيل الربط المباشر مع الخادم اضبط NEXT_PUBLIC_USE_MOCK=false و NEXT_PUBLIC_API_BASE_URL");
       return;
     }
     setApiSyncStatus("syncing");
