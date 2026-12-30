@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:e2e": "node scripts/e2e-his-test.mjs",
     "test:e2e:clinical": "node scripts/e2e-clinical-flows.mjs",
-    "test:e2e:roles": "node scripts/e2e-all-roles.mjs"
+    "test:e2e:roles": "node scripts/e2e-all-roles.mjs",
+    "test:e2e:demo": "node scripts/e2e-demo-dental-inpatient.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
